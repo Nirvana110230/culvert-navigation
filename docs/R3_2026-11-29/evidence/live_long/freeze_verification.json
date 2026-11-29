@@ -1,0 +1,10 @@
+{
+  "frozen_frames": 719,
+  "whole_scan_point_count": 3698407,
+  "minimum_points": 2949,
+  "maximum_points": 10227,
+  "max_T_W_L_translation_component_error_m": 1.7763568394002505e-15,
+  "max_T_W_L_rotation_matrix_error": 6.661338147750939e-16,
+  "individually_verified_sha256": 720,
+  "SHA256SUMS_sha256": "f81d2b66f35793962d94fa7f5ef577531230b16c84f82324cd58c252309f7333"
+}

@@ -1,9 +1,12 @@
-# 涵洞导航 R1 / R2
+# 涵洞巡检机器人重定位与导航
+
+2026-11-29，R3 在 Orange Pi 上接入第三轮 C 图与第二轮真实 Bag。连续跨访次回放完成 702 组 GICP 匹配，发布 680 次可信位姿，阶段结论为 CONDITIONAL GO。[R3 运行与 CloudCompare](docs/R3_2026-11-29/README.md) · [技术报告与现场复访要求](docs/R3_2026-11-29/R3技术报告.md)
 
 本仓保存 ROS 2 Humble 下的同刻观测适配器、隔离 FAST-LIVO2 v3、ICP/GICP 配准工作进程和定位候选节点。R1/R2 的放行范围是离线开发。底盘实际外参、运动限值、独立复访和全局确认仍待实测。正式适配器缺参数时以诊断闭锁，定位节点输出只在测试命名空间。
 
 | 入口 | 用途 |
 |---|---|
+| [R3 定位节点与接口](src/culvert_localization/R3.md) · [统一回放入口](scripts/r3/r3.sh) | 入口初始化、持续地图校正、多候选比较、退化及丢失恢复 |
 | [隔离 v3 源码](isolated/v3) 与 [R1 补丁](patches/fast_livo2_culvert_source.patch) | LIO 更新后发布同一测量戳的 IMU 状态与去畸变雷达扫描 |
 | [R1 适配器](src/culvert_livo_adapter) | 精确配对、外参变换、速度差分、正式配置闭锁 |
 | [R2 配准核心与 worker](src/culvert_registration/README.md) | registration_server 常驻进程，PCL 点到点 ICP 和 small_gicp GICP 共享同一请求协议 |

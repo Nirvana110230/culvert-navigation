@@ -1,0 +1,8 @@
+Starting >>> culvert_livo_adapter
+Finished <<< culvert_livo_adapter [0.81s]
+Starting >>> culvert_registration
+Finished <<< culvert_registration [0.69s]
+Starting >>> culvert_localization
+Finished <<< culvert_localization [0.28s]
+
+Summary: 3 packages finished [2.28s]

@@ -4,6 +4,7 @@ isolated/v3/** -text
 third_party/small_gicp/** -text
 patches/** -text
 docs/evidence/** -text
+docs/R3_2026-11-29/evidence/** -text whitespace=cr-at-eol
 benchmarks/r2/results/cases.csv -text
 src/culvert_registration/licenses/nanoflann-notice.txt -text
 src/culvert_registration/licenses/sophus-notice.txt -text

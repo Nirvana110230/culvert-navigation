@@ -1,0 +1,511 @@
+{
+  "source": "/data/robot/navigation_dev/r3_20261129/bags/round2_pool",
+  "source_metadata_sha256": "501da5529e1ea9b1c3f7aca78eb370f4f2d90284ff5a0b5c064306edaeb8d074",
+  "first_index": 0,
+  "last_index": 28,
+  "copied_files": false,
+  "storage_start_ns": 1795778361687733342,
+  "storage_end_ns": 1795778723285688942,
+  "source_bag_start_ns": 1795778361687733342,
+  "offset_from_original_s": [
+    0.0,
+    361.5979556
+  ],
+  "message_count": 105023,
+  "files": [
+    {
+      "name": "raw_bag_0.db3",
+      "bytes": 538451968,
+      "sha256": "e860eec8bfae59b2c48c85f3127d05ca8eebff8390f02aec044ab2545f7b18c7",
+      "counts": {
+        "/livox/imu": 2883,
+        "/livox/lidar": 151,
+        "/hardware_sync/camera_clock": 12,
+        "/hardware_sync/camera_events": 603,
+        "/hardware_sync/camera_metadata": 121,
+        "/hik_camera/camera_info_timeshare": 121,
+        "/hik_camera/image_timeshare": 121
+      },
+      "first_storage_ns": 1795778361687733342,
+      "last_storage_ns": 1795778376099998455,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_1.db3",
+      "bytes": 539279360,
+      "sha256": "e910897af006ed04de8bf8cde6ca42635671e82e5d77087605bc68cca51e29f6",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2481
+      },
+      "first_storage_ns": 1795778376105866773,
+      "last_storage_ns": 1795778388491499514,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_2.db3",
+      "bytes": 539271168,
+      "sha256": "08fe7ec9dbacfa987745f0a752dc62fa906f793dbc00a7cc7493046c0598d8f7",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2476
+      },
+      "first_storage_ns": 1795778388495893442,
+      "last_storage_ns": 1795778400871506521,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_3.db3",
+      "bytes": 539381760,
+      "sha256": "81f2d994c53a3236859c34e2baf9b69f4ac074084b30def858ccff1c7b111e2a",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2480
+      },
+      "first_storage_ns": 1795778400875430868,
+      "last_storage_ns": 1795778413271901968,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_4.db3",
+      "bytes": 539275264,
+      "sha256": "40f73e51624e0d67da1adfe44341bddf7672ed26b66a9093413a5e2c1110cddc",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2481
+      },
+      "first_storage_ns": 1795778413276193521,
+      "last_storage_ns": 1795778425675901348,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_5.db3",
+      "bytes": 539336704,
+      "sha256": "35c5bada6b8d50a7a8c439dcf401b1b0b91bd4c6fbae23a7a6dc2c6318b6616c",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2481
+      },
+      "first_storage_ns": 1795778425682064513,
+      "last_storage_ns": 1795778438081335388,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_6.db3",
+      "bytes": 539332608,
+      "sha256": "a31e01bf13dd59a09a7376823adf27274d4e2f5d422165649ccf256eb0f8fd09",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2478
+      },
+      "first_storage_ns": 1795778438085691087,
+      "last_storage_ns": 1795778450471929405,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_7.db3",
+      "bytes": 539332608,
+      "sha256": "a5a5ef752fc702d20e703e16e1efd10f47dde054dd781764afe4c9f0722135f5",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2480
+      },
+      "first_storage_ns": 1795778450476422536,
+      "last_storage_ns": 1795778462872265761,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_8.db3",
+      "bytes": 539324416,
+      "sha256": "32f6a6bb068e80569f2896a8dd8038df78381bcc6ab58d2f36c4163ee89fd72d",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2482
+      },
+      "first_storage_ns": 1795778462876193641,
+      "last_storage_ns": 1795778475282032712,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_9.db3",
+      "bytes": 539811840,
+      "sha256": "861a81fffef6f12abf57d32d8741ccc7e6bf1a578565a27f43f1541f77991d4d",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 125,
+        "/livox/imu": 2487
+      },
+      "first_storage_ns": 1795778475286579218,
+      "last_storage_ns": 1795778487716726153,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_10.db3",
+      "bytes": 538902528,
+      "sha256": "ec1c1db794d469cfead125d25aa565582403dc06506029d10a43d9aaa5f1c12d",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 123,
+        "/livox/imu": 2474
+      },
+      "first_storage_ns": 1795778487723020036,
+      "last_storage_ns": 1795778500087031721,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_11.db3",
+      "bytes": 539303936,
+      "sha256": "ecf3c063e274a48165bb31f11c78a8c8eaf129c252b0dec11d35dc6226152f27",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2476
+      },
+      "first_storage_ns": 1795778500092413852,
+      "last_storage_ns": 1795778512467064262,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_12.db3",
+      "bytes": 539676672,
+      "sha256": "635fbe93e9119b53a767ab0b08aead3a05a69793bc0e87416b93f363d5823c25",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 125,
+        "/livox/imu": 2488
+      },
+      "first_storage_ns": 1795778512473187822,
+      "last_storage_ns": 1795778524907808482,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_13.db3",
+      "bytes": 538923008,
+      "sha256": "c15ce62030b1835805036284ca37234778f930d4fcc11efaf13ab218c33a9120",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 123,
+        "/livox/imu": 2472
+      },
+      "first_storage_ns": 1795778524913745375,
+      "last_storage_ns": 1795778537268369296,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_14.db3",
+      "bytes": 539766784,
+      "sha256": "a0802e7a4f4109daf15b6822b00ffcf7f9f07a2ba6eddb1928c3e9ef11d041b3",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 125,
+        "/livox/imu": 2488
+      },
+      "first_storage_ns": 1795778537272996893,
+      "last_storage_ns": 1795778549707927013,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_15.db3",
+      "bytes": 538923008,
+      "sha256": "bb9b088f9ddf881a54eb5d4923840ee10c1ce99e9a559948d770108bdf6c06d3",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 123,
+        "/livox/imu": 2474
+      },
+      "first_storage_ns": 1795778549714609408,
+      "last_storage_ns": 1795778562078292731,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_16.db3",
+      "bytes": 539361280,
+      "sha256": "7a5843b4715161c8be6f49d74ffd86754bde846d77cbf87a967cb3c0e60b9a62",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2483
+      },
+      "first_storage_ns": 1795778562084073290,
+      "last_storage_ns": 1795778574494371419,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_17.db3",
+      "bytes": 539422720,
+      "sha256": "c019a7735aee71b7b874b9e51ee55ebd85d6152623d3190847bb85c7dc2fc964",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2477
+      },
+      "first_storage_ns": 1795778574498338098,
+      "last_storage_ns": 1795778586877391388,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_18.db3",
+      "bytes": 539402240,
+      "sha256": "fbbd3898d4a02f67a07bdf13d80399ea78edf7f22f1ddd7721f6a90efc47716a",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2479
+      },
+      "first_storage_ns": 1795778586882945567,
+      "last_storage_ns": 1795778599272128043,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_19.db3",
+      "bytes": 539316224,
+      "sha256": "65d07732f6a035ee3924fac371e3b43be9b80410cbb49c9a0f2aa3b1c539c234",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2482
+      },
+      "first_storage_ns": 1795778599276055776,
+      "last_storage_ns": 1795778611680763955,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_20.db3",
+      "bytes": 539353088,
+      "sha256": "66ea6b7f790650e9d5faba7aca2beb76b6757f600aeafb9b55acbb195f62a0cb",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2482
+      },
+      "first_storage_ns": 1795778611684810383,
+      "last_storage_ns": 1795778624089777409,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_21.db3",
+      "bytes": 539377664,
+      "sha256": "c0445f4b79a45cd2992aabc3c44fb4d719bc188772760b979211310586f8ead5",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2479
+      },
+      "first_storage_ns": 1795778624098392000,
+      "last_storage_ns": 1795778636482565778,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_22.db3",
+      "bytes": 539389952,
+      "sha256": "9d42db0579d37e9bdba5b844333692d991bcafdb2b008ca2a027041f2cbc0d02",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2480
+      },
+      "first_storage_ns": 1795778636488339558,
+      "last_storage_ns": 1795778648882648679,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_23.db3",
+      "bytes": 539426816,
+      "sha256": "a3837dbf664458a1bc15c53a2cd9bd1e5fdcfcac0de3eaa7e9ac2dedd8db912a",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2480
+      },
+      "first_storage_ns": 1795778648887826293,
+      "last_storage_ns": 1795778661282044639,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_24.db3",
+      "bytes": 539840512,
+      "sha256": "9168b83473951eb5c244d67f91815b59415b772e53656db4f4febf30723f8a0b",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 125,
+        "/livox/imu": 2484
+      },
+      "first_storage_ns": 1795778661288236367,
+      "last_storage_ns": 1795778673702973795,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_25.db3",
+      "bytes": 539353088,
+      "sha256": "5de929a534ee061feb3f42610d22221219aa2d69c02c69df223eee76d3111f1e",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2479
+      },
+      "first_storage_ns": 1795778673708856360,
+      "last_storage_ns": 1795778686098507919,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_26.db3",
+      "bytes": 538923008,
+      "sha256": "fe1618735f38c4be60c1c94d763a2b4825bed21195949b71331d9c701055c32c",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 123,
+        "/livox/imu": 2473
+      },
+      "first_storage_ns": 1795778686102976498,
+      "last_storage_ns": 1795778698462719653,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_27.db3",
+      "bytes": 539279360,
+      "sha256": "dc32784cf18364682d1991621cb95d1e5e6bf35207e88ee79a76001e7b0a763e",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 12,
+        "/livox/lidar": 124,
+        "/livox/imu": 2480
+      },
+      "first_storage_ns": 1795778698468469802,
+      "last_storage_ns": 1795778710862467416,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_28.db3",
+      "bytes": 539308032,
+      "sha256": "ca33b7570aa5d6d9439afd868fe6b891176e0ac392487c11821882566e7a4554",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_events": 620,
+        "/hardware_sync/camera_clock": 11,
+        "/livox/lidar": 124,
+        "/livox/imu": 2484
+      },
+      "first_storage_ns": 1795778710868357874,
+      "last_storage_ns": 1795778723285688942,
+      "sqlite_quick_check": "ok"
+    }
+  ],
+  "created_at": "2026-11-28T21:35:52.270086+00:00"
+}

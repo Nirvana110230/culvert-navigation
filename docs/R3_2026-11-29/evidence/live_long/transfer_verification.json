@@ -1,0 +1,18 @@
+{
+  "board_run": "/data/robot/navigation_dev/r3_20261129/runs/round2_362_gicp_7w6iqXwT",
+  "local_artifact": "E:\\\u6db5\u6d1e\u5de1\u68c0\u8f6e\u5f0f\u673a\u5668\u4eba\\orangepi-dev\\culvert-navigation\\artifacts\\R3_2026-11-29\\round2_362_gicp_7w6iqXwT",
+  "sha256_verified_small_files": 32,
+  "comparison_only": false,
+  "frozen_manifest_sha256": "f81d2b66f35793962d94fa7f5ef577531230b16c84f82324cd58c252309f7333",
+  "individually_verified_frozen_checksums": 720,
+  "independent_pose_check": {
+    "frozen_frames": 719,
+    "whole_scan_point_count": 3698407,
+    "minimum_points": 2949,
+    "maximum_points": 10227,
+    "max_T_W_L_translation_component_error_m": 3.552713678800501e-15,
+    "max_T_W_L_rotation_matrix_error": 8.881784197001252e-16,
+    "individually_verified_sha256": 720,
+    "SHA256SUMS_sha256": "f81d2b66f35793962d94fa7f5ef577531230b16c84f82324cd58c252309f7333"
+  }
+}

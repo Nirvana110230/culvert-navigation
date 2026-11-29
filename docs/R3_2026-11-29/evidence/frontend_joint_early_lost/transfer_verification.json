@@ -1,0 +1,7 @@
+{
+  "board_run": "/data/robot/navigation_dev/r3_20261129/runs/round2_150_gicp_7RpUB5f6",
+  "local_artifact": "E:\\\u6db5\u6d1e\u5de1\u68c0\u8f6e\u5f0f\u673a\u5668\u4eba\\orangepi-dev\\culvert-navigation\\artifacts\\R3_2026-11-29\\frontend\\joint_early_lost",
+  "sha256_verified_small_files": 14,
+  "comparison_only": true,
+  "frozen_manifest_sha256": "b7d64f91f99337b71cd687e4bb7ef643ea5923c996d86ab458cf06d0be92d04b"
+}

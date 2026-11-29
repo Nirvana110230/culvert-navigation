@@ -1,0 +1,282 @@
+{
+  "run": "/data/robot/navigation_dev/r3_20261129/runs/round2_frontend_alone_R8GWP1El",
+  "bag": "/data/robot/navigation_dev/r3_20261129/bags/round2_150",
+  "stored_duration_s": 150.77933092,
+  "playback_wall_s": 154.94634318351746,
+  "realized_storage_rate": 0.973106740192106,
+  "replay_rate": 1.0,
+  "raw_mapper_input_counts": {
+    "/livox/lidar": 1515,
+    "/livox/imu": 30159,
+    "/hik_camera/image_timeshare": 1485
+  },
+  "source_rate": {
+    "count": 1002,
+    "first_ns": 1590192138200438528,
+    "last_ns": 1590192286300399360,
+    "sensor_hz": 6.758948445202516,
+    "arrival_hz": 6.761148519814863,
+    "measurement_period_ms": {
+      "min": 99.837952,
+      "p50": 99.840256,
+      "p95": 200.16,
+      "p99": 200.160256,
+      "max": 200.160256
+    },
+    "delivery_period_ms": {
+      "min": 55.084714000031454,
+      "p50": 117.81917400003294,
+      "p95": 213.89130100010334,
+      "p99": 225.9696650000933,
+      "max": 294.62055900012274
+    }
+  },
+  "source_exact_pairs": 1002,
+  "adapter_exact_output_triples": 1001,
+  "frozen_frames": 297,
+  "trajectory": {
+    "max_displacement_from_first_m": 6.533200123586085,
+    "max_orientation_from_first_deg": 179.2164647451261,
+    "xyz_min_m": [
+      -0.03650583399289356,
+      -0.4640549351423809,
+      -0.0068780285792196015
+    ],
+    "xyz_max_m": [
+      3.701473033419845,
+      6.199917532548972,
+      1.3554286304209506
+    ]
+  },
+  "freeze_csv_sha256": "826046593c815f4403c15fd9196c0868f819c4c6d650f013a0e8cb05276d71f3",
+  "freeze_sha256_of_pcd_checksum_lines": "5341a8afb71d7c3891e04db2d8ddc4a1245c65aea3f5063f2d2908f8528f88e1",
+  "observed_errors": {
+    "base_position_m": {
+      "min": 0.0,
+      "p50": 1.3877787807814457e-17,
+      "p95": 2.220446049250313e-16,
+      "p99": 4.440892098500626e-16,
+      "max": 8.881784197001252e-16
+    },
+    "base_rotation_matrix": {
+      "min": 0.0,
+      "p50": 2.220446049250313e-16,
+      "p95": 4.996003610813204e-16,
+      "p99": 8.881784197001252e-16,
+      "max": 2.0539125955565396e-15
+    },
+    "base_all_xyz_m": {
+      "min": 2.0408630341250955e-07,
+      "p50": 4.4250488251407205e-07,
+      "p95": 4.4250488251407205e-07,
+      "p99": 6.341552740707357e-07,
+      "max": 6.341552740707357e-07
+    },
+    "intensity": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "tf_position_m": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "tf_rotation_matrix": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    }
+  },
+  "source_only_pairs": 1,
+  "processing_periodic_samples": 145,
+  "processing_periodic_snapshot": {
+    "processing_ms": {
+      "min": 1.1891120000200317,
+      "p50": 30.461907000017163,
+      "p95": 63.06810679998306,
+      "p99": 84.10013303989219,
+      "max": 87.57222300005196
+    },
+    "cycle_ms": {
+      "min": 14.021718000094552,
+      "p50": 32.18792899997425,
+      "p95": 63.28463759996338,
+      "p99": 84.38741047994883,
+      "max": 87.85105299989482
+    },
+    "lidar_queue": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    },
+    "imu_queue": {
+      "min": 1.0,
+      "p50": 21.0,
+      "p95": 22.0,
+      "p99": 23.0,
+      "max": 23.0
+    },
+    "image_queue": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0
+    }
+  },
+  "processes": {
+    "adapter": {
+      "cpu_percent_one_core": {
+        "min": 0.0,
+        "p50": 15.8033125803096,
+        "p95": 19.444904369604096,
+        "p99": 19.850075228728358,
+        "max": 25.81436246591101
+      },
+      "rss_mib": {
+        "min": 12.0390625,
+        "p50": 88.35546875,
+        "p95": 88.37109375,
+        "p99": 88.39453125,
+        "max": 88.39453125
+      },
+      "threads": {
+        "min": 1.0,
+        "p50": 14.0,
+        "p95": 14.0,
+        "p99": 14.0,
+        "max": 14.0
+      },
+      "fd": {
+        "min": 4.0,
+        "p50": 24.0,
+        "p95": 24.0,
+        "p99": 24.0,
+        "max": 24.0
+      }
+    },
+    "capture": {
+      "cpu_percent_one_core": {
+        "min": 0.0,
+        "p50": 13.449698381671714,
+        "p95": 15.860045953245413,
+        "p99": 21.38129228702867,
+        "max": 37.585164793634405
+      },
+      "rss_mib": {
+        "min": 61.4765625,
+        "p50": 122.66796875,
+        "p95": 125.6171875,
+        "p99": 125.8305078125,
+        "max": 126.078125
+      },
+      "threads": {
+        "min": 3.0,
+        "p50": 13.0,
+        "p95": 13.0,
+        "p99": 13.0,
+        "max": 13.0
+      },
+      "fd": {
+        "min": 6.0,
+        "p50": 26.0,
+        "p95": 26.0,
+        "p99": 26.0,
+        "max": 26.0
+      }
+    },
+    "mapper": {
+      "cpu_percent_one_core": {
+        "min": 34.77589651082874,
+        "p50": 138.55394624221353,
+        "p95": 152.75385272815413,
+        "p99": 158.21212978907099,
+        "max": 168.6377051334181
+      },
+      "rss_mib": {
+        "min": 9.07421875,
+        "p50": 513.953125,
+        "p95": 611.8828125,
+        "p99": 611.8828125,
+        "max": 611.890625
+      },
+      "threads": {
+        "min": 1.0,
+        "p50": 20.0,
+        "p95": 20.0,
+        "p99": 20.0,
+        "max": 20.0
+      },
+      "fd": {
+        "min": 4.0,
+        "p50": 25.0,
+        "p95": 25.0,
+        "p99": 25.0,
+        "max": 26.0
+      }
+    }
+  },
+  "system_cpu_percent": {
+    "min": 3.084832904884316,
+    "p50": 28.363621403046828,
+    "p95": 33.01493527658781,
+    "p99": 44.94924084638836,
+    "max": 46.92874692874693
+  },
+  "max_thermal_zone_c": {
+    "min": 49.923,
+    "p50": 53.615,
+    "p95": 54.538,
+    "p99": 55.461,
+    "max": 56.384
+  },
+  "mem_available_mib": {
+    "min": 14062.08984375,
+    "p50": 14202.98828125,
+    "p95": 14468.671875,
+    "p99": 14592.443125,
+    "max": 14835.7109375
+  },
+  "resource_measurement_samples": 315,
+  "parameter_changes_from_live": {
+    "use_sim_time": [
+      false,
+      true
+    ]
+  },
+  "diagnostics": {
+    "lidar_rx": 1515,
+    "imu_rx": 30159,
+    "synced": 2966,
+    "image_rx": 1485,
+    "image_remaining": 1,
+    "vio_frames": 1482,
+    "visual_update_frames": 1481,
+    "visual_update_steps": 23427,
+    "lidar_remaining": 0,
+    "imu_remaining": 35
+  },
+  "validation": {
+    "mapper_counts_match_stored_and_sent": true,
+    "eof_and_dds_ack": true,
+    "checked_active_parameters": true,
+    "config_diff": true,
+    "source_exact_nonempty": true,
+    "output_odom_cloud_tf_exact": true,
+    "output_subset": true,
+    "unique_ordered": true,
+    "transform_errors": true,
+    "expected_frames": true,
+    "no_formal_map_odom_tf": true,
+    "no_cmd_vel_publishers": true
+  }
+}

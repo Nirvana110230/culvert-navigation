@@ -1,0 +1,120 @@
+{
+  "source": "/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/raw_bag",
+  "source_metadata_sha256": "43d0ee29afe66a9ffbad3785528313d3a2b53a613cb7ee5b7bea9545f99ebbfc",
+  "first_index": 9,
+  "last_index": 14,
+  "copied_files": true,
+  "storage_start_ns": 1795850935289646430,
+  "storage_end_ns": 1795851009674965411,
+  "source_bag_start_ns": 1795850821784995978,
+  "offset_from_original_s": [
+    113.504650452,
+    187.889969433
+  ],
+  "message_count": 21643,
+  "files": [
+    {
+      "name": "raw_bag_9.db3",
+      "bytes": 539316224,
+      "sha256": "1acba71c6b65e6b8603144b04e41370e30684c82d35fc25fdc2a153d2e1ee4b7",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 12,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2479
+      },
+      "first_storage_ns": 1795850935289646430,
+      "last_storage_ns": 1795850947680098328,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_10.db3",
+      "bytes": 539320320,
+      "sha256": "91dcfea71f3403da7b8d0c2e981f8beffb6ec2aea9fb29eef04a32cb717d43d8",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 11,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2481
+      },
+      "first_storage_ns": 1795850947684184014,
+      "last_storage_ns": 1795850960085043096,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_11.db3",
+      "bytes": 539291648,
+      "sha256": "0ee3c2dda432326414cd007e697d79f0e788dd51aec43362904172192dc9640c",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 12,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2476
+      },
+      "first_storage_ns": 1795850960090639541,
+      "last_storage_ns": 1795850972465470533,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_12.db3",
+      "bytes": 539332608,
+      "sha256": "f6606e20c3624b0aa89268e6072412ef3d939c381ca6d89c3ae7cc23aa0bb77d",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 11,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2482
+      },
+      "first_storage_ns": 1795850972470422108,
+      "last_storage_ns": 1795850984874852097,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_13.db3",
+      "bytes": 539357184,
+      "sha256": "5f6743a7b39ff9ab2f01672bd4eaca44c694abcc9397ce0447d3591bf5f128e4",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 12,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2481
+      },
+      "first_storage_ns": 1795850984880615372,
+      "last_storage_ns": 1795850997281318856,
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "name": "raw_bag_14.db3",
+      "bytes": 539303936,
+      "sha256": "d75b89e59342c1e2d6f67ff86fbab2b7dfa48576fcb5bfadca99aac3425f98de",
+      "counts": {
+        "/hik_camera/image_timeshare": 124,
+        "/hik_camera/camera_info_timeshare": 124,
+        "/hardware_sync/camera_metadata": 124,
+        "/hardware_sync/camera_clock": 11,
+        "/hardware_sync/camera_events": 620,
+        "/livox/lidar": 124,
+        "/livox/imu": 2479
+      },
+      "first_storage_ns": 1795850997285239692,
+      "last_storage_ns": 1795851009674965411,
+      "sqlite_quick_check": "ok"
+    }
+  ],
+  "created_at": "2026-11-28T21:28:18.102435+00:00"
+}

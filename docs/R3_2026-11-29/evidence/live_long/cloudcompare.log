@@ -1,0 +1,135 @@
+[18:24:19] [SET LOG FILE] finished in 0.00 s.
+[18:24:19] [AUTO SAVE STATE]
+[18:24:19] Auto-save is disabled
+[18:24:19] [AUTO SAVE STATE] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\01_lidar_local_W.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\01_lidar_local_W.pcd: 2437 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\01_lidar_local_W.pcd' loaded successfully
+[18:24:19] Found one cloud with 2437 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\02_lidar_initial_alignment_only_in_map.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\02_lidar_initial_alignment_only_in_map.pcd: 2437 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\02_lidar_initial_alignment_only_in_map.pcd' loaded successfully
+[18:24:19] Found one cloud with 2437 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\03_lidar_GICP_trusted_in_map.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\03_lidar_GICP_trusted_in_map.pcd: 680 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\03_lidar_GICP_trusted_in_map.pcd' loaded successfully
+[18:24:19] Found one cloud with 680 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\04_map_and_tracks.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\04_map_and_tracks.pcd: 339976 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\04_map_and_tracks.pcd' loaded successfully
+[18:24:19] Found one cloud with 339976 points
+[18:24:19] [LOAD] finished in 0.06 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\05_target_crop.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\05_target_crop.pcd: 157676 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\05_target_crop.pcd' loaded successfully
+[18:24:19] Found one cloud with 157676 points
+[18:24:19] [LOAD] finished in 0.04 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\06_scan_predicted.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\06_scan_predicted.pcd: 4541 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\06_scan_predicted.pcd' loaded successfully
+[18:24:19] Found one cloud with 4541 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\07_scan_registered.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\07_scan_registered.pcd: 4541 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\07_scan_registered.pcd' loaded successfully
+[18:24:19] Found one cloud with 4541 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_predicted.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_predicted.pcd: 4505 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_predicted.pcd' loaded successfully
+[18:24:19] Found one cloud with 4505 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_published.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_published.pcd: 4505 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_published.pcd' loaded successfully
+[18:24:19] Found one cloud with 4505 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_retrospective.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_retrospective.pcd: 4505 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332300210176_retrospective.pcd' loaded successfully
+[18:24:19] Found one cloud with 4505 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_predicted.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_predicted.pcd: 4532 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_predicted.pcd' loaded successfully
+[18:24:19] Found one cloud with 4532 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_published.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_published.pcd: 4532 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_published.pcd' loaded successfully
+[18:24:19] Found one cloud with 4532 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] [LOAD]
+[18:24:19] Opening file: 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_retrospective.pcd'
+[18:24:19] [PCL] PCD version: 1
+[18:24:19] [PCL] E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_retrospective.pcd: 4532 points
+[18:24:19] [PCL] Reading uncompressed binary PCD file...
+[18:24:19] [I/O] File 'E:\涵洞巡检轮式机器人\orangepi-dev\culvert-navigation\artifacts\R3_2026-11-29\live_view\discrepancies\1590192332800370432_retrospective.pcd' loaded successfully
+[18:24:19] Found one cloud with 4532 points
+[18:24:19] [LOAD] finished in 0.02 s.
+[18:24:19] [CLEAR]
+[18:24:19] [CLEAR] finished in 0.00 s.
+[18:24:19] Processed finished in 0.32 s.

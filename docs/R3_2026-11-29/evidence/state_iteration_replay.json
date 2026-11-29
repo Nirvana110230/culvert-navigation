@@ -1,0 +1,439 @@
+{
+  "kind": "conditional replay of measured windows from original trusted checkpoints",
+  "source_states_sha256": "c4b7386008d42b66ee12729e5cb062f00df2eea948757d8e5f4380d2bc9a85d9",
+  "entry_sha256": "e9ab10a5e1a57472297a3a659921ea5fa48ea1dd0ae3f8f2d4f3876bbf4cedc7",
+  "source_states_rows": 2437,
+  "window_193": {
+    "log": "window_lost.jsonl",
+    "log_sha256": "b8711841a71eac3a23ce3bd9e258a6c1da55363df4d1b03b8e187ee54f26fa62",
+    "checkpoint_stamp_ns": 1590192331300370944,
+    "checkpoint_elapsed_s": 193.099932416,
+    "checkpoint_accepted_original": true,
+    "motion_time_basis": "same measurement pose on repeat replay, own run ready-slot replacement or end-to-end arrival wall time",
+    "verified_match_poses": 6,
+    "max_crosscheck_translation_m": 4.577566798522237e-16,
+    "max_crosscheck_rotation_deg": 1.7075472925031877e-06,
+    "trace": [
+      {
+        "stamp_ns": 1590192331900370944,
+        "elapsed_s": 193.699932416,
+        "native_results": {
+          "start_room_center": "accepted"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "local_motion_disagreement",
+        "new_state": "DEGRADED",
+        "new_reason": "local_motion_disagreement",
+        "confirmations": 0,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.177473436,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.22338170329712476,
+            "innovation_deg": 2.694306502098495,
+            "motion_residual_m": 0.22338170329712476,
+            "motion_residual_deg": 2.694306502098495,
+            "state_gate_reason": "local_motion_disagreement"
+          }
+        ]
+      },
+      {
+        "stamp_ns": 1590192332300210176,
+        "elapsed_s": 194.099771648,
+        "native_results": {
+          "start_room_center": "accepted",
+          "start_room_offset": "accepted"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "local_motion_disagreement",
+        "new_state": "DEGRADED",
+        "new_reason": "local_motion_disagreement",
+        "confirmations": 0,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.461968594,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.2265927303528618,
+            "innovation_deg": 2.4635754709066973,
+            "motion_residual_m": 0.2265927303528618,
+            "motion_residual_deg": 2.4635754709066973,
+            "state_gate_reason": "local_motion_disagreement"
+          },
+          {
+            "id": "start_room_offset",
+            "innovation_m": 0.3399754152206029,
+            "innovation_deg": 5.582649447782077,
+            "motion_residual_m": 0.227591189982474,
+            "motion_residual_deg": 2.4687351373418354,
+            "state_gate_reason": "local_motion_disagreement"
+          }
+        ]
+      },
+      {
+        "stamp_ns": 1590192332900210432,
+        "elapsed_s": 194.699771904,
+        "native_results": {
+          "start_room_center": "accepted",
+          "start_room_offset": "accepted"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "confirming",
+        "new_state": "DEGRADED",
+        "new_reason": "confirming",
+        "confirmations": 1,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.251994948,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.2085212680028892,
+            "innovation_deg": 2.1231412359171973,
+            "motion_residual_m": 0.2085212680028892,
+            "motion_residual_deg": 2.1231412359171973,
+            "state_gate_reason": "passed",
+            "recovery_sample_path_m": 0.9900085748470318,
+            "recovery_sample_turn_deg": 5.983259620338029,
+            "recovery_receipt_path_m": 0.9900085748470318,
+            "recovery_receipt_turn_deg": 5.983259620338029
+          },
+          {
+            "id": "start_room_offset",
+            "innovation_m": 0.35542468580657666,
+            "innovation_deg": 5.916621017277628,
+            "motion_residual_m": 0.20881726205594814,
+            "motion_residual_deg": 2.134968140101525,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      {
+        "stamp_ns": 1590192333400369920,
+        "elapsed_s": 195.199931392,
+        "native_results": {
+          "start_room_center": "accepted",
+          "start_room_offset": "accepted"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "confirming",
+        "new_state": "DEGRADED",
+        "new_reason": "confirming",
+        "confirmations": 2,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.27171737,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.18176858103815885,
+            "innovation_deg": 1.8618456443069333,
+            "motion_residual_m": 0.034330349501637235,
+            "motion_residual_deg": 0.3021478981036593,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "start_room_offset",
+            "innovation_m": 0.39400808385099373,
+            "innovation_deg": 6.127174051913815,
+            "motion_residual_m": 0.03383496118495539,
+            "motion_residual_deg": 0.27919845330510445,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      {
+        "stamp_ns": 1590192333900049920,
+        "elapsed_s": 195.699611392,
+        "native_results": {
+          "start_room_center": "accepted",
+          "start_room_offset": "accepted"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "confirming",
+        "new_state": "DEGRADED",
+        "new_reason": "confirming",
+        "confirmations": 3,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.26779606,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.20485214996305545,
+            "innovation_deg": 2.1188644283650184,
+            "motion_residual_m": 0.024519779525396003,
+            "motion_residual_deg": 0.26110626848745333,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "start_room_offset",
+            "innovation_m": 0.38773776207327176,
+            "innovation_deg": 5.891278470866577,
+            "motion_residual_m": 0.025125972890869826,
+            "motion_residual_deg": 0.2697835926940726,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      {
+        "elapsed_s": 196.257409382,
+        "original_state": "LOST",
+        "original_reason": "observation_expired",
+        "new_state": "DEGRADED",
+        "new_reason": "confirming",
+        "confirmations": 3,
+        "last_trusted_stamp_ns": 1590192331300370944,
+        "cumulative_motion_since_trusted_m": 1.4838962350650111,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false
+      }
+    ]
+  },
+  "turn_176": {
+    "log": "turn_lost.jsonl",
+    "log_sha256": "77fbb4323eb007279e7a5480cfaf861699785b146eb1d4182ec3e0e659e17dbe",
+    "checkpoint_stamp_ns": 1590192314300219648,
+    "checkpoint_elapsed_s": 176.09978112,
+    "checkpoint_accepted_original": true,
+    "motion_time_basis": "own run high-rate source-state receipts, checked against matched scan local matrices",
+    "verified_match_poses": 3,
+    "max_crosscheck_translation_m": 4.577566798522237e-16,
+    "max_crosscheck_rotation_deg": 0.0,
+    "trace": [
+      {
+        "stamp_ns": 1590192314800379392,
+        "elapsed_s": 176.599940864,
+        "native_results": {
+          "start_room_center": "gicp_not_converged"
+        },
+        "original_state": "DEGRADED",
+        "original_reason": "gicp_not_converged",
+        "new_state": "DEGRADED",
+        "new_reason": "gicp_not_converged",
+        "confirmations": 0,
+        "last_trusted_stamp_ns": 1590192314300219648,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.267447588,
+        "quality": [
+          {
+            "id": "start_room_center"
+          }
+        ]
+      },
+      {
+        "stamp_ns": 1590192315200219136,
+        "elapsed_s": 176.999780608,
+        "native_results": {
+          "start_room_center": "accepted",
+          "start_room_offset": "accepted"
+        },
+        "original_state": "LOST",
+        "original_reason": "recovery_boundary",
+        "new_state": "DEGRADED",
+        "new_reason": "confirming",
+        "confirmations": 1,
+        "last_trusted_stamp_ns": 1590192314300219648,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "timing_s": 0.427512864,
+        "quality": [
+          {
+            "id": "start_room_center",
+            "innovation_m": 0.009070756394512608,
+            "innovation_deg": 0.0736207257267642,
+            "motion_residual_m": 0.009070756394512608,
+            "motion_residual_deg": 0.0736207257267642,
+            "state_gate_reason": "passed",
+            "recovery_sample_path_m": 0.3417161095742721,
+            "recovery_sample_turn_deg": 35.24868116834211,
+            "recovery_receipt_path_m": 0.37220794915657984,
+            "recovery_receipt_turn_deg": 47.66724042292925
+          },
+          {
+            "id": "start_room_offset",
+            "innovation_m": 0.5519467663486739,
+            "innovation_deg": 7.844376432513524,
+            "state_gate_reason": "entry_or_prediction_innovation"
+          }
+        ]
+      }
+    ]
+  },
+  "cold_268": {
+    "log": "cold_groups_lost.jsonl",
+    "log_sha256": "2405478fad58c3f30d2f5f7408c469c36b3c4292673b57c53b2d2a184acfdd5e",
+    "checkpoint_stamp_ns": 1590192406000354560,
+    "verified_same_stamp_poses": 4,
+    "trace": [
+      {
+        "kind": "match",
+        "elapsed_s": 268.199755776,
+        "stamp_ns": 1590192406400194304,
+        "original_reason": "match_timeout",
+        "new_reason": "match_timeout",
+        "new_state": "DEGRADED",
+        "votes": 0,
+        "selected": null,
+        "age_s": 0.692109386,
+        "age_limit_s": 0.75,
+        "end_to_end_ms": 567.6661950001289,
+        "group_budget_ms": 500.0,
+        "candidates": [
+          {
+            "id": "start_room_center",
+            "backend_accepted": false,
+            "backend_reason": "time_budget",
+            "worker_ms": 338.037154,
+            "rmse_m": 0.06454054923857026,
+            "inlier_ratio": 0.9376720408965789,
+            "weak_ratio": 0.338035710973813,
+            "weak_ratio_se3": 0.10804199228860824,
+            "weak_axes": null,
+            "innovation_m": null,
+            "innovation_deg": null,
+            "motion_residual_m": null,
+            "motion_residual_deg": null,
+            "state_gate": null
+          }
+        ],
+        "last_valid_stamp_ns": 1590192406000354560,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false
+      },
+      {
+        "kind": "match",
+        "elapsed_s": 268.799756032,
+        "stamp_ns": 1590192407000194560,
+        "original_reason": "stale_stamp",
+        "new_reason": "confirming",
+        "new_state": "DEGRADED",
+        "votes": 1,
+        "selected": "start_room_center",
+        "age_s": 0.9519628,
+        "age_limit_s": 1.1,
+        "end_to_end_ms": 825.6051680000382,
+        "group_budget_ms": 1200.0,
+        "candidates": [
+          {
+            "id": "start_room_center",
+            "backend_accepted": true,
+            "backend_reason": "accepted",
+            "worker_ms": 335.235269,
+            "rmse_m": 0.056161950735717295,
+            "inlier_ratio": 0.9788817377312953,
+            "weak_ratio": 0.2963401220566822,
+            "weak_ratio_se3": 0.10977537626332755,
+            "weak_axes": [],
+            "innovation_m": 0.011715738197434787,
+            "innovation_deg": 0.12043835838583866,
+            "motion_residual_m": 0.011715738197434787,
+            "motion_residual_deg": 0.12043835838583866,
+            "state_gate": "passed"
+          },
+          {
+            "id": "start_room_offset",
+            "backend_accepted": true,
+            "backend_reason": "accepted",
+            "worker_ms": 338.220444,
+            "rmse_m": 0.05947969822692629,
+            "inlier_ratio": 0.9452936444086887,
+            "weak_ratio": 0.3205689688220962,
+            "weak_ratio_se3": 0.11055599631549759,
+            "weak_axes": [],
+            "innovation_m": 0.5351917240377481,
+            "innovation_deg": 8.170772895065324,
+            "motion_residual_m": null,
+            "motion_residual_deg": null,
+            "state_gate": "entry_or_prediction_innovation"
+          }
+        ],
+        "last_valid_stamp_ns": 1590192406000354560,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false
+      },
+      {
+        "kind": "timer",
+        "elapsed_s": 270.317498922,
+        "original_reason": "observation_expired",
+        "new_reason": "confirming",
+        "new_state": "DEGRADED",
+        "votes": 1,
+        "last_valid_stamp_ns": 1590192406000354560,
+        "correction_emitted": false
+      },
+      {
+        "kind": "match",
+        "elapsed_s": 269.599916032,
+        "stamp_ns": 1590192407800354560,
+        "original_reason": "stale_stamp",
+        "new_reason": "confirming",
+        "new_state": "DEGRADED",
+        "votes": 2,
+        "selected": "start_room_center",
+        "age_s": 0.85190864,
+        "age_limit_s": 1.1,
+        "end_to_end_ms": 730.0777840000592,
+        "group_budget_ms": 1200.0,
+        "candidates": [
+          {
+            "id": "start_room_center",
+            "backend_accepted": true,
+            "backend_reason": "accepted",
+            "worker_ms": 336.646628,
+            "rmse_m": 0.06706701982439021,
+            "inlier_ratio": 0.9385101244659112,
+            "weak_ratio": 0.3097278743768779,
+            "weak_ratio_se3": 0.12669312202207159,
+            "weak_axes": [],
+            "innovation_m": 0.013967241355901553,
+            "innovation_deg": 0.18780647841369438,
+            "motion_residual_m": 0.01839689054163863,
+            "motion_residual_deg": 0.09920202125960928,
+            "state_gate": "passed"
+          },
+          {
+            "id": "start_room_offset",
+            "backend_accepted": true,
+            "backend_reason": "accepted",
+            "worker_ms": 341.064745,
+            "rmse_m": 0.06568097961516009,
+            "inlier_ratio": 0.9652610068734906,
+            "weak_ratio": 0.2733853977607404,
+            "weak_ratio_se3": 0.11720206313022745,
+            "weak_axes": [],
+            "innovation_m": 0.5506326827388736,
+            "innovation_deg": 7.934734549195999,
+            "motion_residual_m": null,
+            "motion_residual_deg": null,
+            "state_gate": "entry_or_prediction_innovation"
+          }
+        ],
+        "last_valid_stamp_ns": 1590192406000354560,
+        "correction_emitted": false,
+        "localization_valid": false,
+        "navigation_permit": false
+      }
+    ]
+  },
+  "limit": "These archived failure windows end before a fourth new qualifying match. Full re-lock requires a subsequent full replay."
+}

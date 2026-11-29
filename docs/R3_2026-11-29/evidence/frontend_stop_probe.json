@@ -1,0 +1,19 @@
+{
+  "run": "/data/robot/navigation_dev/r3_20261129/runs/frontend_stop_probe_q2HpGCan",
+  "wrapper_pid": 23837,
+  "start_ticks": 141155,
+  "tracked_direct_children": [
+    24252,
+    24277,
+    24278,
+    24279,
+    24338,
+    24363
+  ],
+  "return_code": 130,
+  "active_pointer_removed": true,
+  "interrupted_marker": true,
+  "no_completed_marker": true,
+  "all_direct_children_gone": true,
+  "lock_released": true
+}

@@ -1,0 +1,51 @@
+{
+  "arch": "aarch64",
+  "ros": "humble",
+  "gcc": "11.4.0",
+  "packages": [
+    "libeigen3-dev\t3.4.0-2ubuntu2",
+    "libpcl-dev\t1.12.1+dfsg-3build1"
+  ],
+  "elf_sha256": {
+    "registration": "912f30512f2d6ebea6febd13583a5d37982b85e1b91cb5a9b28d9b60a9da8cad",
+    "adapter": "e13a2c2699f12cf0c15144d67a779b657424e8fd01da938c923562be8a521171",
+    "candidate_z": "9e9fc891dcef46c6859e215467fb1ad9620a7f215a6991e60e9b9eef22fe0bcd"
+  },
+  "installed_elf": {
+    "registration": "/home/orangepi/culvert_navigation_ws/r3_20261129/install/culvert_registration/lib/culvert_registration/registration_server",
+    "adapter": "/home/orangepi/culvert_navigation_ws/r3_20261129/install/culvert_livo_adapter/lib/culvert_livo_adapter/culvert_livo_adapter_node",
+    "candidate_z": "/data/robot/livo_pgo_dev/candidate_z_20261128/install/fast_livo/lib/fast_livo/fastlivo_mapping"
+  },
+  "release_compilation_flags": {
+    "culvert_registration": [
+      "-O3",
+      "-fno-fast-math",
+      "-fopenmp"
+    ],
+    "culvert_livo_adapter": [
+      "-O3",
+      "-fno-fast-math"
+    ]
+  },
+  "small_gicp": {
+    "commit": "fa0cfc983417c044b6036f71dfa448038bb9c820",
+    "resolved_library": "libsmall_gicp.so => /home/orangepi/culvert_navigation_ws/r2_runs/run_kxRymzMm/prefix/lib/libsmall_gicp.so"
+  },
+  "frontend_delivery": {
+    "branch": "codex/corridor-z-geometry",
+    "source_commit": "f6d0792e9aeb5e3825b916451918ac56cba9f1cb",
+    "parent_candidate_commit": "a0025eabc56d9973d92909ad179ca4d8b562870f",
+    "elf_sha256": "9e9fc891dcef46c6859e215467fb1ad9620a7f215a6991e60e9b9eef22fe0bcd",
+    "previous_candidate": "../candidate",
+    "field_flags": [
+      "--strict-windows",
+      "--interval-deskew",
+      "--static-rate-update",
+      "--loop-backend",
+      "--diagnostics"
+    ],
+    "archived_native_graph": "../z_geometry_20261128/structure_second_final",
+    "archived_full_replay_graph": "../z_geometry_20261128/front_structure"
+  },
+  "build_log": "3 packages finished [2min 0s]"
+}

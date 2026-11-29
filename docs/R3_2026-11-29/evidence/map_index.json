@@ -1,0 +1,181 @@
+{
+  "schema": "culvert_navigation.prior.v1",
+  "source_root": "/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/full_z_5R7iGB/structure",
+  "source_sha256": {
+    "map_after.pcd": "c77cc28f0065104dfc0545b192ac544dcad2d4234c2e235633815704a676234e",
+    "trajectory_after.tum": "51e37f2e04c92d4fdeef92fc719ee52a653dd716445272f36d6bff16a6124dac",
+    "map_to_odom.json": "99e37f2711f3c84075afc314038d22f3eba91c3f2bb98875a64246b13355d476"
+  },
+  "source_geometry": {
+    "points": 6962792,
+    "aabb_min_m": [
+      -6.919749736785889,
+      -45.24843978881836,
+      -4.003480911254883
+    ],
+    "aabb_max_m": [
+      63.69000244140625,
+      100.42912292480469,
+      8.637080192565918
+    ]
+  },
+  "source_geometry_bytes": 111404847,
+  "result": {
+    "file": "prior_xyz_006m.pcd",
+    "points": 2021150,
+    "aabb_min_m": [
+      -6.919749736785889,
+      -45.24843978881836,
+      -4.003480911254883
+    ],
+    "aabb_max_m": [
+      63.69000244140625,
+      100.42912292480469,
+      8.637080192565918
+    ],
+    "bytes": 24253933,
+    "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4"
+  },
+  "preprocess": {
+    "frame": "map_gravity",
+    "units": "m",
+    "transform": "identity",
+    "voxel_m": 0.06,
+    "index": "floor(xyz/leaf), fixed zero origin",
+    "representative": "float64 arithmetic centroid, emitted as little-endian float32",
+    "selection": "all input XYZ, all occupied cells, no spatial crop",
+    "ordered_by": "voxel x then y then z"
+  },
+  "worker_load": {
+    "op": "load",
+    "id": "corridor03_structure_C",
+    "version": "R3-20261129-v1",
+    "frame": "map_gravity",
+    "units": "m",
+    "gravity": "map_gravity, +Z up, frozen run-initial gravity already applied to PCD and C trajectory",
+    "origin": "G of third corridor structure stage, camera_init origin, no surveyed global datum",
+    "path": "/data/robot/navigation_dev/r3_20261129/map/prior_xyz_006m.pcd",
+    "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4"
+  },
+  "inspection_samples": [
+    {
+      "id": "start_room",
+      "file": "samples/start_room.pcd",
+      "center_m": [
+        0.010060132,
+        0.0198438086,
+        0.0265766316
+      ],
+      "radius_m": 12.0,
+      "C_trajectory_row_zero_based": 0,
+      "points": 323733,
+      "aabb_min_m": [
+        -6.919749736785889,
+        -10.51073169708252,
+        -2.751316547393799
+      ],
+      "aabb_max_m": [
+        11.933393478393555,
+        10.292457580566406,
+        5.993560791015625
+      ],
+      "bytes": 3884927,
+      "sha256": "bb6ff7cb213d61f64088fa4f0534d112ed9cb0657a6e42b0c2908c768a3ee342"
+    },
+    {
+      "id": "room_corridor_junction",
+      "file": "samples/room_corridor_junction.pcd",
+      "center_m": [
+        9.6090213028,
+        1.7578205333,
+        -0.0222927682
+      ],
+      "radius_m": 12.0,
+      "C_trajectory_row_zero_based": 155,
+      "points": 406484,
+      "aabb_min_m": [
+        -2.3771300315856934,
+        -10.224664688110352,
+        -3.1990506649017334
+      ],
+      "aabb_max_m": [
+        20.97420310974121,
+        13.737226486206055,
+        6.318055152893066
+      ],
+      "bytes": 4877939,
+      "sha256": "b6b8580efad9b1c07954fed2a635547f866213e64085868d06221081b7008b2c"
+    },
+    {
+      "id": "straight_corridor",
+      "file": "samples/straight_corridor.pcd",
+      "center_m": [
+        9.4884035648,
+        40.3321227216,
+        -0.0964763904
+      ],
+      "radius_m": 12.0,
+      "C_trajectory_row_zero_based": 240,
+      "points": 143162,
+      "aabb_min_m": [
+        -2.1069798469543457,
+        28.349287033081055,
+        -3.6312570571899414
+      ],
+      "aabb_max_m": [
+        14.768099784851074,
+        52.30023193359375,
+        5.800066947937012
+      ],
+      "bytes": 1718075,
+      "sha256": "40082f5a38ad0cb5a8333b14ac18bc3900f9bda9c7027fcdcc1358e4ae4bb110"
+    },
+    {
+      "id": "north_turn",
+      "file": "samples/north_turn.pcd",
+      "center_m": [
+        11.1027693134,
+        84.2088829484,
+        -0.1445732645
+      ],
+      "radius_m": 12.0,
+      "C_trajectory_row_zero_based": 333,
+      "points": 240821,
+      "aabb_min_m": [
+        -0.2369910329580307,
+        72.21998596191406,
+        -2.172942876815796
+      ],
+      "aabb_max_m": [
+        22.996936798095703,
+        95.92546844482422,
+        8.637080192565918
+      ],
+      "bytes": 2889983,
+      "sha256": "e906dd9b6b4d6c3708653ec3a63e6d0c8d273f5506dcb174a8fb5e885f905420"
+    }
+  ],
+  "worker_local_map": {
+    "source": "culvert_registration/src/cloud.cpp and session.cpp",
+    "fine_voxel_m": 0.1,
+    "coarse_voxel_m": 0.25,
+    "method": "separate global kd-trees, radius lookup around a quantized 3D center",
+    "query_grid_m": "min(1, radius/4)",
+    "effective_radius_m": "radius + sqrt(3)*grid/2",
+    "cache_capacity_entries": 2,
+    "max_points_per_layer": 150000,
+    "runtime_uses_inspection_samples": false
+  },
+  "C_trajectory_first_pose": {
+    "stamp_s_text": "1590192670.200220672",
+    "xyz_m_qxyzw": [
+      0.010060132,
+      0.0198438086,
+      0.0265766316,
+      -0.0102249679,
+      0.1719162915,
+      -0.0004247766,
+      0.9850584035
+    ]
+  }
+}

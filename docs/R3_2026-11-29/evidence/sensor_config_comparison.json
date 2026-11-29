@@ -1,0 +1,82 @@
+{
+  "round2_source": "data/robot/maps/fast_livo2/runs/corridor_baseline02_20261127T111905Z_NqWFM0/20261127T111909Z_85997cf277/resolved.yaml",
+  "round3_source": "/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/20261128T072648Z_c05694da93/resolved.yaml",
+  "sha256": {
+    "round2": "92c6a9b4d22e5b26873d43b62e3915d1e33dcc42fac0fdb5ede9250eb791bd2d",
+    "round3": "803f4b6445a6386c0af0fc9c1ee75792bdda0470bae34ecf05e710f22b0e1581"
+  },
+  "parameters_round2": 81,
+  "parameters_round3": 83,
+  "all_differences": {
+    "imu.interval_deskew": {
+      "present_round2": false,
+      "round2": null,
+      "present_round3": true,
+      "round3": true
+    },
+    "imu.static_rate_update": {
+      "present_round2": false,
+      "round2": null,
+      "present_round3": true,
+      "round3": true
+    }
+  },
+  "matching_time_calibration_and_topics": {
+    "common.img_en": 1,
+    "common.img_topic": "/hik_camera/image_timeshare",
+    "common.imu_topic": "/livox/imu",
+    "common.lid_topic": "/livox/lidar",
+    "common.lidar_en": 1,
+    "common.ros_driver_bug_fix": false,
+    "extrin_calib.Pcl": [
+      0.005266584459228521,
+      -0.09118587453180663,
+      0.00029624756364787785
+    ],
+    "extrin_calib.Rcl": [
+      -0.010020297203748349,
+      -0.9998641757830284,
+      0.013085244731187556,
+      0.3631629997011949,
+      -0.015831249198199115,
+      -0.9315911158855339,
+      0.9316717390218398,
+      -0.0045827431251422995,
+      0.3632723071931998
+    ],
+    "extrin_calib.extrinsic_R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "extrin_calib.extrinsic_T": [
+      -0.011,
+      -0.02329,
+      0.04412
+    ],
+    "parameter_blackboard.cx": 655.3979063879893,
+    "parameter_blackboard.cy": 501.2026449669307,
+    "parameter_blackboard.d0": -0.08265631931699047,
+    "parameter_blackboard.d1": 0.13391147021521527,
+    "parameter_blackboard.d2": -0.00032649255292178974,
+    "parameter_blackboard.d3": 0.00029400314258161474,
+    "parameter_blackboard.fx": 1297.754900243953,
+    "parameter_blackboard.fy": 1299.166933102416,
+    "parameter_blackboard.height": 1024,
+    "parameter_blackboard.model": "Pinhole",
+    "parameter_blackboard.scale": 1.0,
+    "parameter_blackboard.width": 1280,
+    "time_offset.exposure_time_init": 0.0,
+    "time_offset.img_time_offset": 0.1,
+    "time_offset.imu_time_offset": 0.0,
+    "time_offset.lidar_time_offset": 0.0,
+    "uav.gravity_align_en": false
+  },
+  "physical_installation_repeatability_surveyed": false
+}

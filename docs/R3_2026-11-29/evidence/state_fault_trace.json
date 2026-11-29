@@ -1,0 +1,23 @@
+{
+  "kind": "offline controlled injection in a real archived sequence",
+  "source": "docs/R2_2026-11-25/evidence/joint_handheld_gicp_cT5oNdSd/frames.jsonl",
+  "source_jsonl_sha256": "a2bbc4c0d3a0c2860443c7fc1c1e5fe055ba842fc512e83603c3815c3349aed9",
+  "source_map": {
+    "id": "r2_handheld_W",
+    "version": "candidate_AbO58Yqm",
+    "sha256": "e64762befaef6492d5f18ebbb24914cc054d25ccee3acadf1b43840045d832d1",
+    "frame": "r2_handheld_W",
+    "generation": 1
+  },
+  "trace_sha256": "65eef40faac1f4d5ce7bd96cf1d069b08091bb9e9dac7c4216a7e86db065964c",
+  "scan_origin": "Exact NPZ XYZ payloads from the source run; every reused scan is identified by its hash.",
+  "injection": "Three originally accepted replies get only accepted/reason/failed_gates overridden. Short and long stream stops are explicit calls on both clocks. Duplicate/late queries reuse the exact original scan.",
+  "recovery": "Bounded automatic recovery consumes four new, unmodified archived replies. After long stream loss no new cue is supplied.",
+  "limitations": "No rerun of GICP, no field fault, no measured absolute pose accuracy; historical submitted seeds are preserved.",
+  "rows": 22,
+  "first_recovery_s_measurement": 2.10001152,
+  "first_recovery_s_wall": 1.964940987,
+  "after_short_stop_s_wall": 1.8932713629999998,
+  "correction_emissions": 6,
+  "navigation_permit_true": 0
+}

@@ -1,0 +1,65 @@
+{
+  "run": "long_raw_common_FR91etu4",
+  "front_end_run": "round2_362_gicp_Fy56IrNI",
+  "frozen_frames": 719,
+  "sample_count": 90,
+  "sample_stride": 8,
+  "first_index": 0,
+  "last_index": 712,
+  "trailing_s": 3.000002048,
+  "source_frame": "livo_lidar",
+  "threads": 2,
+  "radius_m": 8,
+  "method_order": [
+    "gicp",
+    "icp"
+  ],
+  "fresh_worker_per_method": true,
+  "raw_jsonl_sha256": {
+    "gicp.jsonl": "fb12d778edebff59b5baf0d43e2d441b51cdbe87ec980313b10dccc6ab8df7be",
+    "icp.jsonl": "688168f62e33af8f22812311a9832934f5c8f1f87b703aabd281a81db270b5a7"
+  },
+  "relative_raw_directory": "artifacts/R3_2026-11-29/paired/long_raw_common_FR91etu4",
+  "sha256_of_source_freeze_manifest": "f81d2b66f35793962d94fa7f5ef577531230b16c84f82324cd58c252309f7333",
+  "full_frozen_files_checked_before_bench": 720,
+  "board_input_and_launch_sha256": {
+    "frontend_pair_benchmark.sh": "e3a6a34f84ed8be41eeded273d9d6644b99b271f84d3fed73d6e03e4b0ffead8",
+    "frozen_match.py": "9a40fe9ea5d439264618fa6090a988ee35a915489a4a6787dd8bd7ca9527c980",
+    "localization_io.py": "ef3c8b88ae9e7e271a1ad39176fc20f65c1c5b73e99bc083406c7068924de32b",
+    "registration_server": "912f30512f2d6ebea6febd13583a5d37982b85e1b91cb5a9b28d9b60a9da8cad",
+    "libsmall_gicp.so": "d6ba6fa2e1ae45688e254dfc9d3494751a708e92c6c12a4bf1f791b52eab4f20",
+    "manifest.json": "dda5cb173826f5fbaf560beedeb7ee0317436177d3e23a08fda55a19d0fd9fe9",
+    "entry_second.json": "a02d52f9d91c931adc1d1ef7ef58429355d6e4ff6829f485ef66cce98ba8f644",
+    "frames.csv": "7e8071cd963bafa60f37853419d3d26d73a0d52a087700a9b2e38002daedc5fe",
+    "SHA256SUMS": "f81d2b66f35793962d94fa7f5ef577531230b16c84f82324cd58c252309f7333"
+  },
+  "numeric_checks": {
+    "gicp": {
+      "max_local_pose_element_error": 4.996003610813204e-16,
+      "max_common_initial_element_error": 3.552713678800501e-15,
+      "sha256_of_selected_pcd_hex_digests": "ce72ffa2cd14b1fddbaa4f7ce215617d12a37e3f46d485c283452318b20e5eb2"
+    },
+    "icp": {
+      "max_local_pose_element_error": 4.996003610813204e-16,
+      "max_common_initial_element_error": 3.552713678800501e-15,
+      "sha256_of_selected_pcd_hex_digests": "ce72ffa2cd14b1fddbaa4f7ce215617d12a37e3f46d485c283452318b20e5eb2"
+    }
+  },
+  "reference_file": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_structure\\trajectory_dense_after.tum",
+  "evaluation_only_reference_sha256": "cacec803fb1f53cf93db6c6c4655ee683554d33fa877982a405754aee4567f1e",
+  "reference_alignment_sha256": "1aa3f9ecac849708c97c407239919ea45b2d76b8f88e13fdb5171f647e777992",
+  "frame_csv_sha256": "9dc18c4e8223f64514dab007cb2b8482b91d6346ea9c1738c555e3e6056ac2a0",
+  "summary_sha256": "7a31d8d9e472a3176d079d68a153051478431464f1a8ff1408c578d30b4b592f",
+  "finish_board_utc": "2026-11-28T22:14:28+00:00",
+  "start_board_utc": "2026-11-28T22:13:58+00:00",
+  "outputs": {
+    "gicp": {
+      "finite_reference_differences": 90,
+      "accepted_with_finite_reference": 89
+    },
+    "icp": {
+      "finite_reference_differences": 90,
+      "accepted_with_finite_reference": 60
+    }
+  }
+}

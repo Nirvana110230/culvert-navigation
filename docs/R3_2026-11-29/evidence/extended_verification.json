@@ -1,0 +1,18 @@
+{
+  "matched_pairs": 191,
+  "native_replies": 382,
+  "explicit_backend_fields": {
+    "icp": 191,
+    "gicp": 0
+  },
+  "all_reference_stamps_exact": true,
+  "max_recomputed_position_difference_m": 9.103828801926284e-15,
+  "mislabeled_trial_rejected": true,
+  "mislabeled_trial_sha256": "2e219e3838f3b999959cfa2656fcef2ab9f5ea41f4f472e7968406dce1bb44fd",
+  "trajectory_clouds": 6,
+  "examples": 4,
+  "cloudcompare_checked_pcd_files": 26,
+  "checked_cloud_points_total": 866076,
+  "max_full_scan_float32_coordinate_roundoff_m": 3.814467376628272e-06,
+  "all_checks_passed": true
+}

@@ -1,0 +1,71 @@
+{
+  "purpose": "Retrospective structural-map reference only; never read by localization.",
+  "round2_stage": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_structure\\map_after.pcd",
+  "round3_prior": "artifacts\\R3_2026-11-29\\map\\prior_xyz_006m.pcd",
+  "init": "Identity hypothesis in the two independently levelled maps, supported by entry scan.",
+  "transform": "T_round3map_round2map",
+  "T": [
+    [
+      0.9997026446870627,
+      -0.02438487657734814,
+      0.0,
+      0.06317917554205366
+    ],
+    [
+      0.02438487657734814,
+      0.9997026446870627,
+      0.0,
+      0.06980435219223935
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.0045754542277958166
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "yaw_deg": 1.3972890116789596,
+  "fit_tiles": "5m XY checkerboard even tiles; 4-DOF yaw/translation; trimmed nearest neighbours.",
+  "fit_points": 65164,
+  "analysis_target_points": 279982,
+  "passes": [
+    {
+      "distance_limit_m": 0.9,
+      "iterations": 50,
+      "used": 52131
+    },
+    {
+      "distance_limit_m": 0.5,
+      "iterations": 50,
+      "used": 52131
+    },
+    {
+      "distance_limit_m": 0.3,
+      "iterations": 27,
+      "used": 52131
+    },
+    {
+      "distance_limit_m": 0.22,
+      "iterations": 15,
+      "used": 51161
+    }
+  ],
+  "other_tiles_input": {
+    "points": 54275,
+    "median_m": 0.22097976438102687,
+    "p90_m": 0.7497993000769426,
+    "within_030": 0.6175034546292031
+  },
+  "other_tiles_aligned": {
+    "points": 54275,
+    "median_m": 0.10172663869544817,
+    "p90_m": 0.3206134770131578,
+    "within_030": 0.8835006909258406
+  }
+}

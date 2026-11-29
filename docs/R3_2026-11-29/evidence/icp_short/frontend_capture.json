@@ -1,0 +1,343 @@
+{
+  "assertions": {
+    "source_exact_nonempty": true,
+    "output_odom_cloud_tf_exact": true,
+    "output_subset": true,
+    "unique_ordered": true,
+    "transform_errors": true,
+    "expected_frames": true,
+    "no_formal_map_odom_tf": true,
+    "no_cmd_vel_publishers": true
+  },
+  "streams": {
+    "state": {
+      "count": 1002,
+      "first_ns": 1590192138200438528,
+      "last_ns": 1590192286300399360,
+      "sensor_hz": 6.758948445202516,
+      "arrival_hz": 6.760324354708471,
+      "measurement_period_ms": {
+        "min": 99.837952,
+        "p50": 99.840256,
+        "p95": 200.16,
+        "p99": 200.160256,
+        "max": 200.160256
+      },
+      "delivery_period_ms": {
+        "min": 61.35255899971526,
+        "p50": 117.72280100012722,
+        "p95": 216.22506699986843,
+        "p99": 228.73034199983522,
+        "max": 281.66245499960496
+      }
+    },
+    "scan": {
+      "count": 1002,
+      "first_ns": 1590192138200438528,
+      "last_ns": 1590192286300399360,
+      "sensor_hz": 6.758948445202516,
+      "arrival_hz": 6.760748318390187,
+      "measurement_period_ms": {
+        "min": 99.837952,
+        "p50": 99.840256,
+        "p95": 200.16,
+        "p99": 200.160256,
+        "max": 200.160256
+      },
+      "delivery_period_ms": {
+        "min": 60.32794600014313,
+        "p50": 118.77553800059104,
+        "p95": 217.52176100017095,
+        "p99": 231.27606399975775,
+        "max": 278.65657299935265
+      }
+    },
+    "odom": {
+      "count": 1001,
+      "first_ns": 1590192138300278528,
+      "last_ns": 1590192286300399360,
+      "sensor_hz": 6.756751240325905,
+      "arrival_hz": 6.757238929128517,
+      "measurement_period_ms": {
+        "min": 99.837952,
+        "p50": 99.840256,
+        "p95": 200.16,
+        "p99": 200.160256,
+        "max": 200.160256
+      },
+      "delivery_period_ms": {
+        "min": 55.579666000085126,
+        "p50": 120.47693600015918,
+        "p95": 219.32608850029283,
+        "p99": 232.13173510059278,
+        "max": 278.81786200032366
+      }
+    },
+    "base_tf": {
+      "count": 1001,
+      "first_ns": 1590192138300278528,
+      "last_ns": 1590192286300399360,
+      "sensor_hz": 6.756751240325905,
+      "arrival_hz": 6.757129221955365,
+      "measurement_period_ms": {
+        "min": 99.837952,
+        "p50": 99.840256,
+        "p95": 200.16,
+        "p99": 200.160256,
+        "max": 200.160256
+      },
+      "delivery_period_ms": {
+        "min": 53.85214400030236,
+        "p50": 123.74664899971322,
+        "p95": 221.44505109977217,
+        "p99": 234.65653850946183,
+        "max": 275.792729999921
+      }
+    },
+    "base_scan": {
+      "count": 1001,
+      "first_ns": 1590192138300278528,
+      "last_ns": 1590192286300399360,
+      "sensor_hz": 6.756751240325905,
+      "arrival_hz": 6.757275565581737,
+      "measurement_period_ms": {
+        "min": 99.837952,
+        "p50": 99.840256,
+        "p95": 200.16,
+        "p99": 200.160256,
+        "max": 200.160256
+      },
+      "delivery_period_ms": {
+        "min": 54.40047199954279,
+        "p50": 121.9341070000155,
+        "p95": 220.5487792497479,
+        "p99": 233.73304783028289,
+        "max": 277.749791000133
+      }
+    }
+  },
+  "source_exact_pairs": 1002,
+  "adapter_exact_output_triples": 1001,
+  "source_only_pairs": 1,
+  "source_only_stamps_ns": [
+    1590192138200438528
+  ],
+  "frozen_frames": 297,
+  "freeze_from_first_source_s": 0.0,
+  "freeze_period_s": 0.5,
+  "freeze_rule": "first exact pair in each occupied absolute sensor-time bin",
+  "frozen_start_ns": 1590192138200438528,
+  "frozen_end_ns": 1590192286000400128,
+  "frames": {
+    "state": [
+      "camera_init/imu"
+    ],
+    "scan": [
+      "livo_lidar"
+    ],
+    "odom": [
+      "test_odom/test_base_link"
+    ],
+    "base_tf": [
+      "test_odom/test_base_link"
+    ],
+    "base_scan": [
+      "test_base_link"
+    ]
+  },
+  "geometry_max_error_per_frame": {
+    "base_position_m": {
+      "min": 0.0,
+      "p50": 1.3877787807814457e-17,
+      "p95": 2.220446049250313e-16,
+      "p99": 4.440892098500626e-16,
+      "max": 8.881784197001252e-16
+    },
+    "base_rotation_matrix": {
+      "min": 0.0,
+      "p50": 2.220446049250313e-16,
+      "p95": 4.996003610813204e-16,
+      "p99": 8.881784197001252e-16,
+      "max": 2.0539125955565396e-15
+    },
+    "tf_position_m": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "tf_rotation_matrix": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    },
+    "base_all_xyz_m": {
+      "min": 2.0408630341250955e-07,
+      "p50": 4.4250488251407205e-07,
+      "p95": 4.4250488251407205e-07,
+      "p99": 6.341552740707357e-07,
+      "max": 6.341552740707357e-07
+    },
+    "intensity": {
+      "min": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0
+    }
+  },
+  "comparison_counts": {
+    "base_position_m": 1001,
+    "base_rotation_matrix": 1001,
+    "tf_position_m": 1001,
+    "tf_rotation_matrix": 1001,
+    "base_all_xyz_m": 1001,
+    "intensity": 1001
+  },
+  "transcribed_imu_from_lidar": {
+    "t": [
+      -0.011,
+      -0.02329,
+      0.04412
+    ],
+    "R": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "tf_edges": {
+    "test_base_link/test_imu": 1,
+    "camera_init/aft_mapped": 1481,
+    "test_odom/test_base_link": 1001
+  },
+  "publishers": {
+    "/LIVO2/imu_propagate": [
+      "laserMapping"
+    ],
+    "/Laser_map": [
+      "laserMapping"
+    ],
+    "/aft_mapped_to_init": [
+      "laserMapping"
+    ],
+    "/clock": [],
+    "/cloud_effected": [
+      "laserMapping"
+    ],
+    "/cloud_registered": [
+      "laserMapping"
+    ],
+    "/cloud_visual_sub_map_before": [
+      "laserMapping"
+    ],
+    "/culvert_source/scan": [
+      "laserMapping"
+    ],
+    "/culvert_source/state": [
+      "laserMapping"
+    ],
+    "/culvert_test/diagnostics": [
+      "culvert_livo_adapter"
+    ],
+    "/culvert_test/imu": [
+      "culvert_livo_adapter"
+    ],
+    "/culvert_test/localization/candidate": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/correction": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/decision": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/diagnostics": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/map_pose": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/navigation_permit": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization/state": [
+      "culvert_localization_r3"
+    ],
+    "/culvert_test/localization_cloud": [
+      "culvert_livo_adapter"
+    ],
+    "/culvert_test/odom": [
+      "culvert_livo_adapter"
+    ],
+    "/dyn_obj": [
+      "laserMapping"
+    ],
+    "/dyn_obj_dbg_hist": [
+      "laserMapping"
+    ],
+    "/dyn_obj_removed": [
+      "laserMapping"
+    ],
+    "/hik_camera/image_timeshare": [],
+    "/livox/imu": [],
+    "/livox/lidar": [],
+    "/mavros/vision_pose/pose": [
+      "laserMapping"
+    ],
+    "/parameter_events": [
+      "r3_exact_scan_capture",
+      "culvert_livo_adapter",
+      "culvert_localization_r3",
+      "fastlivo_transport",
+      "laserMapping"
+    ],
+    "/path": [
+      "laserMapping"
+    ],
+    "/planes": [
+      "laserMapping"
+    ],
+    "/planner_normal": [
+      "laserMapping"
+    ],
+    "/rgb_img": [
+      "laserMapping"
+    ],
+    "/rosout": [
+      "r3_exact_scan_capture",
+      "culvert_livo_adapter",
+      "culvert_localization_r3",
+      "fastlivo_transport",
+      "laserMapping"
+    ],
+    "/tf": [
+      "culvert_livo_adapter",
+      "laserMapping"
+    ],
+    "/tf_static": [
+      "culvert_livo_adapter"
+    ],
+    "/visualization_marker": [
+      "laserMapping"
+    ],
+    "/voxels": [
+      "laserMapping"
+    ]
+  }
+}

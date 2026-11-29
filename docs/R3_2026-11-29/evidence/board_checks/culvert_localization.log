@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /home/orangepi/culvert_navigation_ws/r3_20261129/build/culvert_localization
+Test project /home/orangepi/culvert_navigation_ws/r3_20261129/build/culvert_localization
+    Start 1: localization_r3_state
+1/1 Test #1: localization_r3_state ............   Passed    0.66 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.66 sec

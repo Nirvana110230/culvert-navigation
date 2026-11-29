@@ -1,0 +1,136 @@
+{
+  "run": "joint_icp_150",
+  "source_pairs": 1002,
+  "span_s": 148.09996083200002,
+  "requests": 195,
+  "completed": 195,
+  "max_T_map_W_times_T_W_L_component_difference": 1.3322676295501878e-15,
+  "backend": "ICP",
+  "bag": "round2_150",
+  "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+  "matched_accepts": 187,
+  "effective_updates_hz": 1.262660698554316,
+  "first_lock_s": 0.9998382080000001,
+  "reference_samples": 187,
+  "reference_differences_over_one_m": 0,
+  "retrospective_region_comparison": {},
+  "last_trusted_s": 95.999852544,
+  "median_update_interval_s": 0.50016,
+  "longest_valid_update_gap_s": 0.6000002560000001,
+  "source_path_1s_m": 15.547569558234418,
+  "accepted_position_min": [
+    -0.09170213341712952,
+    -0.3830368220806122,
+    0.033338163048028946
+  ],
+  "accepted_position_max": [
+    3.5891778469085693,
+    0.22281533479690552,
+    0.0608990453183651
+  ],
+  "status_counts": {
+    "INITIALIZING": 2,
+    "TRACKING": 187,
+    "DEGRADED": 2,
+    "LOST": 2,
+    "RECOVERING": 2
+  },
+  "reasons": {
+    "confirming": 2,
+    "confirmed": 187,
+    "icp_rough_fitness": 6
+  },
+  "group_ms": {
+    "min": 80.14143199943646,
+    "p50": 139.50318000024708,
+    "p95": 160.6462967002699,
+    "max": 507.73637000020244
+  },
+  "end_to_end_ms": {
+    "min": 123.4360270000252,
+    "p50": 220.826723000755,
+    "p95": 338.91120719999884,
+    "max": 528.2321389995559
+  },
+  "backend_ms": {
+    "min": 21.224344,
+    "p50": 99.050344,
+    "p95": 111.2364607,
+    "max": 138.175528
+  },
+  "evaluation_ms": {
+    "min": 8.829526,
+    "p50": 11.761326,
+    "p95": 21.240444699999987,
+    "max": 47.920878
+  },
+  "innovation_m": {
+    "min": 0.001336171299942122,
+    "p50": 0.0161987426874547,
+    "p95": 0.039623988445030116,
+    "max": 0.08097545422568826
+  },
+  "inlier_ratio": {
+    "min": 0.9703599153140438,
+    "p50": 0.9920124683421001,
+    "p95": 0.9939656979358701,
+    "max": 0.9958734525447043
+  },
+  "rmse_m": {
+    "min": 0.05500090441253686,
+    "p50": 0.06775086327797773,
+    "p95": 0.07259680914623426,
+    "max": 0.07607868550619791
+  },
+  "submap_points": {
+    "min": 83759.0,
+    "p50": 83759.0,
+    "p95": 107612.0,
+    "max": 113534.0
+  },
+  "cache_hits": 191,
+  "submap_centers": 5,
+  "cold_group_ms": {
+    "min": 199.3142989995249,
+    "p50": 219.7918810002193,
+    "p95": 464.57832440023583,
+    "max": 507.73637000020244
+  },
+  "hot_group_ms": {
+    "min": 80.14143199943646,
+    "p50": 139.39905600000202,
+    "p95": 160.18153100003474,
+    "max": 279.7836019999522
+  },
+  "multi_group_ms": {
+    "min": 118.41100099991309,
+    "p50": 160.04649100023016,
+    "p95": 427.95290120011475,
+    "max": 507.73637000020244
+  },
+  "map_ref_difference_m": {
+    "min": 0.06622865635441344,
+    "p50": 0.12672794438900048,
+    "p95": 0.15469905784954385,
+    "max": 0.17040058228953062
+  },
+  "odom_ref_difference_m": {
+    "min": 0.06103786707743952,
+    "p50": 0.09152478561432412,
+    "p95": 0.12664632544077484,
+    "max": 0.15141046274988343
+  },
+  "deadline_events": 0,
+  "transitions": [
+    {
+      "state": "INITIALIZING",
+      "reason": "waiting_for_scan",
+      "measurement_clock_ns": 1590192138342096570
+    },
+    {
+      "state": "RECOVERING",
+      "reason": "bounded_odometry_recovery",
+      "measurement_clock_ns": 1590192236332233580
+    }
+  ]
+}

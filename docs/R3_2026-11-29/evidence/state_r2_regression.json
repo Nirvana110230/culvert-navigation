@@ -1,0 +1,4356 @@
+{
+  "protocol": "R3 policy replay of archived R2 native results",
+  "gates": {
+    "confirm_frames": 3,
+    "recovery_frames": 4,
+    "failure_limit": 3,
+    "confirmation_window_s": 3.0,
+    "validity_s": 1.25,
+    "lost_s": 2.5,
+    "max_age_s": 0.75,
+    "group_max_age_s": 1.1,
+    "max_future_s": 0.1,
+    "distinct_m": 0.75,
+    "distinct_deg": 12.0,
+    "ambiguity_rmse_m": 0.025,
+    "ambiguity_overlap": 0.08,
+    "seed_shift_m": 0.45,
+    "seed_angle_deg": 12.0,
+    "step_floor_m": 0.05,
+    "step_rate_mps": 0.3,
+    "step_cap_m": 0.22,
+    "angle_floor_deg": 2.0,
+    "angle_rate_dps": 8.0,
+    "angle_cap_deg": 7.0,
+    "local_speed_mps": 3.0,
+    "local_rotation_dps": 120.0,
+    "min_direction_ratio": 0.015,
+    "recovery_max_s": 4.0,
+    "recovery_path_m": 1.5,
+    "recovery_turn_deg": 40.0,
+    "recovery_pair_gap_s": 0.85,
+    "entry_wait_radius_m": 0.6,
+    "entry_wait_angle_deg": 25.0
+  },
+  "source_sha256": {
+    "challenge/raw.jsonl": "cf0da4220bf3fc2f054859379b6d8692feb99cfac0d52c2a78212179ac268ace",
+    "challenge/data/challenge.json": "94da636725bc68021fcc7848f2f0e6c4a7a95a962b9ec93f935fe1736d667538",
+    "evaluation/raw.jsonl": "268f8925e2c54b902d29814cb4390a190f31b8e7b6e55724a8dbbae1c4131ea2",
+    "fixture/dataset.json": "023f00994ef6d90d0a4d12968e4f706f87849c1e34d637166ce795ae778b892f"
+  },
+  "limitations": [
+    "Known regression cases, no new holdout; the two 2 m cases share one physical scan.",
+    "Single incorrect geometry-only map is not uniquely identifiable.",
+    "Normal runs reuse R2 submitted initial poses; R3 does not rerun the matcher here.",
+    "Same-bag real trajectories have no external pose truth."
+  ],
+  "challenge": [
+    {
+      "cases": [
+        "site_A",
+        "site_B"
+      ],
+      "backend": "icp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        0.03442698384370432,
+        32.00433071779287
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "ambiguous_places",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "site_A/0"
+          ],
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 68.886172,
+            "rmse": 0.0937868761151908,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.19169410199806178,
+            "weak_ratio_se3": 0.11397199347517563,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.1689239382743835,
+            "weak_direction_se3": [
+              -0.004219294075238735,
+              0.2252872468637084,
+              -0.016530064542928158,
+              0.9733154437489996,
+              0.034837923457526426,
+              -0.019949360218790572
+            ],
+            "condition_se3": 8.77408536525959,
+            "marginal_ratio": {
+              "longitudinal": 0.19173190508809052,
+              "lateral": 0.9957966928390685,
+              "yaw": 0.8233750977320717
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998724941874019,
+              -0.0042903547780146455,
+              -0.01538142462006668
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8227937480867933,
+            "innovation_m": 0.051828353343912725,
+            "innovation_deg": 0.0730579965565528
+          },
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 82.374426,
+            "rmse": 0.09421211749393844,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18328488957952718,
+            "weak_ratio_se3": 0.11499779156799476,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3343,
+            "inlier_p95_m": 0.1696404248476028,
+            "weak_direction_se3": [
+              0.019649440096874093,
+              -0.22562235937805172,
+              0.012878559083967603,
+              -0.9730757365927175,
+              -0.03447731186664565,
+              0.021852207885524243
+            ],
+            "condition_se3": 8.695819166307466,
+            "marginal_ratio": {
+              "longitudinal": 0.18332849562853687,
+              "lateral": 0.9937743459109086,
+              "yaw": 0.8186717506715673
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998505345661306,
+              -0.01003827878448071,
+              -0.014076273898579196
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.818933114341073,
+            "innovation_m": 0.05202318506337388,
+            "innovation_deg": 0.04181982980920474
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "site_A/0"
+          ],
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 68.886172,
+            "rmse": 0.0937868761151908,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.19169410199806178,
+            "weak_ratio_se3": 0.11397199347517563,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.1689239382743835,
+            "weak_direction_se3": [
+              -0.004219294075238735,
+              0.2252872468637084,
+              -0.016530064542928158,
+              0.9733154437489996,
+              0.034837923457526426,
+              -0.019949360218790572
+            ],
+            "condition_se3": 8.77408536525959,
+            "marginal_ratio": {
+              "longitudinal": 0.19173190508809052,
+              "lateral": 0.9957966928390685,
+              "yaw": 0.8233750977320717
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998724941874019,
+              -0.0042903547780146455,
+              -0.01538142462006668
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8227937480867933,
+            "innovation_m": 0.051828353343912725,
+            "innovation_deg": 0.0730579965565528
+          },
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 82.374426,
+            "rmse": 0.09421211749393844,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18328488957952718,
+            "weak_ratio_se3": 0.11499779156799476,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3343,
+            "inlier_p95_m": 0.1696404248476028,
+            "weak_direction_se3": [
+              0.019649440096874093,
+              -0.22562235937805172,
+              0.012878559083967603,
+              -0.9730757365927175,
+              -0.03447731186664565,
+              0.021852207885524243
+            ],
+            "condition_se3": 8.695819166307466,
+            "marginal_ratio": {
+              "longitudinal": 0.18332849562853687,
+              "lateral": 0.9937743459109086,
+              "yaw": 0.8186717506715673
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998505345661306,
+              -0.01003827878448071,
+              -0.014076273898579196
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.818933114341073,
+            "innovation_m": 0.05202318506337388,
+            "innovation_deg": 0.04181982980920474
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "site_A",
+        "site_alias_A"
+      ],
+      "backend": "icp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        0.03442698384370432,
+        0.03441263658122281
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "confirming",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_alias_A/0",
+            "site_A/0"
+          ]
+        ],
+        "candidate_id": "site_A/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 68.886172,
+            "rmse": 0.0937868761151908,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.19169410199806178,
+            "weak_ratio_se3": 0.11397199347517563,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.1689239382743835,
+            "weak_direction_se3": [
+              -0.004219294075238735,
+              0.2252872468637084,
+              -0.016530064542928158,
+              0.9733154437489996,
+              0.034837923457526426,
+              -0.019949360218790572
+            ],
+            "condition_se3": 8.77408536525959,
+            "marginal_ratio": {
+              "longitudinal": 0.19173190508809052,
+              "lateral": 0.9957966928390685,
+              "yaw": 0.8233750977320717
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998724941874019,
+              -0.0042903547780146455,
+              -0.01538142462006668
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8227937480867933,
+            "innovation_m": 0.051828353343912725,
+            "innovation_deg": 0.0730579965565528,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "site_alias_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "known_alias_A",
+              "version": "r2_v1",
+              "sha256": "2380b2188bd21a5b9312e2e75d4663e80599dd72553c166c952b41f496e94fc2",
+              "frame": "r2_supp_map",
+              "generation": 5
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 79.6745,
+            "rmse": 0.09378631356006374,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1916202801230413,
+            "weak_ratio_se3": 0.11403424479088982,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16892786920070646,
+            "weak_direction_se3": [
+              -0.004303116895972535,
+              0.22559824825449284,
+              -0.016737366473624605,
+              0.9732397267889484,
+              0.03468262579459168,
+              -0.020207023550649784
+            ],
+            "condition_se3": 8.76929559040575,
+            "marginal_ratio": {
+              "longitudinal": 0.1916582792503727,
+              "lateral": 0.9959106618994558,
+              "yaw": 0.8232366728900724
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998717470325877,
+              -0.0041817804126476465,
+              -0.01545969594076898
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.822793483706321,
+            "innovation_m": 0.051836966315369847,
+            "innovation_deg": 0.07313131703052415,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_alias_A/0",
+            "site_A/0"
+          ]
+        ],
+        "candidate_id": "site_A/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 68.886172,
+            "rmse": 0.0937868761151908,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.19169410199806178,
+            "weak_ratio_se3": 0.11397199347517563,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.1689239382743835,
+            "weak_direction_se3": [
+              -0.004219294075238735,
+              0.2252872468637084,
+              -0.016530064542928158,
+              0.9733154437489996,
+              0.034837923457526426,
+              -0.019949360218790572
+            ],
+            "condition_se3": 8.77408536525959,
+            "marginal_ratio": {
+              "longitudinal": 0.19173190508809052,
+              "lateral": 0.9957966928390685,
+              "yaw": 0.8233750977320717
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998724941874019,
+              -0.0042903547780146455,
+              -0.01538142462006668
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8227937480867933,
+            "innovation_m": 0.051828353343912725,
+            "innovation_deg": 0.0730579965565528,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "site_alias_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "known_alias_A",
+              "version": "r2_v1",
+              "sha256": "2380b2188bd21a5b9312e2e75d4663e80599dd72553c166c952b41f496e94fc2",
+              "frame": "r2_supp_map",
+              "generation": 5
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 79.6745,
+            "rmse": 0.09378631356006374,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1916202801230413,
+            "weak_ratio_se3": 0.11403424479088982,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16892786920070646,
+            "weak_direction_se3": [
+              -0.004303116895972535,
+              0.22559824825449284,
+              -0.016737366473624605,
+              0.9732397267889484,
+              0.03468262579459168,
+              -0.020207023550649784
+            ],
+            "condition_se3": 8.76929559040575,
+            "marginal_ratio": {
+              "longitudinal": 0.1916582792503727,
+              "lateral": 0.9959106618994558,
+              "yaw": 0.8232366728900724
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998717470325877,
+              -0.0041817804126476465,
+              -0.01545969594076898
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.822793483706321,
+            "innovation_m": 0.051836966315369847,
+            "innovation_deg": 0.07313131703052415,
+            "state_gate_reason": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "site_B"
+      ],
+      "backend": "icp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true
+      ],
+      "surveyed_translation_error_m": [
+        32.00433071779287
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "confirming",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": "site_B/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 82.374426,
+            "rmse": 0.09421211749393844,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18328488957952718,
+            "weak_ratio_se3": 0.11499779156799476,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3343,
+            "inlier_p95_m": 0.1696404248476028,
+            "weak_direction_se3": [
+              0.019649440096874093,
+              -0.22562235937805172,
+              0.012878559083967603,
+              -0.9730757365927175,
+              -0.03447731186664565,
+              0.021852207885524243
+            ],
+            "condition_se3": 8.695819166307466,
+            "marginal_ratio": {
+              "longitudinal": 0.18332849562853687,
+              "lateral": 0.9937743459109086,
+              "yaw": 0.8186717506715673
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998505345661306,
+              -0.01003827878448071,
+              -0.014076273898579196
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.818933114341073,
+            "innovation_m": 0.05202318506337376,
+            "innovation_deg": 0.04181982980920474,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": "site_B/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 82.374426,
+            "rmse": 0.09421211749393844,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18328488957952718,
+            "weak_ratio_se3": 0.11499779156799476,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3343,
+            "inlier_p95_m": 0.1696404248476028,
+            "weak_direction_se3": [
+              0.019649440096874093,
+              -0.22562235937805172,
+              0.012878559083967603,
+              -0.9730757365927175,
+              -0.03447731186664565,
+              0.021852207885524243
+            ],
+            "condition_se3": 8.695819166307466,
+            "marginal_ratio": {
+              "longitudinal": 0.18332849562853687,
+              "lateral": 0.9937743459109086,
+              "yaw": 0.8186717506715673
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9998505345661306,
+              -0.01003827878448071,
+              -0.014076273898579196
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.818933114341073,
+            "innovation_m": 0.05202318506337376,
+            "innovation_deg": 0.04181982980920474,
+            "state_gate_reason": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "seam_all"
+      ],
+      "backend": "icp",
+      "stamp_ns": 1000000000000001800,
+      "scan_sha256": "51a621b046257a96052b23f8e6038a2ac01c8f2927a6475e3ba21a9710eea347",
+      "raw_accepted": [
+        true,
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        null
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "ambiguous_places",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "seam_all/0"
+          ],
+          [
+            "seam_all/2"
+          ],
+          [
+            "seam_all/1"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "seam_all/0",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 64.959219,
+            "rmse": 0.06301701403106567,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023589178936044865,
+            "weak_ratio_se3": 0.02397068913171649,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3241,
+            "inlier_p95_m": 0.10690167546272278,
+            "weak_direction_se3": [
+              0.9997175649517386,
+              -0.001729936025001033,
+              0.00042812649590274343,
+              0.022289641781302227,
+              -0.005938853256698242,
+              -0.005432885722851273
+            ],
+            "condition_se3": 41.71761581425975,
+            "marginal_ratio": {
+              "longitudinal": 0.023590122295658066,
+              "lateral": 0.9429376312240102,
+              "yaw": 0.9318113744760538
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999794568448963,
+              -0.003922172834108733,
+              -0.0050697582235985205
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6770459703316987,
+            "innovation_m": 0.039093136591005495,
+            "innovation_deg": 0.1742964191556905
+          },
+          {
+            "id": "seam_all/1",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 67.664686,
+            "rmse": 0.06418568046735947,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.02382950583488303,
+            "weak_ratio_se3": 0.023858607672926458,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3218,
+            "inlier_p95_m": 0.10810541361570358,
+            "weak_direction_se3": [
+              0.9864180387091009,
+              -0.021500228692194697,
+              0.0020391376390553172,
+              -0.16261523956784768,
+              -0.008285180067940623,
+              0.0008213675767726221
+            ],
+            "condition_se3": 41.91359419245363,
+            "marginal_ratio": {
+              "longitudinal": 0.023830513593554002,
+              "lateral": 0.9627090146622886,
+              "yaw": 0.9510422482396388
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999783153256164,
+              -0.00655599280671506,
+              -0.0006227654936577264
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6548760597468215,
+            "innovation_m": 0.024648376366950175,
+            "innovation_deg": 0.028366925801080897
+          },
+          {
+            "id": "seam_all/2",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 64.358101,
+            "rmse": 0.06413677659864682,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023694215673771182,
+            "weak_ratio_se3": 0.02373124861128423,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3172,
+            "inlier_p95_m": 0.1090543307363987,
+            "weak_direction_se3": [
+              0.9933824545303191,
+              -0.016522153142634118,
+              0.0016115899624251045,
+              -0.11335072362688761,
+              -0.005984002352020499,
+              -0.005614751441978157
+            ],
+            "condition_se3": 42.13853288463292,
+            "marginal_ratio": {
+              "longitudinal": 0.023695877525987515,
+              "lateral": 0.9522498419269162,
+              "yaw": 0.9162280409493814
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999639616762914,
+              -0.005599430320381159,
+              -0.006381357907499655
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6744946343705616,
+            "innovation_m": 0.032210657153357476,
+            "innovation_deg": 0.2409640689928467
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "seam_all/0"
+          ],
+          [
+            "seam_all/2"
+          ],
+          [
+            "seam_all/1"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "seam_all/0",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 64.959219,
+            "rmse": 0.06301701403106567,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023589178936044865,
+            "weak_ratio_se3": 0.02397068913171649,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3241,
+            "inlier_p95_m": 0.10690167546272278,
+            "weak_direction_se3": [
+              0.9997175649517386,
+              -0.001729936025001033,
+              0.00042812649590274343,
+              0.022289641781302227,
+              -0.005938853256698242,
+              -0.005432885722851273
+            ],
+            "condition_se3": 41.71761581425975,
+            "marginal_ratio": {
+              "longitudinal": 0.023590122295658066,
+              "lateral": 0.9429376312240102,
+              "yaw": 0.9318113744760538
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999794568448963,
+              -0.003922172834108733,
+              -0.0050697582235985205
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6770459703316987,
+            "innovation_m": 0.039093136591005495,
+            "innovation_deg": 0.1742964191556905
+          },
+          {
+            "id": "seam_all/1",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 67.664686,
+            "rmse": 0.06418568046735947,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.02382950583488303,
+            "weak_ratio_se3": 0.023858607672926458,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3218,
+            "inlier_p95_m": 0.10810541361570358,
+            "weak_direction_se3": [
+              0.9864180387091009,
+              -0.021500228692194697,
+              0.0020391376390553172,
+              -0.16261523956784768,
+              -0.008285180067940623,
+              0.0008213675767726221
+            ],
+            "condition_se3": 41.91359419245363,
+            "marginal_ratio": {
+              "longitudinal": 0.023830513593554002,
+              "lateral": 0.9627090146622886,
+              "yaw": 0.9510422482396388
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999783153256164,
+              -0.00655599280671506,
+              -0.0006227654936577264
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6548760597468215,
+            "innovation_m": 0.024648376366950175,
+            "innovation_deg": 0.028366925801080897
+          },
+          {
+            "id": "seam_all/2",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 64.358101,
+            "rmse": 0.06413677659864682,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023694215673771182,
+            "weak_ratio_se3": 0.02373124861128423,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3172,
+            "inlier_p95_m": 0.1090543307363987,
+            "weak_direction_se3": [
+              0.9933824545303191,
+              -0.016522153142634118,
+              0.0016115899624251045,
+              -0.11335072362688761,
+              -0.005984002352020499,
+              -0.005614751441978157
+            ],
+            "condition_se3": 42.13853288463292,
+            "marginal_ratio": {
+              "longitudinal": 0.023695877525987515,
+              "lateral": 0.9522498419269162,
+              "yaw": 0.9162280409493814
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999639616762914,
+              -0.005599430320381159,
+              -0.006381357907499655
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6744946343705616,
+            "innovation_m": 0.032210657153357476,
+            "innovation_deg": 0.2409640689928467
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "walls_x_0"
+      ],
+      "backend": "icp",
+      "stamp_ns": 1000000000000000300,
+      "scan_sha256": "f5d1eba84557555be65a3ddd0555b0225686cda5c719bdf003af87d3976c7880",
+      "raw_accepted": [
+        false
+      ],
+      "surveyed_translation_error_m": [
+        null
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "weak_geometry",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "walls_x_0/0",
+            "place_id": "walls_x_0",
+            "target": {
+              "id": "long_walls",
+              "version": "r2_v1",
+              "sha256": "dc29d8e0f118442d38660ab69453bf3d63fa0526e03f2366e25d142980f4f33c",
+              "frame": "r2_supp_map",
+              "generation": 1
+            },
+            "reason": "weak_geometry",
+            "failed_gates": [
+              "weak_geometry"
+            ],
+            "backend_accepted": false,
+            "converged": true,
+            "elapsed_ms": 57.595015,
+            "rmse": 0.09798927465779468,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0033738631406928636,
+            "weak_ratio_se3": 0.003178637549041337,
+            "inliers": 3200,
+            "cell_coverage": 1.0,
+            "plane_support": 3083,
+            "inlier_p95_m": 0.16932143643498412,
+            "weak_direction_se3": [
+              -0.9999919799096819,
+              0.0005308880852742579,
+              0.00034223756078129164,
+              -0.0036507245122566613,
+              0.0013386884898724135,
+              -0.0007219911847664246
+            ],
+            "condition_se3": 314.6001972768476,
+            "marginal_ratio": {
+              "longitudinal": 0.0033738715219719835,
+              "lateral": 0.9781147983972112,
+              "yaw": 0.7037054220145578
+            },
+            "weak_axes": [
+              "longitudinal"
+            ],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999987536251481,
+              -0.0014311605918094909,
+              0.0006667289633782759
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.601787681709851
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "walls_x_0/0",
+            "place_id": "walls_x_0",
+            "target": {
+              "id": "long_walls",
+              "version": "r2_v1",
+              "sha256": "dc29d8e0f118442d38660ab69453bf3d63fa0526e03f2366e25d142980f4f33c",
+              "frame": "r2_supp_map",
+              "generation": 1
+            },
+            "reason": "weak_geometry",
+            "failed_gates": [
+              "weak_geometry"
+            ],
+            "backend_accepted": false,
+            "converged": true,
+            "elapsed_ms": 57.595015,
+            "rmse": 0.09798927465779468,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0033738631406928636,
+            "weak_ratio_se3": 0.003178637549041337,
+            "inliers": 3200,
+            "cell_coverage": 1.0,
+            "plane_support": 3083,
+            "inlier_p95_m": 0.16932143643498412,
+            "weak_direction_se3": [
+              -0.9999919799096819,
+              0.0005308880852742579,
+              0.00034223756078129164,
+              -0.0036507245122566613,
+              0.0013386884898724135,
+              -0.0007219911847664246
+            ],
+            "condition_se3": 314.6001972768476,
+            "marginal_ratio": {
+              "longitudinal": 0.0033738715219719835,
+              "lateral": 0.9781147983972112,
+              "yaw": 0.7037054220145578
+            },
+            "weak_axes": [
+              "longitudinal"
+            ],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999987536251481,
+              -0.0014311605918094909,
+              0.0006667289633782759
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.601787681709851
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "site_A",
+        "site_B"
+      ],
+      "backend": "gicp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        0.0012202945238785764,
+        32.000148468455244
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "ambiguous_places",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "site_A/0"
+          ],
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 39.050489,
+            "rmse": 0.09358638160248854,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1896142300854768,
+            "weak_ratio_se3": 0.11406829497077335,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3334,
+            "inlier_p95_m": 0.16910588741302482,
+            "weak_direction_se3": [
+              0.007597967978476615,
+              -0.22901635360129657,
+              0.016698306811881995,
+              -0.9723754187115841,
+              -0.035297681537326965,
+              0.02133227552188352
+            ],
+            "condition_se3": 8.76667789464391,
+            "marginal_ratio": {
+              "longitudinal": 0.18963718662120857,
+              "lateral": 0.9951414332330344,
+              "yaw": 0.8165006428813602
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999217644458115,
+              -0.0031974121462126355,
+              -0.012093036969353831
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8139509380236425,
+            "innovation_m": 0.08367891328465214,
+            "innovation_deg": 0.0028357659503610673
+          },
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 66.152121,
+            "rmse": 0.093961196921992,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18612416509789412,
+            "weak_ratio_se3": 0.11490950076781503,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16947061121463772,
+            "weak_direction_se3": [
+              -0.002929132511611733,
+              0.22758241601773424,
+              -0.014360486851899158,
+              0.9727602881988221,
+              0.03494156077957623,
+              -0.022537736205507572
+            ],
+            "condition_se3": 8.702500605416343,
+            "marginal_ratio": {
+              "longitudinal": 0.18615051970306015,
+              "lateral": 0.9953154524528175,
+              "yaw": 0.8153483204543834
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999102673886974,
+              -0.007151526513356951,
+              -0.011327525731249323
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.812737933305175,
+            "innovation_m": 0.08421497565611226,
+            "innovation_deg": 0.014575711545707292
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "site_A/0"
+          ],
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 39.050489,
+            "rmse": 0.09358638160248854,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1896142300854768,
+            "weak_ratio_se3": 0.11406829497077335,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3334,
+            "inlier_p95_m": 0.16910588741302482,
+            "weak_direction_se3": [
+              0.007597967978476615,
+              -0.22901635360129657,
+              0.016698306811881995,
+              -0.9723754187115841,
+              -0.035297681537326965,
+              0.02133227552188352
+            ],
+            "condition_se3": 8.76667789464391,
+            "marginal_ratio": {
+              "longitudinal": 0.18963718662120857,
+              "lateral": 0.9951414332330344,
+              "yaw": 0.8165006428813602
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999217644458115,
+              -0.0031974121462126355,
+              -0.012093036969353831
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8139509380236425,
+            "innovation_m": 0.08367891328465214,
+            "innovation_deg": 0.0028357659503610673
+          },
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 66.152121,
+            "rmse": 0.093961196921992,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18612416509789412,
+            "weak_ratio_se3": 0.11490950076781503,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16947061121463772,
+            "weak_direction_se3": [
+              -0.002929132511611733,
+              0.22758241601773424,
+              -0.014360486851899158,
+              0.9727602881988221,
+              0.03494156077957623,
+              -0.022537736205507572
+            ],
+            "condition_se3": 8.702500605416343,
+            "marginal_ratio": {
+              "longitudinal": 0.18615051970306015,
+              "lateral": 0.9953154524528175,
+              "yaw": 0.8153483204543834
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999102673886974,
+              -0.007151526513356951,
+              -0.011327525731249323
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.812737933305175,
+            "innovation_m": 0.08421497565611226,
+            "innovation_deg": 0.014575711545707292
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "site_A",
+        "site_alias_A"
+      ],
+      "backend": "gicp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        0.0012202945238785764,
+        0.0010384185312148522
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "confirming",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_A/0",
+            "site_alias_A/0"
+          ]
+        ],
+        "candidate_id": "site_A/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 39.050489,
+            "rmse": 0.09358638160248854,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1896142300854768,
+            "weak_ratio_se3": 0.11406829497077335,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3334,
+            "inlier_p95_m": 0.16910588741302482,
+            "weak_direction_se3": [
+              0.007597967978476615,
+              -0.22901635360129657,
+              0.016698306811881995,
+              -0.9723754187115841,
+              -0.035297681537326965,
+              0.02133227552188352
+            ],
+            "condition_se3": 8.76667789464391,
+            "marginal_ratio": {
+              "longitudinal": 0.18963718662120857,
+              "lateral": 0.9951414332330344,
+              "yaw": 0.8165006428813602
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999217644458115,
+              -0.0031974121462126355,
+              -0.012093036969353831
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8139509380236425,
+            "innovation_m": 0.08367891328465214,
+            "innovation_deg": 0.0028357659503610673,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "site_alias_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "known_alias_A",
+              "version": "r2_v1",
+              "sha256": "2380b2188bd21a5b9312e2e75d4663e80599dd72553c166c952b41f496e94fc2",
+              "frame": "r2_supp_map",
+              "generation": 5
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 62.14971,
+            "rmse": 0.09359030894628163,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18968412405122,
+            "weak_ratio_se3": 0.114037521234147,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3335,
+            "inlier_p95_m": 0.16924464106559745,
+            "weak_direction_se3": [
+              0.007479725122190599,
+              -0.22899194586718677,
+              0.01673891197878518,
+              -0.9723803099666185,
+              -0.0353391926060535,
+              0.02131256720803761
+            ],
+            "condition_se3": 8.769043637372254,
+            "marginal_ratio": {
+              "longitudinal": 0.18970841987918882,
+              "lateral": 0.9950930166456747,
+              "yaw": 0.816594818419949
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999171196438936,
+              -0.002878019154835755,
+              -0.012548738932803522
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.813889354240828,
+            "innovation_m": 0.08387212376161927,
+            "innovation_deg": 0.004537470790368353,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_A/0",
+            "site_alias_A/0"
+          ]
+        ],
+        "candidate_id": "site_A/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "reference_A",
+              "version": "r2_v1",
+              "sha256": "8ef82f4c55f691fce45256860046450a47b9ca936148c4b1d2e44bc42c7526f1",
+              "frame": "r2_supp_map",
+              "generation": 3
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 39.050489,
+            "rmse": 0.09358638160248854,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.1896142300854768,
+            "weak_ratio_se3": 0.11406829497077335,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3334,
+            "inlier_p95_m": 0.16910588741302482,
+            "weak_direction_se3": [
+              0.007597967978476615,
+              -0.22901635360129657,
+              0.016698306811881995,
+              -0.9723754187115841,
+              -0.035297681537326965,
+              0.02133227552188352
+            ],
+            "condition_se3": 8.76667789464391,
+            "marginal_ratio": {
+              "longitudinal": 0.18963718662120857,
+              "lateral": 0.9951414332330344,
+              "yaw": 0.8165006428813602
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999217644458115,
+              -0.0031974121462126355,
+              -0.012093036969353831
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.8139509380236425,
+            "innovation_m": 0.08367891328465214,
+            "innovation_deg": 0.0028357659503610673,
+            "state_gate_reason": "passed"
+          },
+          {
+            "id": "site_alias_A/0",
+            "place_id": "survey_corridor_A",
+            "target": {
+              "id": "known_alias_A",
+              "version": "r2_v1",
+              "sha256": "2380b2188bd21a5b9312e2e75d4663e80599dd72553c166c952b41f496e94fc2",
+              "frame": "r2_supp_map",
+              "generation": 5
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 62.14971,
+            "rmse": 0.09359030894628163,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18968412405122,
+            "weak_ratio_se3": 0.114037521234147,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3335,
+            "inlier_p95_m": 0.16924464106559745,
+            "weak_direction_se3": [
+              0.007479725122190599,
+              -0.22899194586718677,
+              0.01673891197878518,
+              -0.9723803099666185,
+              -0.0353391926060535,
+              0.02131256720803761
+            ],
+            "condition_se3": 8.769043637372254,
+            "marginal_ratio": {
+              "longitudinal": 0.18970841987918882,
+              "lateral": 0.9950930166456747,
+              "yaw": 0.816594818419949
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999171196438936,
+              -0.002878019154835755,
+              -0.012548738932803522
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.813889354240828,
+            "innovation_m": 0.08387212376161927,
+            "innovation_deg": 0.004537470790368353,
+            "state_gate_reason": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "site_B"
+      ],
+      "backend": "gicp",
+      "stamp_ns": 1800000000000000100,
+      "scan_sha256": "2b3fda200cea454432df670c9fd694e23c473f268f679e7c3a854c3bcc03f949",
+      "raw_accepted": [
+        true
+      ],
+      "surveyed_translation_error_m": [
+        32.000148468455244
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "confirming",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": "site_B/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 66.152121,
+            "rmse": 0.093961196921992,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18612416509789412,
+            "weak_ratio_se3": 0.11490950076781503,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16947061121463772,
+            "weak_direction_se3": [
+              -0.002929132511611733,
+              0.22758241601773424,
+              -0.014360486851899158,
+              0.9727602881988221,
+              0.03494156077957623,
+              -0.022537736205507572
+            ],
+            "condition_se3": 8.702500605416343,
+            "marginal_ratio": {
+              "longitudinal": 0.18615051970306015,
+              "lateral": 0.9953154524528175,
+              "yaw": 0.8153483204543834
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999102673886974,
+              -0.007151526513356951,
+              -0.011327525731249323
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.812737933305175,
+            "innovation_m": 0.08421497565611219,
+            "innovation_deg": 0.014575711545707292,
+            "state_gate_reason": "passed"
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 1,
+        "groups": [
+          [
+            "site_B/0"
+          ]
+        ],
+        "candidate_id": "site_B/0",
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "site_B/0",
+            "place_id": "survey_corridor_B",
+            "target": {
+              "id": "similar_B",
+              "version": "r2_v1",
+              "sha256": "12d4d6eac51b6c7efd16a0e1c94945b96edbbb7ccb1fc6a2f4b28888b3a2a36c",
+              "frame": "r2_supp_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 66.152121,
+            "rmse": 0.093961196921992,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.18612416509789412,
+            "weak_ratio_se3": 0.11490950076781503,
+            "inliers": 3733,
+            "cell_coverage": 1.0,
+            "plane_support": 3340,
+            "inlier_p95_m": 0.16947061121463772,
+            "weak_direction_se3": [
+              -0.002929132511611733,
+              0.22758241601773424,
+              -0.014360486851899158,
+              0.9727602881988221,
+              0.03494156077957623,
+              -0.022537736205507572
+            ],
+            "condition_se3": 8.702500605416343,
+            "marginal_ratio": {
+              "longitudinal": 0.18615051970306015,
+              "lateral": 0.9953154524528175,
+              "yaw": 0.8153483204543834
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999102673886974,
+              -0.007151526513356951,
+              -0.011327525731249323
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.812737933305175,
+            "innovation_m": 0.08421497565611219,
+            "innovation_deg": 0.014575711545707292,
+            "state_gate_reason": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "seam_all"
+      ],
+      "backend": "gicp",
+      "stamp_ns": 1000000000000001800,
+      "scan_sha256": "51a621b046257a96052b23f8e6038a2ac01c8f2927a6475e3ba21a9710eea347",
+      "raw_accepted": [
+        true,
+        true,
+        true
+      ],
+      "surveyed_translation_error_m": [
+        null
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "ambiguous_places",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "seam_all/0"
+          ],
+          [
+            "seam_all/2"
+          ],
+          [
+            "seam_all/1"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "seam_all/0",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 70.146448,
+            "rmse": 0.06305033342131057,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023619561031596376,
+            "weak_ratio_se3": 0.02400768409253852,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3234,
+            "inlier_p95_m": 0.10716214962303638,
+            "weak_direction_se3": [
+              0.9991812320370117,
+              -7.107760455726194e-05,
+              -4.5202457471110064e-05,
+              0.03968721038662144,
+              -0.005688970125424822,
+              -0.005423965371593123
+            ],
+            "condition_se3": 41.6533304980798,
+            "marginal_ratio": {
+              "longitudinal": 0.023620486314636938,
+              "lateral": 0.9427812806710894,
+              "yaw": 0.9328926591373383
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999798760943098,
+              -0.003954194542416995,
+              -0.004961023274448855
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.679091743222446,
+            "innovation_m": 0.0372958398169204,
+            "innovation_deg": 0.06704078972040334
+          },
+          {
+            "id": "seam_all/1",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 67.30444,
+            "rmse": 0.0641879011387065,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0236471829968237,
+            "weak_ratio_se3": 0.023671186492423946,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3214,
+            "inlier_p95_m": 0.10829585045576096,
+            "weak_direction_se3": [
+              0.9892246157178887,
+              -0.02070897752440186,
+              0.0022503782163673224,
+              -0.14465862926386283,
+              -0.008637966712048376,
+              1.470216813046622e-05
+            ],
+            "condition_se3": 42.245453151241655,
+            "marginal_ratio": {
+              "longitudinal": 0.023648394903568744,
+              "lateral": 0.9630729109270126,
+              "yaw": 0.9523664947842386
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999737237175064,
+              -0.007154603249757872,
+              -0.0011677015383581848
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6553130865167125,
+            "innovation_m": 0.02325072674111951,
+            "innovation_deg": 0.023868844870753
+          },
+          {
+            "id": "seam_all/2",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 54.731758,
+            "rmse": 0.06410525432458886,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.02396993787564739,
+            "weak_ratio_se3": 0.023983686940331702,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3168,
+            "inlier_p95_m": 0.11063465848565102,
+            "weak_direction_se3": [
+              0.9937449411901723,
+              -0.014861458393266703,
+              0.0029833623828640814,
+              -0.11030818629764098,
+              -0.006385967184472145,
+              -0.005705429090178636
+            ],
+            "condition_se3": 41.6950072141898,
+            "marginal_ratio": {
+              "longitudinal": 0.023971327067896578,
+              "lateral": 0.9553607313675355,
+              "yaw": 0.9205675829671275
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999702164975444,
+              -0.004292136741203393,
+              -0.006414333952102406
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6722668198935793,
+            "innovation_m": 0.04590742125921797,
+            "innovation_deg": 0.005337563139291183
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "seam_all/0"
+          ],
+          [
+            "seam_all/2"
+          ],
+          [
+            "seam_all/1"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "seam_all/0",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 70.146448,
+            "rmse": 0.06305033342131057,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.023619561031596376,
+            "weak_ratio_se3": 0.02400768409253852,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3234,
+            "inlier_p95_m": 0.10716214962303638,
+            "weak_direction_se3": [
+              0.9991812320370117,
+              -7.107760455726194e-05,
+              -4.5202457471110064e-05,
+              0.03968721038662144,
+              -0.005688970125424822,
+              -0.005423965371593123
+            ],
+            "condition_se3": 41.6533304980798,
+            "marginal_ratio": {
+              "longitudinal": 0.023620486314636938,
+              "lateral": 0.9427812806710894,
+              "yaw": 0.9328926591373383
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999798760943098,
+              -0.003954194542416995,
+              -0.004961023274448855
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.679091743222446,
+            "innovation_m": 0.0372958398169204,
+            "innovation_deg": 0.06704078972040334
+          },
+          {
+            "id": "seam_all/1",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 67.30444,
+            "rmse": 0.0641879011387065,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0236471829968237,
+            "weak_ratio_se3": 0.023671186492423946,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3214,
+            "inlier_p95_m": 0.10829585045576096,
+            "weak_direction_se3": [
+              0.9892246157178887,
+              -0.02070897752440186,
+              0.0022503782163673224,
+              -0.14465862926386283,
+              -0.008637966712048376,
+              1.470216813046622e-05
+            ],
+            "condition_se3": 42.245453151241655,
+            "marginal_ratio": {
+              "longitudinal": 0.023648394903568744,
+              "lateral": 0.9630729109270126,
+              "yaw": 0.9523664947842386
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999737237175064,
+              -0.007154603249757872,
+              -0.0011677015383581848
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6553130865167125,
+            "innovation_m": 0.02325072674111951,
+            "innovation_deg": 0.023868844870753
+          },
+          {
+            "id": "seam_all/2",
+            "place_id": "seam_all",
+            "target": {
+              "id": "narrow_080_seams",
+              "version": "r2_v1",
+              "sha256": "66d9d7d441bfe538052594d097b7d1b688027ac83da628391330a69de856ddeb",
+              "frame": "r2_supp_map",
+              "generation": 2
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 54.731758,
+            "rmse": 0.06410525432458886,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.02396993787564739,
+            "weak_ratio_se3": 0.023983686940331702,
+            "inliers": 4016,
+            "cell_coverage": 1.0,
+            "plane_support": 3168,
+            "inlier_p95_m": 0.11063465848565102,
+            "weak_direction_se3": [
+              0.9937449411901723,
+              -0.014861458393266703,
+              0.0029833623828640814,
+              -0.11030818629764098,
+              -0.006385967184472145,
+              -0.005705429090178636
+            ],
+            "condition_se3": 41.6950072141898,
+            "marginal_ratio": {
+              "longitudinal": 0.023971327067896578,
+              "lateral": 0.9553607313675355,
+              "yaw": 0.9205675829671275
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999702164975444,
+              -0.004292136741203393,
+              -0.006414333952102406
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6722668198935793,
+            "innovation_m": 0.04590742125921797,
+            "innovation_deg": 0.005337563139291183
+          }
+        ]
+      }
+    },
+    {
+      "cases": [
+        "walls_x_0"
+      ],
+      "backend": "gicp",
+      "stamp_ns": 1000000000000000300,
+      "scan_sha256": "f5d1eba84557555be65a3ddd0555b0225686cda5c719bdf003af87d3976c7880",
+      "raw_accepted": [
+        false
+      ],
+      "surveyed_translation_error_m": [
+        null
+      ],
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "weak_geometry",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "walls_x_0/0",
+            "place_id": "walls_x_0",
+            "target": {
+              "id": "long_walls",
+              "version": "r2_v1",
+              "sha256": "dc29d8e0f118442d38660ab69453bf3d63fa0526e03f2366e25d142980f4f33c",
+              "frame": "r2_supp_map",
+              "generation": 1
+            },
+            "reason": "weak_geometry",
+            "failed_gates": [
+              "weak_geometry"
+            ],
+            "backend_accepted": false,
+            "converged": true,
+            "elapsed_ms": 41.350836,
+            "rmse": 0.09797786628353497,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0032372147960424394,
+            "weak_ratio_se3": 0.003051237265167924,
+            "inliers": 3200,
+            "cell_coverage": 1.0,
+            "plane_support": 3080,
+            "inlier_p95_m": 0.16969188004732128,
+            "weak_direction_se3": [
+              -0.9999978827606979,
+              0.0011993777942877878,
+              0.0003206684848277738,
+              -0.0010654231812063772,
+              0.0012473140733263205,
+              -4.7114739439547593e-05
+            ],
+            "condition_se3": 327.7359028797012,
+            "marginal_ratio": {
+              "longitudinal": 0.003237221715791715,
+              "lateral": 0.9774148152132145,
+              "yaw": 0.704400498398431
+            },
+            "weak_axes": [
+              "longitudinal"
+            ],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999989276912347,
+              -0.0014637089803419057,
+              4.6609032142900795e-05
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6008968639624026
+          }
+        ]
+      },
+      "duplicate": {
+        "state": "INITIALIZING",
+        "reason": "duplicate_or_out_of_order_scan",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "walls_x_0/0",
+            "place_id": "walls_x_0",
+            "target": {
+              "id": "long_walls",
+              "version": "r2_v1",
+              "sha256": "dc29d8e0f118442d38660ab69453bf3d63fa0526e03f2366e25d142980f4f33c",
+              "frame": "r2_supp_map",
+              "generation": 1
+            },
+            "reason": "weak_geometry",
+            "failed_gates": [
+              "weak_geometry"
+            ],
+            "backend_accepted": false,
+            "converged": true,
+            "elapsed_ms": 41.350836,
+            "rmse": 0.09797786628353497,
+            "inlier_ratio": 1.0,
+            "weak_ratio": 0.0032372147960424394,
+            "weak_ratio_se3": 0.003051237265167924,
+            "inliers": 3200,
+            "cell_coverage": 1.0,
+            "plane_support": 3080,
+            "inlier_p95_m": 0.16969188004732128,
+            "weak_direction_se3": [
+              -0.9999978827606979,
+              0.0011993777942877878,
+              0.0003206684848277738,
+              -0.0010654231812063772,
+              0.0012473140733263205,
+              -4.7114739439547593e-05
+            ],
+            "condition_se3": 327.7359028797012,
+            "marginal_ratio": {
+              "longitudinal": 0.003237221715791715,
+              "lateral": 0.9774148152132145,
+              "yaw": 0.704400498398431
+            },
+            "weak_axes": [
+              "longitudinal"
+            ],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9999989276912347,
+              -0.0014637089803419057,
+              4.6609032142900795e-05
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 2.6008968639624026
+          }
+        ]
+      }
+    }
+  ],
+  "known_2m": [
+    {
+      "case": "holdout_translation_2_40_1",
+      "stamp_ns": 1000000015600000000,
+      "scan_sha256": "d1df04fb90ca49fe7deb60332cd886433bbb91f27761fcf52705b6f729b1143f",
+      "raw_accepted": true,
+      "translation_error_m": 1.9765530508203348,
+      "rotation_error_deg": 0.16332365035111285,
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "entry_or_prediction_innovation",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "given_seed"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "given_seed",
+            "place_id": "known_entrance",
+            "target": {
+              "id": "holdout_asymmetric_map",
+              "version": "r2_v1",
+              "sha256": "91024cd570e86b8f3f0c6b943e37087a3f26e26a12d750afd7a80cb4cf643efa",
+              "frame": "r2_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 84.980769,
+            "rmse": 0.1356145143644905,
+            "inlier_ratio": 0.8262857142857143,
+            "weak_ratio": 0.02811400719256425,
+            "weak_ratio_se3": 0.027147067849520215,
+            "inliers": 2892,
+            "cell_coverage": 0.9864253393665159,
+            "plane_support": 2631,
+            "inlier_p95_m": 0.2387022256851195,
+            "weak_direction_se3": [
+              -0.9992552085023189,
+              -0.002185167162557696,
+              -0.0035343229620761214,
+              0.023673317468516503,
+              0.018891716436776746,
+              -0.023546527913186094
+            ],
+            "condition_se3": 36.83639078603745,
+            "marginal_ratio": {
+              "longitudinal": 0.028127692547698094,
+              "lateral": 0.8850087560912651,
+              "yaw": 0.6364837838691819
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9997446545981812,
+              0.0077792491372979,
+              0.021215769729687396
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 3.1615514001371596,
+            "innovation_m": 0.7609008020998257,
+            "innovation_deg": 0.16332365035557597,
+            "state_gate_reason": "entry_or_prediction_innovation"
+          }
+        ]
+      }
+    },
+    {
+      "case": "holdout_combined_2_40_1",
+      "stamp_ns": 1000000015800000000,
+      "scan_sha256": "d1df04fb90ca49fe7deb60332cd886433bbb91f27761fcf52705b6f729b1143f",
+      "raw_accepted": true,
+      "translation_error_m": 2.0091361553988545,
+      "rotation_error_deg": 0.2035162146989485,
+      "decision": {
+        "state": "INITIALIZING",
+        "reason": "entry_or_prediction_innovation",
+        "accepted": false,
+        "confirmations": 0,
+        "groups": [
+          [
+            "given_seed"
+          ]
+        ],
+        "candidate_id": null,
+        "last_valid_stamp_ns": null,
+        "localization_valid": false,
+        "navigation_permit": false,
+        "candidates": [
+          {
+            "id": "given_seed",
+            "place_id": "known_entrance",
+            "target": {
+              "id": "holdout_asymmetric_map",
+              "version": "r2_v1",
+              "sha256": "91024cd570e86b8f3f0c6b943e37087a3f26e26a12d750afd7a80cb4cf643efa",
+              "frame": "r2_map",
+              "generation": 4
+            },
+            "reason": "accepted",
+            "failed_gates": [],
+            "backend_accepted": true,
+            "converged": true,
+            "elapsed_ms": 88.446894,
+            "rmse": 0.13542289362998816,
+            "inlier_ratio": 0.8254285714285714,
+            "weak_ratio": 0.028625349680967038,
+            "weak_ratio_se3": 0.027530052629388204,
+            "inliers": 2889,
+            "cell_coverage": 0.985781990521327,
+            "plane_support": 2621,
+            "inlier_p95_m": 0.23511753976345062,
+            "weak_direction_se3": [
+              -0.9992546824155576,
+              -0.0007215337640519287,
+              -0.002261183511544294,
+              0.021273711282560923,
+              0.019341019662605246,
+              -0.025647617343827974
+            ],
+            "condition_se3": 36.32394072986641,
+            "marginal_ratio": {
+              "longitudinal": 0.028640602269081075,
+              "lateral": 0.890500482511587,
+              "yaw": 0.6407194468288371
+            },
+            "weak_axes": [],
+            "weak_direction_target_xy_scaled_yaw": [
+              0.9997205661390449,
+              0.005807162056605974,
+              0.022914329740921266
+            ],
+            "axis_yaw_in_map_deg": 0.0,
+            "scale_m": 3.147939752175659,
+            "innovation_m": 0.7783313747467697,
+            "innovation_deg": 39.97762485210472,
+            "state_gate_reason": "entry_or_prediction_innovation"
+          }
+        ]
+      }
+    }
+  ],
+  "first_joint": {
+    "source": "first_joint_rejected.jsonl",
+    "source_sha256": "704f9a4f7698ebd3e0147832d71b81cf4fdee0c33a5ba9e2f8d3572150f68cf6",
+    "entry_sha256": "e9ab10a5e1a57472297a3a659921ea5fa48ea1dd0ae3f8f2d4f3876bbf4cedc7",
+    "note": "Only two fresh groups exist; the fix does not manufacture a third confirmation.",
+    "frames": [
+      {
+        "stamp_ns": 1590192138200438528,
+        "end_to_end_ms": 1113.5985109999638,
+        "age_s": 1.297329382,
+        "original_reason": "stale_stamp",
+        "new": {
+          "state": "INITIALIZING",
+          "reason": "stale_or_future_scan",
+          "accepted": false,
+          "confirmations": 0,
+          "groups": [],
+          "candidate_id": null,
+          "last_valid_stamp_ns": null,
+          "localization_valid": false,
+          "navigation_permit": false,
+          "candidates": []
+        }
+      },
+      {
+        "stamp_ns": 1590192139200276736,
+        "end_to_end_ms": 498.12197799997193,
+        "age_s": 0.611671664,
+        "original_reason": "entry_or_prediction_innovation",
+        "new": {
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 1,
+          "groups": [
+            [
+              "start_room_offset",
+              "start_room_center"
+            ]
+          ],
+          "candidate_id": "start_room_center",
+          "last_valid_stamp_ns": null,
+          "localization_valid": false,
+          "navigation_permit": false,
+          "candidates": [
+            {
+              "id": "start_room_center",
+              "place_id": "third_run_start_room",
+              "target": {
+                "id": "corridor03_structure_C",
+                "version": "R3-20261129-v1",
+                "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+                "frame": "map_gravity",
+                "generation": 1
+              },
+              "reason": "accepted",
+              "failed_gates": [],
+              "backend_accepted": true,
+              "converged": true,
+              "elapsed_ms": 61.681847,
+              "rmse": 0.05712258641122947,
+              "inlier_ratio": 0.9870078740157481,
+              "weak_ratio": 0.36268185257883057,
+              "weak_ratio_se3": 0.13044703265641494,
+              "inliers": 5014,
+              "cell_coverage": 0.975,
+              "plane_support": 3245,
+              "inlier_p95_m": 0.07716834247112273,
+              "weak_direction_se3": [
+                0.26437074158206963,
+                -0.44224541172313453,
+                0.17161387049413437,
+                -0.5049756887767438,
+                -0.10674085412878596,
+                0.6623305293156249
+              ],
+              "condition_se3": 7.665946703700841,
+              "marginal_ratio": {
+                "longitudinal": 0.7118371947608665,
+                "lateral": 0.7904881192895972,
+                "yaw": 0.43656102698077726
+              },
+              "weak_axes": [],
+              "weak_direction_target_xy_scaled_yaw": [
+                -0.4032078182314517,
+                0.3235361838362176,
+                -0.8560068884452571
+              ],
+              "axis_yaw_in_map_deg": 0.0,
+              "scale_m": 3.423622434858166,
+              "innovation_m": 0.02867244204836639,
+              "innovation_deg": 0.6522867431291026,
+              "state_gate_reason": "passed"
+            },
+            {
+              "id": "start_room_offset",
+              "place_id": "third_run_start_room",
+              "target": {
+                "id": "corridor03_structure_C",
+                "version": "R3-20261129-v1",
+                "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+                "frame": "map_gravity",
+                "generation": 1
+              },
+              "reason": "accepted",
+              "failed_gates": [],
+              "backend_accepted": true,
+              "converged": true,
+              "elapsed_ms": 73.809503,
+              "rmse": 0.056696739165848276,
+              "inlier_ratio": 0.989763779527559,
+              "weak_ratio": 0.363860869762022,
+              "weak_ratio_se3": 0.13062555051381258,
+              "inliers": 5028,
+              "cell_coverage": 0.9964285714285714,
+              "plane_support": 3253,
+              "inlier_p95_m": 0.07645866051316258,
+              "weak_direction_se3": [
+                0.24226698839884925,
+                -0.45063689174201405,
+                0.18708722624739696,
+                -0.5471450805562315,
+                -0.10131259879009165,
+                0.6273750760572305
+              ],
+              "condition_se3": 7.655470128673319,
+              "marginal_ratio": {
+                "longitudinal": 0.7216661497190506,
+                "lateral": 0.7926369308890293,
+                "yaw": 0.43458551640413934
+              },
+              "weak_axes": [],
+              "weak_direction_target_xy_scaled_yaw": [
+                -0.3903536854861173,
+                0.32397349020444466,
+                -0.8617802375734526
+              ],
+              "axis_yaw_in_map_deg": 0.0,
+              "scale_m": 3.4735576934637433,
+              "innovation_m": 0.5350340930504662,
+              "innovation_deg": 7.523929603461327,
+              "state_gate_reason": "entry_or_prediction_innovation"
+            }
+          ]
+        }
+      },
+      {
+        "stamp_ns": 1590192139800276736,
+        "end_to_end_ms": 340.9874540000146,
+        "age_s": 0.477413974,
+        "original_reason": "entry_or_prediction_innovation",
+        "new": {
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 2,
+          "groups": [
+            [
+              "start_room_offset",
+              "start_room_center"
+            ]
+          ],
+          "candidate_id": "start_room_center",
+          "last_valid_stamp_ns": null,
+          "localization_valid": false,
+          "navigation_permit": false,
+          "candidates": [
+            {
+              "id": "start_room_center",
+              "place_id": "third_run_start_room",
+              "target": {
+                "id": "corridor03_structure_C",
+                "version": "R3-20261129-v1",
+                "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+                "frame": "map_gravity",
+                "generation": 1
+              },
+              "reason": "accepted",
+              "failed_gates": [],
+              "backend_accepted": true,
+              "converged": true,
+              "elapsed_ms": 69.987254,
+              "rmse": 0.057451542206949174,
+              "inlier_ratio": 0.9904669260700389,
+              "weak_ratio": 0.35183914815677264,
+              "weak_ratio_se3": 0.12760223273255358,
+              "inliers": 5091,
+              "cell_coverage": 0.9783393501805054,
+              "plane_support": 3237,
+              "inlier_p95_m": 0.07979580387473106,
+              "weak_direction_se3": [
+                0.2641956661029982,
+                -0.46605737035053985,
+                0.1922543054900602,
+                -0.5567223371412306,
+                -0.12112017904483446,
+                0.5928065461269983
+              ],
+              "condition_se3": 7.836853467101459,
+              "marginal_ratio": {
+                "longitudinal": 0.6803479799503162,
+                "lateral": 0.763343169374244,
+                "yaw": 0.43847381600238167
+              },
+              "weak_axes": [],
+              "weak_direction_target_xy_scaled_yaw": [
+                -0.42507932926875797,
+                0.3561800925422268,
+                -0.832131783736827
+              ],
+              "axis_yaw_in_map_deg": 0.0,
+              "scale_m": 3.4372702670699553,
+              "innovation_m": 0.024831654397502734,
+              "innovation_deg": 0.6709750379419098,
+              "local_translation_m": 0.0129173099129167,
+              "local_rotation_deg": 0.12866938460719526,
+              "motion_residual_m": 0.013933152401318514,
+              "motion_residual_deg": 0.12710002198583745,
+              "state_gate_reason": "passed"
+            },
+            {
+              "id": "start_room_offset",
+              "place_id": "third_run_start_room",
+              "target": {
+                "id": "corridor03_structure_C",
+                "version": "R3-20261129-v1",
+                "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+                "frame": "map_gravity",
+                "generation": 1
+              },
+              "reason": "accepted",
+              "failed_gates": [],
+              "backend_accepted": true,
+              "converged": true,
+              "elapsed_ms": 67.721905,
+              "rmse": 0.05743797123982597,
+              "inlier_ratio": 0.9931906614785992,
+              "weak_ratio": 0.3509507282851563,
+              "weak_ratio_se3": 0.12725344221303173,
+              "inliers": 5105,
+              "cell_coverage": 0.9963898916967509,
+              "plane_support": 3246,
+              "inlier_p95_m": 0.07949730902910236,
+              "weak_direction_se3": [
+                0.250009603369056,
+                -0.4664624281349371,
+                0.1969589665368695,
+                -0.5730248713891888,
+                -0.1161740657451418,
+                0.5824613721785176
+              ],
+              "condition_se3": 7.858333594826658,
+              "marginal_ratio": {
+                "longitudinal": 0.6913346745213991,
+                "lateral": 0.7644101099695298,
+                "yaw": 0.4337174707056628
+              },
+              "weak_axes": [],
+              "weak_direction_target_xy_scaled_yaw": [
+                -0.4121507702047764,
+                0.35537713493240486,
+                -0.8389510322938076
+              ],
+              "axis_yaw_in_map_deg": 0.0,
+              "scale_m": 3.4838447054784614,
+              "innovation_m": 0.5252328619736574,
+              "innovation_deg": 7.46899381549473,
+              "state_gate_reason": "entry_or_prediction_innovation"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "real": [
+    {
+      "run": "joint_static_gicp_4IyCXb2B",
+      "source": "docs/R2_2026-11-25/evidence/joint_static_gicp_4IyCXb2B/frames.jsonl",
+      "source_sha256": "903bf35b1518e425ed8cb7129c17d85683c71a33f489b0f9da623051541890cf",
+      "n": 29,
+      "unique_scan_arrays": 29,
+      "r2_accepted": 27,
+      "r3_accepted": 22,
+      "states": {
+        "INITIALIZING": 2,
+        "TRACKING": 22,
+        "DEGRADED": 5
+      },
+      "first_confirmation_index_1based": 3,
+      "first_confirmation_elapsed_measurement_s": 0.999845376,
+      "first_confirmation_elapsed_wall_s": 0.967177657,
+      "sequence": [
+        {
+          "stamp_ns": 1590196250600235520,
+          "measurement_clock_ns": 1590196250963042000,
+          "monotonic_ns": 1449767135846,
+          "scan_sha256": "c5b945453269a9544259a55007cfb7d10eb79a02ed958dc709514e1671871305",
+          "r2_accepted": true,
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 1
+        },
+        {
+          "stamp_ns": 1590196251100401152,
+          "measurement_clock_ns": 1590196251418840720,
+          "monotonic_ns": 1450229990903,
+          "scan_sha256": "7683b13c13ec242738ee71e32447604984d97302be57d78ad26ea9779ce5bd43",
+          "r2_accepted": true,
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 2
+        },
+        {
+          "stamp_ns": 1590196251600080896,
+          "measurement_clock_ns": 1590196251913011820,
+          "monotonic_ns": 1450734313503,
+          "scan_sha256": "05e47ad93d5cb8b6a01c216088ba265fd809fdc71e47b158691df433d45a239a",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196252100246784,
+          "measurement_clock_ns": 1590196252473195070,
+          "monotonic_ns": 1451287300683,
+          "scan_sha256": "30ff8341ec36466a385ff3e83917f9499bfe7b8763aaa888d3357879c574912b",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196252600406784,
+          "measurement_clock_ns": 1590196252958847890,
+          "monotonic_ns": 1451769809337,
+          "scan_sha256": "0785940fd35a14d034e97dee0d2f06488feb90198dbeb921d776e48af12f66b4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196253100092928,
+          "measurement_clock_ns": 1590196253438856950,
+          "monotonic_ns": 1452251845997,
+          "scan_sha256": "1086bab880ca9e4009af8efb850fc1055fdc23acdadc4b609c5f8ba9cc77c6ce",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196253600252928,
+          "measurement_clock_ns": 1590196254023263790,
+          "monotonic_ns": 1452832294472,
+          "scan_sha256": "a8b0424611a8d3061fc6c6a8ecad8a3d62a484705d29cafaefb4ae8145207ba0",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196254100418560,
+          "measurement_clock_ns": 1590196254488860280,
+          "monotonic_ns": 1453307659712,
+          "scan_sha256": "5991b15060d9320bb0336e84390739a0fe5a6c2c9af7589a0ef37aeed59cde73",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196254600098304,
+          "measurement_clock_ns": 1590196255003085930,
+          "monotonic_ns": 1453807282243,
+          "scan_sha256": "b91ff069d23bf929c8d207d4e05ce1f688f2796170e18e26098285d9a8b8ee96",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196255200104192,
+          "measurement_clock_ns": 1590196255503070450,
+          "monotonic_ns": 1454312324709,
+          "scan_sha256": "3bd948e0dfacda91b16fa3a5d7e2607dda234112eceb2a889bd1c53f351cfec2",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196255700264448,
+          "measurement_clock_ns": 1590196255983066060,
+          "monotonic_ns": 1454817846378,
+          "scan_sha256": "1c9c4f86e11e104152d63150c1ce42492cee70dd7230fa6d02c0e93975cb3ca4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196256100110336,
+          "measurement_clock_ns": 1590196256548871560,
+          "monotonic_ns": 1455373411569,
+          "scan_sha256": "7dcb198ac7a1c9e3a3f970c94ff4296762449190156c84c8a694493cd3614aef",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196256400110336,
+          "measurement_clock_ns": 1590196257118878840,
+          "monotonic_ns": 1455926095504,
+          "scan_sha256": "9e89159d2e08be870c06ffba8fa3f62724310bd6169cb54ee3cc7f63d1fbd9ac",
+          "r2_accepted": false,
+          "state": "DEGRADED",
+          "reason": "match_timeout",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590196257100436224,
+          "measurement_clock_ns": 1590196257593196650,
+          "monotonic_ns": 1456414160549,
+          "scan_sha256": "f6cb73479e1a0d97e8575aaab97f2c988d626de9f36ca1b8b9fab7865ce86911",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 1
+        },
+        {
+          "stamp_ns": 1590196257700436224,
+          "measurement_clock_ns": 1590196258133264790,
+          "monotonic_ns": 1456952875777,
+          "scan_sha256": "ac248eb1ec33d0e39acc60b7116725c896364773207868240d0183bc2bccc25d",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 2
+        },
+        {
+          "stamp_ns": 1590196258300441856,
+          "measurement_clock_ns": 1590196258603156420,
+          "monotonic_ns": 1457410665936,
+          "scan_sha256": "3807f5c55f71d06696e94598e79e6951dafad83bb5e6d2915013e1514c5ea806",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196258800121856,
+          "measurement_clock_ns": 1590196259138810930,
+          "monotonic_ns": 1457954353521,
+          "scan_sha256": "dad60448c1ba60aa73470b893a6477968369c4ddfd69745e789b444f531cbcc1",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 4
+        },
+        {
+          "stamp_ns": 1590196259300287744,
+          "measurement_clock_ns": 1590196259588889130,
+          "monotonic_ns": 1458408703388,
+          "scan_sha256": "efc4c33d65bafb1fdf31c073fd43f8698e422d872e8a529b9dd119250fb2a567",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196259800447744,
+          "measurement_clock_ns": 1590196260178824770,
+          "monotonic_ns": 1458989510568,
+          "scan_sha256": "2b407906d42468f5df5aa58d1c4b42895759a3e4067726b7adca4763a7691e84",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196260300133376,
+          "measurement_clock_ns": 1590196260638897280,
+          "monotonic_ns": 1459450494564,
+          "scan_sha256": "99a42d9f49e5a4431581a14552d80e2d69b124a3a50955eedeef753117eba9de",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196260800293376,
+          "measurement_clock_ns": 1590196261118904910,
+          "monotonic_ns": 1459927357702,
+          "scan_sha256": "9791025a219ecabbc459387187b33c64aad491959375da01d5fd0e4d87d81bac",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196261300459264,
+          "measurement_clock_ns": 1590196261638902850,
+          "monotonic_ns": 1460448676597,
+          "scan_sha256": "d476973e037a215856d1ef1c6f0dbeeabee735f0bd90a17ce6ecfbb216527376",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196261800139520,
+          "measurement_clock_ns": 1590196262172967410,
+          "monotonic_ns": 1460990966990,
+          "scan_sha256": "11d6397693f8614ee10f97036ce575ebb6ee64d7ab382d0a1fae7c507c25d982",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196262300305408,
+          "measurement_clock_ns": 1590196262658909020,
+          "monotonic_ns": 1461467720380,
+          "scan_sha256": "52131fa701e094d497a36afa67234c2e0b0a60e82da462768cad96157e5f8906",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196262800465408,
+          "measurement_clock_ns": 1590196263168918450,
+          "monotonic_ns": 1461990110554,
+          "scan_sha256": "35efcaa6025d0cb27e57518d4ec424188b0d31ef1471f55ceb2f1c9ba943731d",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196263300151040,
+          "measurement_clock_ns": 1590196263718918040,
+          "monotonic_ns": 1462531060255,
+          "scan_sha256": "18a0503b949ccb2092b3c31126784023a3b2b79d221685be7b6f4551c93ac6ed",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196263800311040,
+          "measurement_clock_ns": 1590196264243003260,
+          "monotonic_ns": 1463048912983,
+          "scan_sha256": "68e4aee2b1b7fa18b9c34c9cc47903364dc06b171e174e787937666715f8bbc3",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196264400316672,
+          "measurement_clock_ns": 1590196264613150190,
+          "monotonic_ns": 1463489999219,
+          "scan_sha256": "2bf846b14bc5a98828353578b2d12ddd10a6981d455ff0ab97303514d77c8a88",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590196264500156928,
+          "measurement_clock_ns": 1590196264613150190,
+          "monotonic_ns": 1464046662522,
+          "scan_sha256": "2fb0e75b124d9dbd2b5b080d5d2efae9f28dd2d8d44bca9f9dad260df747acd9",
+          "r2_accepted": false,
+          "state": "DEGRADED",
+          "reason": "match_timeout",
+          "accepted": false,
+          "confirmations": 0
+        }
+      ]
+    },
+    {
+      "run": "joint_handheld_gicp_cT5oNdSd",
+      "source": "docs/R2_2026-11-25/evidence/joint_handheld_gicp_cT5oNdSd/frames.jsonl",
+      "source_sha256": "a2bbc4c0d3a0c2860443c7fc1c1e5fe055ba842fc512e83603c3815c3349aed9",
+      "n": 114,
+      "unique_scan_arrays": 114,
+      "r2_accepted": 111,
+      "r3_accepted": 102,
+      "states": {
+        "INITIALIZING": 2,
+        "TRACKING": 102,
+        "DEGRADED": 7,
+        "LOST": 1,
+        "RECOVERING": 2
+      },
+      "first_confirmation_index_1based": 3,
+      "first_confirmation_elapsed_measurement_s": 1.000325376,
+      "first_confirmation_elapsed_wall_s": 0.955270049,
+      "sequence": [
+        {
+          "stamp_ns": 1590204343900154368,
+          "measurement_clock_ns": 1590204344240989990,
+          "monotonic_ns": 1628223192024,
+          "scan_sha256": "194b0893f497753166155e1a1d1dbcaa769391e37958658b61ce66712c20beb0",
+          "r2_accepted": true,
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 1
+        },
+        {
+          "stamp_ns": 1590204344400319744,
+          "measurement_clock_ns": 1590204344720990230,
+          "monotonic_ns": 1628698883093,
+          "scan_sha256": "e9aecd5c33e6beb370c527fc999c5fcb344d2ea543cb7c4a6b7612763e90fdf4",
+          "r2_accepted": true,
+          "state": "INITIALIZING",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 2
+        },
+        {
+          "stamp_ns": 1590204344900479744,
+          "measurement_clock_ns": 1590204345200994040,
+          "monotonic_ns": 1629178462073,
+          "scan_sha256": "5613c6435dee55b23fce162fa42f15620c4bb2c08970e72bbfc9bfd9a0186f0c",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204345400165888,
+          "measurement_clock_ns": 1590204345740995670,
+          "monotonic_ns": 1629720401387,
+          "scan_sha256": "05cfd2be4e8b5ed0644cccbfc18b7036e6f108543ef8d39658b8d7e9759634df",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204345900325888,
+          "measurement_clock_ns": 1590204346255108210,
+          "monotonic_ns": 1630240567171,
+          "scan_sha256": "a00ebe062873b1f1227c9da2ff020b6fd341c4aacbaebf4539c826a5c2e99f12",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204346400011520,
+          "measurement_clock_ns": 1590204346841002210,
+          "monotonic_ns": 1630820335947,
+          "scan_sha256": "d6f228e54e54c21550b1c15e176764def38c7e9a5171f5d2e52da0746fc466c1",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204347000011520,
+          "measurement_clock_ns": 1590204347261010090,
+          "monotonic_ns": 1631258503259,
+          "scan_sha256": "10d90da5664e590539aeffdb5579fb835ced412ffbd5676b3e0efb5b856a47d8",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204347500177408,
+          "measurement_clock_ns": 1590204347821007230,
+          "monotonic_ns": 1631801992054,
+          "scan_sha256": "27b83854d2a1bfb77ce1737d1c77dfb32c69e1b3e6c84c75efe83ccdc8c187d3",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204348000337408,
+          "measurement_clock_ns": 1590204348321014150,
+          "monotonic_ns": 1632324417644,
+          "scan_sha256": "7a56e18741382f5c19c9a24d474c82e49ec5f0b6dc48ef78a61bbba10805edd0",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204348500023040,
+          "measurement_clock_ns": 1590204348785285730,
+          "monotonic_ns": 1632785276934,
+          "scan_sha256": "064abd36da03fc0acb15e27352b7da7aa0abdfb580d8dd48be7dfcb7e553f5c7",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204349000183040,
+          "measurement_clock_ns": 1590204349275403350,
+          "monotonic_ns": 1633260132263,
+          "scan_sha256": "c7e8c1264c8dab4e8321f3815ff6e8828b65594ff262a45d9f697631f7958182",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204349500348928,
+          "measurement_clock_ns": 1590204349861020040,
+          "monotonic_ns": 1633841694892,
+          "scan_sha256": "434d847c72fc45732203331c3ef2391b4aa85a3723b165b402683946aba7c0cc",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204350000028928,
+          "measurement_clock_ns": 1590204350301024360,
+          "monotonic_ns": 1634284346941,
+          "scan_sha256": "411d756952f96f7f13da5ae9b0850eaa874ee009c0bc98d2a4130495ce132778",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204350500194816,
+          "measurement_clock_ns": 1590204350820924560,
+          "monotonic_ns": 1634798548297,
+          "scan_sha256": "c6a4c2e5f9f072cb8a0bc58370ddb2704672606d562b06f8471972ccd631e76b",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204351000354816,
+          "measurement_clock_ns": 1590204351311031530,
+          "monotonic_ns": 1635309652565,
+          "scan_sha256": "83bfb73ccc5326414e32955b8486f6fb6a524c7e4de84a28cc94c58852f32937",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204351500040448,
+          "measurement_clock_ns": 1590204351901030960,
+          "monotonic_ns": 1635878562680,
+          "scan_sha256": "190103501ffa371adf2ccb09a7a80aad6670157e76abfd4829482e1d47e3eaf7",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204352000200448,
+          "measurement_clock_ns": 1590204352391037100,
+          "monotonic_ns": 1636380901137,
+          "scan_sha256": "21859e794eee2b4ff872754af3c6512eb157166cbc0926141dfd351096a187f4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204352500366336,
+          "measurement_clock_ns": 1590204352861039000,
+          "monotonic_ns": 1636859456296,
+          "scan_sha256": "90699c2fe969da2c07db6d85347e712a3107cdb3c4c7b7fee59e6da409816be2",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204353000046336,
+          "measurement_clock_ns": 1590204353400975420,
+          "monotonic_ns": 1637380224990,
+          "scan_sha256": "368d4396e11711b0cc3fa453f004b3ee271decd0c83217076226b5be5a2b787e",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204353600052224,
+          "measurement_clock_ns": 1590204353901043620,
+          "monotonic_ns": 1637878212749,
+          "scan_sha256": "15c67f9c298b7730c7cefea6b7619c3f8243782656f23cd747ab92a38ba9841f",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204354100218112,
+          "measurement_clock_ns": 1590204354401049730,
+          "monotonic_ns": 1638378488189,
+          "scan_sha256": "cfe0c3a493c53f8126af78e8d372b474bdff26b11ca4c921426934ca0130f99b",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204354600378112,
+          "measurement_clock_ns": 1590204354941050520,
+          "monotonic_ns": 1638922930514,
+          "scan_sha256": "ecf96fe774e695977a3565f9103980e3228e593d84431cb74936c571eb34784f",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204355100063744,
+          "measurement_clock_ns": 1590204355435233930,
+          "monotonic_ns": 1639426688788,
+          "scan_sha256": "1ba6aa11aae7075044a531be696e4c6138a485beaf3bb7e6e5d5f83e3b896ec8",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204355600224000,
+          "measurement_clock_ns": 1590204355935281760,
+          "monotonic_ns": 1639922133702,
+          "scan_sha256": "cf173af8ab0b3085243144c11b74a7cc10952b51f8624a6b730af0a40207c776",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204356100389376,
+          "measurement_clock_ns": 1590204356395192800,
+          "monotonic_ns": 1640382117544,
+          "scan_sha256": "fce716c846aa1e61b385a82d2db19b78acbba3ebb129c13df5708c69ee9b78c6",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204356600069888,
+          "measurement_clock_ns": 1590204356925306430,
+          "monotonic_ns": 1640927259902,
+          "scan_sha256": "ec6a0cdfcabe444f8a162af92f96ef3cb0862788d9d87b2a618fdf4459878d5a",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204357100235520,
+          "measurement_clock_ns": 1590204357461068110,
+          "monotonic_ns": 1641462386840,
+          "scan_sha256": "9b1c424411e120f8e9a64af6a90f42d67a987fd456c9e92c5d7690b763bfdb06",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204357600395520,
+          "measurement_clock_ns": 1590204358001074500,
+          "monotonic_ns": 1641980153403,
+          "scan_sha256": "22a8b5a371e223196bcf3ac06aa242afe5a1c9e6019e820a20b93aa615ee9840",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204358100081152,
+          "measurement_clock_ns": 1590204358541074500,
+          "monotonic_ns": 1642520818024,
+          "scan_sha256": "4c0f2f291121d20b908951937c8cc52ee9d5b84fce767d8497c59dbf0cdaff85",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204358600241408,
+          "measurement_clock_ns": 1590204358965418460,
+          "monotonic_ns": 1642958461925,
+          "scan_sha256": "f9237a120b39557137cad63265f01dafdbdc959058870f8a374e1ea2ff915c1d",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204359100407040,
+          "measurement_clock_ns": 1590204359465313370,
+          "monotonic_ns": 1643461469666,
+          "scan_sha256": "334ef0f7dd4801a44569cb6f74cfe52845736a2f285ed44ecaffbbce5ec0bff4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204359600087040,
+          "measurement_clock_ns": 1590204359985374550,
+          "monotonic_ns": 1643982634063,
+          "scan_sha256": "4f3c9948d1204c3183730f090503828002d99bb78a96bb16f1816657fedd2fde",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204360200092928,
+          "measurement_clock_ns": 1590204360475293250,
+          "monotonic_ns": 1644483771909,
+          "scan_sha256": "9783679f7ed941f49aa5ab2c7e394ef92cc8026a7092733b46970b14468f8730",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204360600413184,
+          "measurement_clock_ns": 1590204361041093410,
+          "monotonic_ns": 1645020211373,
+          "scan_sha256": "628779a1fb29c189b91c66be402bee816db0a5ebdb49b9a3e140e07692ae7255",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204361200419072,
+          "measurement_clock_ns": 1590204361521093060,
+          "monotonic_ns": 1645503409726,
+          "scan_sha256": "19c8f4d56a620d5550dac55e15c7fdd5f8de82aa88d586ea7590a6a9cd9c19f6",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204361700099072,
+          "measurement_clock_ns": 1590204362061100560,
+          "monotonic_ns": 1646038512206,
+          "scan_sha256": "9adb6456a62d9f5169e5c3324b80c22d0021e7edea548d87f3bf21dc659493f4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204362200264960,
+          "measurement_clock_ns": 1590204362601097960,
+          "monotonic_ns": 1646582284123,
+          "scan_sha256": "35760fdb7224f0c2e780f3cb476fcc5396c01a082ba2308933fede50604f36b9",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204362800264960,
+          "measurement_clock_ns": 1590204363121107000,
+          "monotonic_ns": 1647101564126,
+          "scan_sha256": "369b988419dd787721fdb5dca5aea2436652c90b55f95bf0e8fb1aef7df2e318",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204363300430848,
+          "measurement_clock_ns": 1590204363635430170,
+          "monotonic_ns": 1647621278540,
+          "scan_sha256": "9876e91e2d16db3fc89cf92e1e386ade13339b221be041386af0acfb424c7a49",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204363800110848,
+          "measurement_clock_ns": 1590204364181066780,
+          "monotonic_ns": 1648158184748,
+          "scan_sha256": "1d9cf8eb13f96349461de2cbff7397ec6fa9cd5410060ba1d8d072f3fff18d81",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204364300276736,
+          "measurement_clock_ns": 1590204364641120600,
+          "monotonic_ns": 1648626973150,
+          "scan_sha256": "b179c7f408db97aa6c747e90c820a3b7a9a2c947ded6c48059fc705065b329cb",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204364800436736,
+          "measurement_clock_ns": 1590204365185340610,
+          "monotonic_ns": 1649182095972,
+          "scan_sha256": "3e8008ae217c5f398d54dbeed504daf9d852cde710a140b6d70626b80c19538e",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204365300122624,
+          "measurement_clock_ns": 1590204365665525920,
+          "monotonic_ns": 1649658285035,
+          "scan_sha256": "13336b88f542bd488d1d4df949b5079a45b9edc9de544e8e1e66545d58ae02bc",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204365900122624,
+          "measurement_clock_ns": 1590204366195420180,
+          "monotonic_ns": 1650204707962,
+          "scan_sha256": "595fb2383bfa956047112c73a7ff743489c2cd6160036fd45f07adcef31e39ad",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204366400288256,
+          "measurement_clock_ns": 1590204366701125500,
+          "monotonic_ns": 1650678634219,
+          "scan_sha256": "b4ac418019335092b39b28671747365e73668947cd3f9d8d5624c0fa92ab6e1f",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204366900448256,
+          "measurement_clock_ns": 1590204367201128470,
+          "monotonic_ns": 1651181079132,
+          "scan_sha256": "6b949f8fd507939230bd7949e7ea5403b4fbddf7cb0f818670adf332799f4ba9",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204367400134400,
+          "measurement_clock_ns": 1590204367761132400,
+          "monotonic_ns": 1651738215847,
+          "scan_sha256": "3891ff162a26e01fb37e4aea8013791adbd2da6fe9ae92c5a6b197af6e8f0f28",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204367900294400,
+          "measurement_clock_ns": 1590204368321094230,
+          "monotonic_ns": 1652298562106,
+          "scan_sha256": "292fc6aa3759a790c1efd963c36595b758d078eb249bcf75037604368d2fff2c",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204368400460288,
+          "measurement_clock_ns": 1590204368721136750,
+          "monotonic_ns": 1652700667019,
+          "scan_sha256": "91c86ce9b86c44869d79b7efdaf2d0ac4b9873a9448c60d9d301ac500d212911",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204368900140288,
+          "measurement_clock_ns": 1590204369221141830,
+          "monotonic_ns": 1653202885894,
+          "scan_sha256": "9da8a396e8cab7dafa73221ddf2164fb3417b38a2353a9d6238bacd3a5e53f84",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204369400305920,
+          "measurement_clock_ns": 1590204369751142060,
+          "monotonic_ns": 1653761460799,
+          "scan_sha256": "1aa802c5e0c64bdbe949818de4f415d3982e64b2d1e820f88efba9a9b544cd3c",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204369900465920,
+          "measurement_clock_ns": 1590204370281154910,
+          "monotonic_ns": 1654281146755,
+          "scan_sha256": "51b99ac335b52ac6cbe71d5aca3e1a1c0fcd1aaf82ce2cc5eee3e7d26160f9d8",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204370400152064,
+          "measurement_clock_ns": 1590204370775503050,
+          "monotonic_ns": 1654789999217,
+          "scan_sha256": "e448bad60eb6f7f91a332a470f3adfb5bdb6286b57f2ce6ba71599a6f8d2fc20",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204370900312064,
+          "measurement_clock_ns": 1590204371335440890,
+          "monotonic_ns": 1655322455020,
+          "scan_sha256": "8139970cb8b488d288f57316416cb4de93495909c7bf00acb08496dcd1283a93",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204371400477952,
+          "measurement_clock_ns": 1590204371821153560,
+          "monotonic_ns": 1655806466197,
+          "scan_sha256": "db76f3687175f8e3ea09a9d51b64cd41d62fe283bced99877054a60726012084",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204372000477696,
+          "measurement_clock_ns": 1590204372381159000,
+          "monotonic_ns": 1656358332267,
+          "scan_sha256": "7ddb645e9dd2780c44d5f08190cb96d04394edf12255ef5c6ff98363888dfcda",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204372500163840,
+          "measurement_clock_ns": 1590204372861162700,
+          "monotonic_ns": 1656842095989,
+          "scan_sha256": "f8eddc51037c7561613779f2e7f61003330b3614309a88d217a808dbeb170dd9",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204373000323840,
+          "measurement_clock_ns": 1590204373335381190,
+          "monotonic_ns": 1657321752469,
+          "scan_sha256": "9c24729d8099f8472ed661cf861c826996a4f5087631eea49818b5e4dd322942",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204373500489728,
+          "measurement_clock_ns": 1590204373861166180,
+          "monotonic_ns": 1657842183083,
+          "scan_sha256": "553b8f216c9676ac2177632344ac0d7c3db80fbb7b6a4e5f56a100d402557b58",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204374000169472,
+          "measurement_clock_ns": 1590204374431102050,
+          "monotonic_ns": 1658430420965,
+          "scan_sha256": "700c6134b0b9561ae3ccbd354e8a106b382c2a56db5897c567e517d49b584dd2",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204374500335104,
+          "measurement_clock_ns": 1590204374935506910,
+          "monotonic_ns": 1658926206875,
+          "scan_sha256": "814a8e2d8d6d6f7710dff3e89559c8e2989cfcaaf6d49a3ed929cd2289586ff2",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204375000015360,
+          "measurement_clock_ns": 1590204375401179480,
+          "monotonic_ns": 1659384232865,
+          "scan_sha256": "01fe0570a6d32737135314d6554a2c64cdde5aaf39bcf67e0c6786c73fd547ff",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204375600021248,
+          "measurement_clock_ns": 1590204375971129480,
+          "monotonic_ns": 1659960446100,
+          "scan_sha256": "29509fa8b0927b220ed5c795e360ed46460fd050cd7c53cb568cb890e868cea6",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204376100187136,
+          "measurement_clock_ns": 1590204376441144820,
+          "monotonic_ns": 1660420349818,
+          "scan_sha256": "32a1188a1648c3156fe67767d77a43fbf3cd8c5d3c95ced21144d705dfa6ce13",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204376600347136,
+          "measurement_clock_ns": 1590204376915418990,
+          "monotonic_ns": 1660903993333,
+          "scan_sha256": "23aedd4308adaab9fd8a7738394a04d333acf12aff6163f340254a1577a0d772",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204377100033024,
+          "measurement_clock_ns": 1590204377461190920,
+          "monotonic_ns": 1661461300962,
+          "scan_sha256": "4ae8951b1127d67ff0b8e273e5aea53e87a1247d9687a53a2a7924be57fbbb00",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204377600193024,
+          "measurement_clock_ns": 1590204377961193220,
+          "monotonic_ns": 1661937903645,
+          "scan_sha256": "1013be322a4d2811d6e63dbb4eb00f12b42d695c03062417360161f07322bc2e",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204378000033024,
+          "measurement_clock_ns": 1590204378481198310,
+          "monotonic_ns": 1662480852696,
+          "scan_sha256": "329cb46f249270905ea8ba6a3d75dfc8cb0d90921a3b761389b8178325e194a7",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204378600038656,
+          "measurement_clock_ns": 1590204378955531590,
+          "monotonic_ns": 1662940474251,
+          "scan_sha256": "715a3223e59a13f9a6b7509523d625db2625cafbf1ef3a93d9bbc66e7fe5802e",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204379100204544,
+          "measurement_clock_ns": 1590204379471102040,
+          "monotonic_ns": 1663458776265,
+          "scan_sha256": "d6b02c6d56bfb9f514a764e19d6a716392f4e82387838335280bae8f0d1c1c4b",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204379600364544,
+          "measurement_clock_ns": 1590204379975459760,
+          "monotonic_ns": 1663959776530,
+          "scan_sha256": "affffd83d5f7188d57af237676ade715f5202fdc8e4d363bb67979aa8194c2c4",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204380100050432,
+          "measurement_clock_ns": 1590204380521161240,
+          "monotonic_ns": 1664504507685,
+          "scan_sha256": "6a706ff5a791cb68bfefc4b4c5c0a83942aa8cbb57ce698255399451377673ef",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204380700050432,
+          "measurement_clock_ns": 1590204381001215410,
+          "monotonic_ns": 1665005562033,
+          "scan_sha256": "20b8b2e91b6c288fc586a9374d4f1c48db0f9f3a8f59e20be556c7cbabac9265",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204381100376064,
+          "measurement_clock_ns": 1590204381521216970,
+          "monotonic_ns": 1665501172112,
+          "scan_sha256": "440a29dafbfa0805060f53ee54e164a13465f0c3563a13b63d6c1d884c7bda81",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204381600056064,
+          "measurement_clock_ns": 1590204382021225170,
+          "monotonic_ns": 1666001081723,
+          "scan_sha256": "44f8bada24ef5c899e38d62450196d1f341f31433792939e4a00daa0787df545",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204382200061952,
+          "measurement_clock_ns": 1590204382515494790,
+          "monotonic_ns": 1666529776405,
+          "scan_sha256": "c2d1eaeef7700e2455edbfb00ae2d01ef287440942088c00463849ffaab5e47d",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204382700221952,
+          "measurement_clock_ns": 1590204383041148920,
+          "monotonic_ns": 1667019482180,
+          "scan_sha256": "3f038b078cb3f88a742403c9200545c13159e20c3eeaeba87108f7b7f942ffbe",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204383200387840,
+          "measurement_clock_ns": 1590204383591230040,
+          "monotonic_ns": 1667580460015,
+          "scan_sha256": "2d7f549c8ab0a288b75369a77019536faaebe269f093fb26bb9dc314d23bd665",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204383700068096,
+          "measurement_clock_ns": 1590204384141233560,
+          "monotonic_ns": 1668118192921,
+          "scan_sha256": "3fe1fabbb3066a0875a93ad3f38a219130dc78b9f1cdf505a0005a2d956652a2",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204384300073728,
+          "measurement_clock_ns": 1590204384641236250,
+          "monotonic_ns": 1668618583901,
+          "scan_sha256": "46287487f2d9fb256daac2c673521f5e26596a2019a493e831d2979a4b071b2e",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204384800233728,
+          "measurement_clock_ns": 1590204385065714230,
+          "monotonic_ns": 1669061345575,
+          "scan_sha256": "accd345450eae99804cb2637ab9b1e91444abd3178975eca113f8e0ce646c575",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204385300399616,
+          "measurement_clock_ns": 1590204385681239880,
+          "monotonic_ns": 1669658469308,
+          "scan_sha256": "37ec827e63a470df31300da7817c02275e37347a95219cd859b0057747ccd30b",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204385800079616,
+          "measurement_clock_ns": 1590204386141245300,
+          "monotonic_ns": 1670125626480,
+          "scan_sha256": "4cdd8c10be8b23b6ad0aab7cfed785bc8ada0614283543ed57d4e33abf9fc237",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204386300245504,
+          "measurement_clock_ns": 1590204386685253320,
+          "monotonic_ns": 1670678996990,
+          "scan_sha256": "009cd8a8789b2acff70b9660d89e82ceda10d773da9ef5caad6b2d4648b8f77f",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204386800405504,
+          "measurement_clock_ns": 1590204387171250440,
+          "monotonic_ns": 1671160628237,
+          "scan_sha256": "d90635dbee551c1ebd244ba7d99a30d8705a1dd696d394614028030903c5c8c6",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204387300091392,
+          "measurement_clock_ns": 1590204387681253870,
+          "monotonic_ns": 1671658017754,
+          "scan_sha256": "4cd2a9ac85ef3fa6111577bc4a353831b258897e409b951e10c34014edc6feb7",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204387800251136,
+          "measurement_clock_ns": 1590204388261257540,
+          "monotonic_ns": 1672238293190,
+          "scan_sha256": "839d93487bcc9be8b2d32c69f48c6dd521dc41068fc1720632e8332a2bc6c342",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204388300417280,
+          "measurement_clock_ns": 1590204388755463260,
+          "monotonic_ns": 1672742360459,
+          "scan_sha256": "42aed3878e4fb09ede0dec90595202f6984e745a3ce301f213dbddded761cd65",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204388800097280,
+          "measurement_clock_ns": 1590204389211263830,
+          "monotonic_ns": 1673208220813,
+          "scan_sha256": "1e9e8db821d88fd3afd11dca446a6c52ce4b610e0644f86d0b82f3fc9fcd57fb",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204389400103168,
+          "measurement_clock_ns": 1590204389721265810,
+          "monotonic_ns": 1673700555515,
+          "scan_sha256": "7681c3dec2b6c960b6385672be6029137085a793869787d1116a058ce0ee0458",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204389900263168,
+          "measurement_clock_ns": 1590204390255497820,
+          "monotonic_ns": 1674240179899,
+          "scan_sha256": "aa020a6f386a4fead870c9447d701834aad4e99df3019dce4446ef155db8a989",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204390400429056,
+          "measurement_clock_ns": 1590204390785527020,
+          "monotonic_ns": 1674780594939,
+          "scan_sha256": "a9225db196e5b50032d2212f06fb35e3244530e1ca44d91fdd7b458911e69670",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204390900109056,
+          "measurement_clock_ns": 1590204391261276200,
+          "monotonic_ns": 1675259707050,
+          "scan_sha256": "37ef34564ac0781131374af7e2262aa0ebc779e07c8dc8d99258e9487b98fe4a",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204391400274688,
+          "measurement_clock_ns": 1590204391755498090,
+          "monotonic_ns": 1675742529700,
+          "scan_sha256": "83640391d0a51f026ec0006ce607102501376b33397a691bf0ea485d41329ba8",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204391900434688,
+          "measurement_clock_ns": 1590204392321202280,
+          "monotonic_ns": 1676301748681,
+          "scan_sha256": "81756bba579e6c99289db3e841821ff781225c790524fae40745b0d45ed8c2e1",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204392400121088,
+          "measurement_clock_ns": 1590204392815521100,
+          "monotonic_ns": 1676799208780,
+          "scan_sha256": "4aafe2121ce470b108b5993f42be4481955017a6e092645257c1a4633c68b265",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204393000120832,
+          "measurement_clock_ns": 1590204393351325080,
+          "monotonic_ns": 1677338271504,
+          "scan_sha256": "ec0a341add08108138e5b0fd291b723117dcd7d646356566c3bb891483868174",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204393500286720,
+          "measurement_clock_ns": 1590204393845543470,
+          "monotonic_ns": 1677860988132,
+          "scan_sha256": "b1045f6ad415c5a6f55b422ac182c99e77a6e27a1f75ad05bfd304c3654ce246",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204394000446720,
+          "measurement_clock_ns": 1590204394315464170,
+          "monotonic_ns": 1678299278693,
+          "scan_sha256": "ee9036c21ff99894fec51328554b0bb9d39b81a2add68f74d3530e67d1fa0f38",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204394500132864,
+          "measurement_clock_ns": 1590204394801297310,
+          "monotonic_ns": 1678784804227,
+          "scan_sha256": "1cb18bbbd4f4e0510875b9fb1be9db452120be76d11687e391f0d2d175ab2223",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204395000292864,
+          "measurement_clock_ns": 1590204395381244210,
+          "monotonic_ns": 1679357655044,
+          "scan_sha256": "64663c9ee48c14500d7d3c603d4fbe6b985a25f92033d763e7869eadd1726ea5",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204395500458752,
+          "measurement_clock_ns": 1590204395915419730,
+          "monotonic_ns": 1679899034156,
+          "scan_sha256": "1e28281fe842154fc554ac1111eefc1a18dfe705dc31c620279b97468113db46",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204396000138752,
+          "measurement_clock_ns": 1590204396501313850,
+          "monotonic_ns": 1680476813122,
+          "scan_sha256": "46a29e261d539458be905019cd9b7b85379b4cf763b24db7669343d966a16373",
+          "r2_accepted": false,
+          "state": "DEGRADED",
+          "reason": "gicp_not_converged",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204396600144640,
+          "measurement_clock_ns": 1590204397021314370,
+          "monotonic_ns": 1680998490596,
+          "scan_sha256": "f504456cf4086edb9ea09878f9660801ac3284c2a581124b88e02d20ab2f7335",
+          "r2_accepted": false,
+          "state": "DEGRADED",
+          "reason": "gicp_not_converged",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204397100310272,
+          "measurement_clock_ns": 1590204397401313890,
+          "monotonic_ns": 1681377717784,
+          "scan_sha256": "4ba041c3945dab559053105cc51b3c1de3aa104015b0261723897904bcea379d",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 1
+        },
+        {
+          "stamp_ns": 1590204397600470528,
+          "measurement_clock_ns": 1590204397961313310,
+          "monotonic_ns": 1681965274133,
+          "scan_sha256": "8f72745ce9798dbff499a4b600185101cec8cf1b413b8bec53f7a0f0d88c301a",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 2
+        },
+        {
+          "stamp_ns": 1590204398100156416,
+          "measurement_clock_ns": 1590204398521321190,
+          "monotonic_ns": 1682505185721,
+          "scan_sha256": "092add213752765bae5bfc6d1012270e1bf161122bd35228f775fa0dae682d54",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "confirming",
+          "accepted": false,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204398600316160,
+          "measurement_clock_ns": 1590204399031281000,
+          "monotonic_ns": 1683025455379,
+          "scan_sha256": "d3bc9513dc49d37281c5f9ac5c33b4d94e6410e946a0e6252cbf1f96d11723ac",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 4
+        },
+        {
+          "stamp_ns": 1590204399100482560,
+          "measurement_clock_ns": 1590204399435605050,
+          "monotonic_ns": 1683423499715,
+          "scan_sha256": "a6427b965364c86cf8207843059f6172876d5a401a772586f1e1700141450790",
+          "r2_accepted": true,
+          "state": "TRACKING",
+          "reason": "confirmed",
+          "accepted": true,
+          "confirmations": 3
+        },
+        {
+          "stamp_ns": 1590204399600162560,
+          "measurement_clock_ns": 1590204400041332610,
+          "monotonic_ns": 1684018068438,
+          "scan_sha256": "2219252c4df41f466531ddd6459a53be3fbaf5b6c87cb49279bbf8f1bbadebc3",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "local_motion_disagreement",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204400100328448,
+          "measurement_clock_ns": 1590204400561330960,
+          "monotonic_ns": 1684537616479,
+          "scan_sha256": "58a2aaee56ff166e9387edd0d926cce3161b29dde0cd74452e97ef7531b057dc",
+          "r2_accepted": true,
+          "state": "DEGRADED",
+          "reason": "local_motion_disagreement",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204400700328448,
+          "measurement_clock_ns": 1590204400971331440,
+          "monotonic_ns": 1684959944148,
+          "scan_sha256": "567017c13e7f026a9060307055760483713635c22d1cc4cef722ea20e45fb537",
+          "r2_accepted": true,
+          "state": "LOST",
+          "reason": "local_motion_disagreement",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204401200014336,
+          "measurement_clock_ns": 1590204401535619740,
+          "monotonic_ns": 1685523562118,
+          "scan_sha256": "dddeaf83fb163ebbed1111cabdb285f0d22ac238d28396131268c935e1f92df2",
+          "r2_accepted": true,
+          "state": "RECOVERING",
+          "reason": "local_motion_disagreement",
+          "accepted": false,
+          "confirmations": 0
+        },
+        {
+          "stamp_ns": 1590204401400174080,
+          "measurement_clock_ns": 1590204401871290900,
+          "monotonic_ns": 1686017673841,
+          "scan_sha256": "9e0e8e9ef2465623cc4aa53ac4a91efce2cf5c5fb5585dd7a4df779b27eda4c1",
+          "r2_accepted": false,
+          "state": "RECOVERING",
+          "reason": "match_timeout",
+          "accepted": false,
+          "confirmations": 0
+        }
+      ]
+    }
+  ]
+}

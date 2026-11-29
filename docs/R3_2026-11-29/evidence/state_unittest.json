@@ -1,0 +1,40 @@
+{
+  "runtime": "3.13.5",
+  "platform": "Windows",
+  "elapsed_s": 0.22432889999981853,
+  "tests_run": 27,
+  "all_passed": true,
+  "test_cases": [
+    "test_r3_state.Decisions.test_aliases_cluster_by_registered_place_and_pose",
+    "test_r3_state.Decisions.test_automatic_recovery_uses_last_pose_and_fresh_confirmations",
+    "test_r3_state.Decisions.test_bad_stamp_or_source_and_wrong_matrix",
+    "test_r3_state.Decisions.test_both_clocks_expire_and_rollback_latches",
+    "test_r3_state.Decisions.test_confirm_then_track_measurement_pose_and_small_correction",
+    "test_r3_state.Decisions.test_duplicate_stamp_id_and_identical_scan_bytes_cannot_vote",
+    "test_r3_state.Decisions.test_each_weak_direction_and_coupled_geometry",
+    "test_r3_state.Decisions.test_expired_correction_can_reopen_only_inside_continuous_odometry_bounds",
+    "test_r3_state.Decisions.test_false_backend_accept_and_missing_geometry",
+    "test_r3_state.Decisions.test_first_local_pose_is_anchored_once",
+    "test_r3_state.Decisions.test_group_freshness_is_bound_to_dispatched_phase_and_transform_ttl",
+    "test_r3_state.Decisions.test_innovation_motion_and_branch_hopping_close_outputs",
+    "test_r3_state.Decisions.test_lost_explicit_cue_required_after_odometry_boundary_or_ambiguity",
+    "test_r3_state.Decisions.test_map_reload_rejects_old_response_without_consuming_new_scan",
+    "test_r3_state.Decisions.test_missing_or_timed_out_loser_cannot_make_winner_unique",
+    "test_r3_state.Decisions.test_moving_full_group_reconfirmation_outlives_original_transform",
+    "test_r3_state.Decisions.test_same_place_bad_seed_with_fractionally_better_rmse_does_not_hide_good_seed",
+    "test_r3_state.Decisions.test_separated_scores_can_select_lower_rmse_or_stronger_overlap",
+    "test_r3_state.Decisions.test_short_degradation_requires_reconfirmation",
+    "test_r3_state.Decisions.test_stationary_entry_can_retry_large_innovations_or_group_deadlines",
+    "test_r3_state.Decisions.test_stationary_initial_cue_waits_for_geometry_then_locks",
+    "test_r3_state.Decisions.test_strict_map_bound_cue_and_external_manifest",
+    "test_r3_state.Decisions.test_timeout_degrade_lost_fresh_cue_and_four_new_scans",
+    "test_r3_state.Decisions.test_tracking_request_finishes_after_state_ages_into_full_group_mode",
+    "test_r3_state.Decisions.test_tracking_single_representative_recovery_reopens_all",
+    "test_r3_state.Decisions.test_turning_uses_measurement_time_motion_and_rejects_broken_current_chain",
+    "test_r3_state.Decisions.test_two_hz_reconfirmation_with_delayed_measurement_clock"
+  ],
+  "sha256": {
+    "localization_state.py": "f9d26e21c5344ae37b21cb0187d1f695bf45ef66a8acd4aa4da2654c9b1cff29",
+    "test_r3_state.py": "c24d78498aa720dc46e747540771e320305b17e467bd5b93ca15b9e14ec8be19"
+  }
+}

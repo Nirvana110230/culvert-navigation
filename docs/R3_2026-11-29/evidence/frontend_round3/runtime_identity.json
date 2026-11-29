@@ -1,0 +1,11 @@
+{
+  "start_utc_epoch": 1795901580.6717312,
+  "machine": "aarch64",
+  "domain": "83",
+  "localhost": "1",
+  "empty_graph_nodes": [
+    "r3_empty_graph_preflight"
+  ],
+  "freeze_after_s": "0",
+  "rate": "1"
+}

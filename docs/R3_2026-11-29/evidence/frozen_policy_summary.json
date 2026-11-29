@@ -1,0 +1,20 @@
+{
+  "index": "/data/robot/navigation_dev/r3_20261129/runs/round2_362_gicp_Fy56IrNI/freeze/frames.csv",
+  "frames": 719,
+  "confirmed_updates": 713,
+  "counts": {
+    "confirming": 5,
+    "confirmed": 713,
+    "gicp_not_converged": 1
+  },
+  "states": {
+    "INITIALIZING": 2,
+    "TRACKING": 713,
+    "DEGRADED": 4
+  },
+  "measurement_span_s": 358.799787008,
+  "first_lock_s": 0.899998208,
+  "last_update_s": 358.799787008,
+  "max_correction_component_residual": 7.105427357601002e-15,
+  "all_motion_locked": true
+}

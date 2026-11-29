@@ -1,0 +1,100 @@
+{
+  "source_trajectory": "/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/20261128T072648Z_c05694da93/map/trajectory.tum",
+  "source_bag_metadata": "/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/raw_bag/metadata.yaml",
+  "trajectory_sha256": "9ccd183f255985906f2ab8cfbd8735f97667dbd9bdeda855b4496a87617c3ec6",
+  "metadata_sha256": "43d0ee29afe66a9ffbad3785528313d3a2b53a613cb7ee5b7bea9545f99ebbfc",
+  "bag_storage_start_ns": 1795850821784995978,
+  "label": "historical field mapper trajectory sampled by storage-wall epoch, no independent ground truth",
+  "samples": [
+    {
+      "requested_storage_offset_s": 113.6,
+      "actual_storage_offset_s": 113.65936231613159,
+      "xyz_m": [
+        0.00614735840852892,
+        0.01241445856935694,
+        0.018261622000935795
+      ],
+      "yaw_zyx_deg": -0.1644634433196522
+    },
+    {
+      "requested_storage_offset_s": 120.0,
+      "actual_storage_offset_s": 120.00762271881104,
+      "xyz_m": [
+        0.006105355095004039,
+        0.01215298193820235,
+        0.018562105935901834
+      ],
+      "yaw_zyx_deg": -0.15214965627957966
+    },
+    {
+      "requested_storage_offset_s": 130.0,
+      "actual_storage_offset_s": 130.02578377723694,
+      "xyz_m": [
+        0.006177161593484408,
+        0.01161729373904724,
+        0.018772630970168427
+      ],
+      "yaw_zyx_deg": -0.12734551787439022
+    },
+    {
+      "requested_storage_offset_s": 136.0,
+      "actual_storage_offset_s": 136.04198598861694,
+      "xyz_m": [
+        0.18814199050438332,
+        0.013480886268905323,
+        0.017349304139326435
+      ],
+      "yaw_zyx_deg": 2.2563375279054476
+    },
+    {
+      "requested_storage_offset_s": 143.0,
+      "actual_storage_offset_s": 143.03260278701782,
+      "xyz_m": [
+        0.8400643038289465,
+        0.03222711536758789,
+        0.012984721154704747
+      ],
+      "yaw_zyx_deg": -14.496723140982718
+    },
+    {
+      "requested_storage_offset_s": 153.0,
+      "actual_storage_offset_s": 152.96871662139893,
+      "xyz_m": [
+        1.122866068581213,
+        -0.3949476146541267,
+        0.03211759414358463
+      ],
+      "yaw_zyx_deg": -130.34149834888632
+    },
+    {
+      "requested_storage_offset_s": 163.0,
+      "actual_storage_offset_s": 163.0455994606018,
+      "xyz_m": [
+        3.182118164813476,
+        -0.07890797244900474,
+        0.01967833654361046
+      ],
+      "yaw_zyx_deg": 163.9897681019533
+    },
+    {
+      "requested_storage_offset_s": 173.0,
+      "actual_storage_offset_s": 173.04650330543518,
+      "xyz_m": [
+        2.4655560358515523,
+        1.4135028878730673,
+        -0.003920266112133817
+      ],
+      "yaw_zyx_deg": 98.15982741836733
+    },
+    {
+      "requested_storage_offset_s": 185.0,
+      "actual_storage_offset_s": 185.0321831703186,
+      "xyz_m": [
+        1.5462013719561536,
+        3.10004072257649,
+        -0.051459561224920736
+      ],
+      "yaw_zyx_deg": 143.73805416721257
+    }
+  ]
+}

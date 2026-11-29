@@ -1,0 +1,1509 @@
+{
+  "device_arch": "aarch64",
+  "started_utc_board_clock": "2026-11-28T21:38:36.671537+00:00",
+  "finished_utc_board_clock": "2026-11-28T21:38:38.850514+00:00",
+  "server": "/home/orangepi/culvert_navigation_ws/r2_runs/run_kxRymzMm/install/culvert_registration/lib/culvert_registration/registration_server",
+  "server_sha256": "912f30512f2d6ebea6febd13583a5d37982b85e1b91cb5a9b28d9b60a9da8cad",
+  "R2_localization_io_sha256": "ef3c8b88ae9e7e271a1ad39176fc20f65c1c5b73e99bc083406c7068924de32b",
+  "files": {
+    "prior_xyz_006m.pcd": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+    "samples/start_room.pcd": "bb6ff7cb213d61f64088fa4f0534d112ed9cb0657a6e42b0c2908c768a3ee342",
+    "samples/room_corridor_junction.pcd": "b6b8580efad9b1c07954fed2a635547f866213e64085868d06221081b7008b2c",
+    "samples/straight_corridor.pcd": "40082f5a38ad0cb5a8333b14ac18bc3900f9bda9c7027fcdcc1358e4ae4bb110",
+    "samples/north_turn.pcd": "e906dd9b6b4d6c3708653ec3a63e6d0c8d273f5506dcb174a8fb5e885f905420",
+    "manifest.json": "dda5cb173826f5fbaf560beedeb7ee0317436177d3e23a08fda55a19d0fd9fe9",
+    "map_index.json": "ad1587380262c9e630ff9d6f1af6388c12e04c8580d165a0eb1e10d1f4a8ab7c",
+    "entry_second.json": "a02d52f9d91c931adc1d1ef7ef58429355d6e4ff6829f485ef66cce98ba8f644",
+    "entry_second_multi.json": "e9ab10a5e1a57472297a3a659921ea5fa48ea1dd0ae3f8f2d4f3876bbf4cedc7"
+  },
+  "load": {
+    "T_map_W": null,
+    "T_target_source": null,
+    "accepted": false,
+    "converged": false,
+    "cpu_ms": 1087.2759999999998,
+    "elapsed_ms": 1107.63691,
+    "generation": 1,
+    "inlier_ratio": null,
+    "map": {
+      "fine_points": 815307,
+      "frame": "map_gravity",
+      "gravity": "map_gravity, +Z up, frozen run-initial gravity already applied to PCD and C trajectory",
+      "id": "corridor03_structure_C",
+      "origin": "G of third corridor structure stage, camera_init origin, no surveyed global datum",
+      "path": "/data/robot/navigation_dev/r3_20261129/map/prior_xyz_006m.pcd",
+      "preprocess_ms": 1102.563718,
+      "raw_aabb_max_m": [
+        63.69000244140625,
+        100.42912292480469,
+        8.637080192565918
+      ],
+      "raw_aabb_min_m": [
+        -6.919749736785889,
+        -45.24843978881836,
+        -4.003480911254883
+      ],
+      "raw_points": 2021150,
+      "rough_points": 164941,
+      "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+      "units": "m",
+      "version": "R3-20261129-v1"
+    },
+    "ok": true,
+    "peak_rss_kib_process": 124748,
+    "reason": "loaded",
+    "rmse": null,
+    "weak_ratio": null
+  },
+  "queries": [
+    {
+      "name": "room",
+      "request_center_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 70.64999999999986,
+        "elapsed_ms": 75.375152,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            0.0
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            0.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 6.929922,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            10.849272727966309,
+            8.793679237365723,
+            5.993560791015625
+          ],
+          "aabb_min_m": [
+            -6.919749736785889,
+            -8.228940963745117,
+            -2.751316547393799
+          ],
+          "cache_center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cached": false,
+          "center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 1,
+          "evictions": 0,
+          "fine_points": 104246,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 67.817862,
+          "radius_m": 10.0,
+          "rough_points": 16990
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "same_cell",
+      "request_center_m": [
+        0.2,
+        0.0,
+        0.0
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 3.338999999999942,
+        "elapsed_ms": 3.712291,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            0.2
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            0.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 3.084632,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            10.849272727966309,
+            8.793679237365723,
+            5.993560791015625
+          ],
+          "aabb_min_m": [
+            -6.919749736785889,
+            -8.228940963745117,
+            -2.751316547393799
+          ],
+          "cache_center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cached": true,
+          "center_m": [
+            0.2,
+            0.0,
+            0.0
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 1,
+          "evictions": 0,
+          "fine_points": 104246,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 0.0525,
+          "radius_m": 10.0,
+          "rough_points": 16990
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "adjacent_cell",
+      "request_center_m": [
+        0.8,
+        0.0,
+        0.0
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 72.20800000000008,
+        "elapsed_ms": 73.55663,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            0.8
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            0.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 2.362474,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            11.785303115844727,
+            9.46800422668457,
+            5.993560791015625
+          ],
+          "aabb_min_m": [
+            -6.919749736785889,
+            -10.51073169708252,
+            -2.751316547393799
+          ],
+          "cache_center_m": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "cached": false,
+          "center_m": [
+            0.8,
+            0.0,
+            0.0
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 2,
+          "evictions": 0,
+          "fine_points": 113994,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 70.652539,
+          "radius_m": 10.0,
+          "rough_points": 18622
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "junction",
+      "request_center_m": [
+        9.6090213028,
+        1.7578205333,
+        -0.0222927682
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 77.14100000000008,
+        "elapsed_ms": 80.650175,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            9.6090213028
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            1.7578205333
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            -0.0222927682
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 0.805574,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            20.105762481689453,
+            12.847831726074219,
+            6.318055152893066
+          ],
+          "aabb_min_m": [
+            -0.857125997543335,
+            -8.85045051574707,
+            -3.1990506649017334
+          ],
+          "cache_center_m": [
+            10.0,
+            2.0,
+            -0.0
+          ],
+          "cached": false,
+          "center_m": [
+            9.6090213028,
+            1.7578205333,
+            -0.0222927682
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 2,
+          "evictions": 1,
+          "fine_points": 135578,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 79.678645,
+          "radius_m": 10.0,
+          "rough_points": 23623
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "straight",
+      "request_center_m": [
+        9.4884035648,
+        40.3321227216,
+        -0.0964763904
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 41.93399999999997,
+        "elapsed_ms": 42.312774,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            9.4884035648
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            40.3321227216
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            -0.0964763904
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 2.480597,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            14.7444429397583,
+            50.836570739746094,
+            5.800066947937012
+          ],
+          "aabb_min_m": [
+            -1.4784026145935059,
+            29.15418243408203,
+            -3.3647868633270264
+          ],
+          "cache_center_m": [
+            9.0,
+            40.0,
+            -0.0
+          ],
+          "cached": false,
+          "center_m": [
+            9.4884035648,
+            40.3321227216,
+            -0.0964763904
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 2,
+          "evictions": 2,
+          "fine_points": 51000,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 39.267516,
+          "radius_m": 10.0,
+          "rough_points": 10469
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "north",
+      "request_center_m": [
+        11.1027693134,
+        84.2088829484,
+        -0.1445732645
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 46.88099999999986,
+        "elapsed_ms": 47.049095,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            11.1027693134
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            84.2088829484
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            -0.1445732645
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 0.639618,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            21.838394165039062,
+            94.54246520996094,
+            8.637080192565918
+          ],
+          "aabb_min_m": [
+            0.867219865322113,
+            73.14904022216797,
+            -2.172942876815796
+          ],
+          "cache_center_m": [
+            11.0,
+            84.0,
+            -0.0
+          ],
+          "cached": false,
+          "center_m": [
+            11.1027693134,
+            84.2088829484,
+            -0.1445732645
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 2,
+          "evictions": 3,
+          "fine_points": 86291,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 46.260146,
+          "radius_m": 10.0,
+          "rough_points": 17140
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "room_after_eviction",
+      "request_center_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 59.28899999999999,
+        "elapsed_ms": 59.941201,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            0.0
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            0.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "time_budget",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 0.86099,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "aabb_max_m": [
+            10.849272727966309,
+            8.793679237365723,
+            5.993560791015625
+          ],
+          "aabb_min_m": [
+            -6.919749736785889,
+            -8.228940963745117,
+            -2.751316547393799
+          ],
+          "cache_center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "cached": false,
+          "center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "effective_radius_m": 10.86602540378444,
+          "entries": 2,
+          "evictions": 4,
+          "fine_points": 104246,
+          "generation": 1,
+          "grid_m": 1.0,
+          "lookup_ms": 58.930879,
+          "radius_m": 10.0,
+          "rough_points": 16990
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "unmapped",
+      "request_center_m": [
+        200.0,
+        200.0,
+        0.0
+      ],
+      "requested_radius_m": 10.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 0.9420000000000073,
+        "elapsed_ms": 1.033947,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            200.0
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            200.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 124748,
+        "reason": "insufficient_submap",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 0.711367,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "center_m": [
+            200.0,
+            200.0,
+            0.0
+          ],
+          "radius_m": 10.0
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    },
+    {
+      "name": "oversized",
+      "request_center_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "requested_radius_m": 100.0,
+      "reply": {
+        "T_map_W": null,
+        "T_target_source": null,
+        "accepted": false,
+        "backend": "icp",
+        "budget_ms": 0.0001,
+        "converged": false,
+        "cpu_ms": 22.404999999999745,
+        "elapsed_ms": 22.840452,
+        "generation": 1,
+        "initial": [
+          [
+            0.9348572549922802,
+            -0.01041892961062741,
+            0.35487090426529355,
+            0.0
+          ],
+          [
+            -8.673617379884035e-19,
+            0.9995692802693158,
+            0.02934712834131338,
+            0.0
+          ],
+          [
+            -0.355023820029443,
+            -0.027435375843066385,
+            0.934454593527182,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "inlier_ratio": null,
+        "local": [
+          [
+            0.9999451047729396,
+            0.009020184550169705,
+            0.005331389248175104,
+            -0.010521807797193476
+          ],
+          [
+            -0.00906824125293013,
+            0.9999178424215335,
+            0.009059547871936168,
+            -0.009356180108000428
+          ],
+          [
+            -0.005249232440398651,
+            -0.009107396869914403,
+            0.9999447489141791,
+            -0.004334923506548371
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "map_id": "corridor03_structure_C",
+        "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+        "map_version": "R3-20261129-v1",
+        "ok": true,
+        "peak_rss_kib_process": 125272,
+        "reason": "submap_point_limit",
+        "requested_generation": 1,
+        "rmse": null,
+        "scan_id": "0",
+        "scan_points": 10227,
+        "scan_read_ms": 0.561744,
+        "source_frame": "imu",
+        "stamp_ns": 1590192138200438528,
+        "submap": {
+          "center_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius_m": 100.0
+        },
+        "target_frame": "map_gravity",
+        "threads_effective": 1,
+        "threads_requested": 1,
+        "weak_ratio": null
+      }
+    }
+  ],
+  "query_design": "Lookup-only match probes intentionally exit on budget after query; no pose from these probes is used.",
+  "adjacent_anchors_overlap": {
+    "point_layer": "6 cm prior; runtime uses its 10 cm and 25 cm layers",
+    "n_A": 288009,
+    "n_B": 314382,
+    "n_shared": 288009,
+    "jaccard": 0.9161116094432887
+  },
+  "real_second_run_scan_match": {
+    "T_map_W": [
+      [
+        0.937168665118694,
+        -0.020550865734369934,
+        0.3482708070413214,
+        0.008642502878774017
+      ],
+      [
+        0.0192005548927459,
+        0.9997887922339643,
+        0.007328684408660095,
+        0.039197558811089
+      ],
+      [
+        -0.34834786035148274,
+        -0.00018122063620236274,
+        0.9373653158441616,
+        0.008550810646053137
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_target_source": [
+      [
+        0.9354754248220991,
+        -0.015267583468929691,
+        0.3530617940940828,
+        -0.0025356553960591555
+      ],
+      [
+        0.010094704936028764,
+        0.9998130993189706,
+        0.016488279547871902,
+        0.0296095609664917
+      ],
+      [
+        -0.35324754278857734,
+        -0.011860325679066286,
+        0.9354547055783186,
+        0.008154348470270634
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "accepted": true,
+    "backend": "icp",
+    "backend_ms": 129.157005,
+    "budget_ms": 3000.0,
+    "converged": true,
+    "correction_angle_deg": 0.9425345058970942,
+    "correction_translation_m": 0.0308163762939538,
+    "cpu_ms": 170.13599999999997,
+    "elapsed_ms": 170.79662,
+    "evaluation_ms": 40.604501,
+    "failed_gates": [],
+    "generation": 1,
+    "initial": [
+      [
+        0.9348572549922802,
+        -0.01041892961062741,
+        0.35487090426529355,
+        0.0
+      ],
+      [
+        -8.673617379884035e-19,
+        0.9995692802693158,
+        0.02934712834131338,
+        0.0
+      ],
+      [
+        -0.355023820029443,
+        -0.027435375843066385,
+        0.934454593527182,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "inlier_ratio": 0.9903197418597829,
+    "limits": {
+      "coverage_min": 0.4,
+      "inliers_min": 24,
+      "overlap_min": 0.55,
+      "plane_support_min": 24,
+      "rmse_max_m": 0.18,
+      "rotation_max_deg": 40.0,
+      "shift_max_m": 2.0,
+      "supported_cells_min": 3,
+      "weak_ratio_min": 0.004,
+      "weak_ratio_se3_min": 0.0005
+    },
+    "local": [
+      [
+        0.9999451047729396,
+        0.009020184550169705,
+        0.005331389248175104,
+        -0.010521807797193476
+      ],
+      [
+        -0.00906824125293013,
+        0.9999178424215335,
+        0.009059547871936168,
+        -0.009356180108000428
+      ],
+      [
+        -0.005249232440398651,
+        -0.009107396869914403,
+        0.9999447489141791,
+        -0.004334923506548371
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "map_id": "corridor03_structure_C",
+    "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+    "map_version": "R3-20261129-v1",
+    "ok": true,
+    "peak_rss_kib_process": 125392,
+    "quality": {
+      "H_se3_scaled": [
+        [
+          0.2471517938058389,
+          0.0022108511553420303,
+          0.002322966476545634,
+          -0.00013661220234132058,
+          0.08798481646022963,
+          -0.053833146049172706
+        ],
+        [
+          0.0022108511553420303,
+          0.262312618001637,
+          -0.0012062664024869365,
+          -0.10146095848403743,
+          -0.002187176311824027,
+          0.05144217516144953
+        ],
+        [
+          0.002322966476545634,
+          -0.0012062664024869365,
+          0.49053558819252535,
+          0.15748344802905548,
+          -0.06657961461874232,
+          0.0023237885141653577
+        ],
+        [
+          -0.00013661220234132058,
+          -0.10146095848403743,
+          0.15748344802905548,
+          0.20153478450823906,
+          -0.020510716901119795,
+          -0.014159100267328122
+        ],
+        [
+          0.08798481646022963,
+          -0.002187176311824027,
+          -0.06657961461874232,
+          -0.020510716901119795,
+          0.18782274979852384,
+          -0.021009609791455955
+        ],
+        [
+          -0.053833146049172706,
+          0.05144217516144953,
+          0.0023237885141653577,
+          -0.014159100267328122,
+          -0.021009609791455955,
+          0.11988424522735883
+        ]
+      ],
+      "H_xy_scaled_yaw": [
+        [
+          0.2471517938058389,
+          0.0022108511553420303,
+          -0.0637416413353159
+        ],
+        [
+          0.0022108511553420303,
+          0.262312618001637,
+          0.060910589837244206
+        ],
+        [
+          -0.0637416413353159,
+          0.060910589837244206,
+          0.1680773049943805
+        ]
+      ],
+      "all_nearest_max_m": 1.2691364288330078,
+      "all_nearest_median_m": 0.043263524770736694,
+      "all_nearest_p95_m": 0.10709728449582981,
+      "cell_coverage": 0.9797979797979798,
+      "cells_1m": 297,
+      "condition_se3": 7.7124397166767995,
+      "distance_outliers": 99,
+      "distance_threshold_m": 0.3,
+      "eigenvalues_ascending": [
+        0.11233850888038642,
+        0.2566151188847768,
+        0.30858808903669327
+      ],
+      "eigenvalues_se3_ascending": [
+        0.07499877265567814,
+        0.09365591318310874,
+        0.12438775301071195,
+        0.29941540665725586,
+        0.33836042109570247,
+        0.578423512931666
+      ],
+      "inlier_cells_1m": 291,
+      "inlier_max_m": 0.2997993230819702,
+      "inlier_median_m": 0.04306600242853165,
+      "inlier_p95_m": 0.08347367793321606,
+      "inlier_ratio": 0.9903197418597829,
+      "inliers": 10128,
+      "matched_nearest": 10227,
+      "no_nearest": 0,
+      "plane_support": 6516,
+      "rmse_m": 0.058646323462289374,
+      "scale_m": 3.4440419398652415,
+      "scale_se3_m": 4.077950151272092,
+      "singular_se3": false,
+      "source_finite_denominator": 10227,
+      "weak_direction_se3": [
+        -0.2087719064973791,
+        0.4787658348639257,
+        -0.2087388225030889,
+        0.5860591076613844,
+        0.04720048786760817,
+        -0.5813196252292911
+      ],
+      "weak_direction_xy_scaled_yaw": [
+        -0.405219510030903,
+        0.3491331782329375,
+        -0.844927909674715
+      ],
+      "weak_ratio": 0.36404032712691187,
+      "weak_ratio_se3": 0.12966065690441317,
+      "without_reliable_normal": 3612
+    },
+    "reason": "accepted",
+    "requested_generation": 1,
+    "rmse": 0.058646323462289374,
+    "scan_id": "0",
+    "scan_points": 10227,
+    "scan_read_ms": 0.7382,
+    "source_frame": "imu",
+    "stages": {
+      "fine": {
+        "T_target_source": [
+          [
+            0.9354760646820068,
+            -0.015267542563378811,
+            0.3530619740486145,
+            -0.0025356553960591555
+          ],
+          [
+            0.010094751603901386,
+            0.9998134970664978,
+            0.016488205641508102,
+            0.0296095609664917
+          ],
+          [
+            -0.3532475233078003,
+            -0.011860406026244164,
+            0.9354545474052429,
+            0.008154348470270634
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "converged": true,
+        "elapsed_ms": 105.708435,
+        "iterations": 10,
+        "leaf_m": 0.1,
+        "max_iterations": 10,
+        "mse_limit_m2": 0.1,
+        "mse_m2": 0.005595848794857131,
+        "source_points": 6350,
+        "target_points": 104246
+      },
+      "rough": {
+        "T_target_source": [
+          [
+            0.9346963763237,
+            -0.014369328506290913,
+            0.35515764355659485,
+            -0.003398916916921735
+          ],
+          [
+            0.00901845470070839,
+            0.9998200535774231,
+            0.01671752892434597,
+            0.007812425494194031
+          ],
+          [
+            -0.3553335964679718,
+            -0.012422772124409676,
+            0.9346566200256348,
+            0.013318282552063465
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "converged": true,
+        "elapsed_ms": 23.393445,
+        "iterations": 5,
+        "leaf_m": 0.25,
+        "max_iterations": 5,
+        "mse_limit_m2": 0.2,
+        "mse_m2": 0.017305266864788612,
+        "source_points": 2662,
+        "target_points": 16990
+      }
+    },
+    "stamp_ns": 1590192138200438528,
+    "submap": {
+      "aabb_max_m": [
+        10.849272727966309,
+        8.793679237365723,
+        5.993560791015625
+      ],
+      "aabb_min_m": [
+        -6.919749736785889,
+        -8.228940963745117,
+        -2.751316547393799
+      ],
+      "cache_center_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cached": true,
+      "center_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "effective_radius_m": 10.86602540378444,
+      "entries": 2,
+      "evictions": 4,
+      "fine_points": 104246,
+      "generation": 1,
+      "grid_m": 1.0,
+      "lookup_ms": 0.014,
+      "radius_m": 10.0,
+      "rough_points": 16990
+    },
+    "target_frame": "map_gravity",
+    "threads_effective": 1,
+    "threads_requested": 1,
+    "weak_ratio": 0.36404032712691187,
+    "weak_ratio_se3": 0.12966065690441317
+  },
+  "checks": {
+    "source_hashes": true,
+    "worker_raw_points_match": true,
+    "normal_queries_successful": true,
+    "two_item_limit": true,
+    "same_grid_hit": true,
+    "moved_cell_miss": true,
+    "return_to_room_rebuilt": true,
+    "unmapped_rejected": true,
+    "oversized_rejected": true,
+    "overlap_present": true,
+    "independent_scan_match_accepted": true
+  },
+  "passed": true
+}

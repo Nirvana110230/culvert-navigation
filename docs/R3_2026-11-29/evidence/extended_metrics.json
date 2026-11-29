@@ -1,0 +1,2162 @@
+{
+  "policy": "independent single candidate, every eighth archived IMU keyframe, same odometry-propagated entrance prior per backend",
+  "not_state_machine": true,
+  "same_input_pair_checked": true,
+  "time_join": "exact integer nanoseconds, TUM text via Decimal, no interpolation",
+  "reference": {
+    "path": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_structure\\trajectory_after.tum",
+    "sha256": "9eba400e19284f3344b403ea2d5261016f1021110ecf37d31d2762dbf3490078",
+    "alignment_sha256": "1aa3f9ecac849708c97c407239919ea45b2d76b8f88e13fdb5171f647e777992",
+    "T_G3_G2ref": [
+      [
+        0.9997026446870627,
+        -0.02438487657734814,
+        0.0,
+        0.06317917554205366
+      ],
+      [
+        0.02438487657734814,
+        0.9997026446870627,
+        0.0,
+        0.06980435219223935
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -0.0045754542277958166
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "scope": "second front_structure posterior aligned to third C. Internal consistency only; no absolute or independent truth."
+  },
+  "sources": {
+    "gicp": {
+      "file": "common_gicp.jsonl",
+      "sha256": "a9f4a4fe917adf2c874996d60336f90cd3b647021ac19d950f1789e738068e41",
+      "reported_backend": "gicp",
+      "radius_m": 10.0,
+      "budget_ms": 500.0,
+      "explicit_reply_backend_count": 0
+    },
+    "icp": {
+      "file": "common_icp_verified.jsonl",
+      "sha256": "043324f81810bd0b3cbaedcdd380f2ceeba5b98e66144561fd520a6da0d19370",
+      "reported_backend": "icp",
+      "radius_m": 10.0,
+      "budget_ms": 500.0,
+      "explicit_reply_backend_count": 191
+    }
+  },
+  "frozen_C_traj_sha256": "51e37f2e04c92d4fdeef92fc719ee52a653dd716445272f36d6bff16a6124dac",
+  "prior_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+  "region_definition_script_sha256": "1c87656ec51ad288cbddf9d0d063bd038bbb6aebab892c691131180f67eadf8c",
+  "region_rules": {
+    "origin_radius_m": 3.0,
+    "corridor_lateral_m": 2.3,
+    "competing_margin_m": 0.45,
+    "corner_center_arclength_abs_m": 4.0,
+    "motion_chord_min_m": 0.8,
+    "motion_chord": "full second reference i-2 to i+2",
+    "axis_direction_tolerance_deg": 35,
+    "direction_reference": "ordered third C endpoint frames from published SEG definitions",
+    "selection": "use aligned second reference positions only. Corner arcs first, then start, then closest unambiguous named C path."
+  },
+  "totals": {
+    "gicp": {
+      "total": 191,
+      "accepted": 156,
+      "first_reason": {
+        "accepted": 156,
+        "excessive_correction": 17,
+        "gicp_not_converged": 16,
+        "low_overlap": 1,
+        "time_budget": 1
+      },
+      "failed_gates": {
+        "excessive_correction": 18,
+        "gicp_not_converged": 16,
+        "time_budget": 7,
+        "low_overlap": 7
+      },
+      "initial_position_m_all": {
+        "n": 191,
+        "min": 0.01436560311405082,
+        "p50": 1.0709716620150627,
+        "p90": 2.389095076520158,
+        "p95": 2.51098174289564,
+        "max": 2.7147646691584346
+      },
+      "initial_position_m_accepted": {
+        "n": 156,
+        "min": 0.01436560311405082,
+        "p50": 0.6747481059616585,
+        "p90": 1.9078870851819463,
+        "p95": 2.2069268913062787,
+        "max": 2.6420879216203157
+      },
+      "candidate_position_m_accepted": {
+        "n": 156,
+        "min": 0.022003848444208256,
+        "p50": 0.09382418049949631,
+        "p90": 1.3689445025808498,
+        "p95": 1.636827796603748,
+        "max": 2.8490445629431034
+      },
+      "candidate_angle_deg_accepted": {
+        "n": 156,
+        "min": 0.03765088325088653,
+        "p50": 0.36038867098559024,
+        "p90": 0.6896754302445514,
+        "p95": 0.789940118487573,
+        "max": 7.278736392765514
+      },
+      "candidate_position_m_rejected": {
+        "n": 35,
+        "min": 0.03825853264072663,
+        "p50": 0.3812949728368328,
+        "p90": 2.646285957000173,
+        "p95": 3.135833320176367,
+        "max": 3.809765707175743
+      },
+      "abs_along_axis_m_accepted": {
+        "n": 109,
+        "min": 0.00019968756176134972,
+        "p50": 0.04994452940927685,
+        "p90": 1.3927412941890325,
+        "p95": 1.7435414026577964,
+        "max": 2.839131018832178
+      },
+      "abs_lateral_m_accepted": {
+        "n": 109,
+        "min": 0.0002055779473074871,
+        "p50": 0.04155174247001133,
+        "p90": 0.16113250645681984,
+        "p95": 0.2042820956259095,
+        "max": 1.6043718511481928
+      },
+      "accepted_within_0_3m_of_reference": 122,
+      "accepted_over_1m_from_reference": 23,
+      "accepted_over_2m_from_reference": 3,
+      "closer_to_reference_after_match": 147,
+      "worker_elapsed_ms_all": {
+        "n": 191,
+        "min": 37.7707,
+        "p50": 241.676947,
+        "p90": 402.550012,
+        "p95": 453.919663,
+        "max": 736.430797
+      },
+      "worker_cpu_ms_all": {
+        "n": 191,
+        "min": 52.59199999999987,
+        "p50": 378.2429999999995,
+        "p90": 630.2589999999909,
+        "p95": 728.9405000000042,
+        "max": 1169.078999999998
+      },
+      "rss_process_high_water_kib": 259524
+    },
+    "icp": {
+      "total": 191,
+      "accepted": 36,
+      "first_reason": {
+        "accepted": 36,
+        "icp_rough_fitness": 155
+      },
+      "failed_gates": {
+        "icp_rough_fitness": 155,
+        "low_overlap": 47,
+        "high_rmse": 25,
+        "excessive_correction": 7,
+        "low_coverage": 2
+      },
+      "initial_position_m_all": {
+        "n": 191,
+        "min": 0.01436560311405082,
+        "p50": 1.0709716620150627,
+        "p90": 2.389095076520158,
+        "p95": 2.51098174289564,
+        "max": 2.7147646691584346
+      },
+      "initial_position_m_accepted": {
+        "n": 36,
+        "min": 0.01436560311405082,
+        "p50": 0.17647943930335416,
+        "p90": 1.5311677793215854,
+        "p95": 1.5767027408044263,
+        "max": 1.5817103577943659
+      },
+      "candidate_position_m_accepted": {
+        "n": 36,
+        "min": 0.03165217634668284,
+        "p50": 0.10363851741692995,
+        "p90": 0.36455651712826226,
+        "p95": 0.3902428286802214,
+        "max": 1.1586307778736233
+      },
+      "candidate_angle_deg_accepted": {
+        "n": 36,
+        "min": 0.09967373324748739,
+        "p50": 0.6070018717883863,
+        "p90": 1.3296310583314108,
+        "p95": 1.7388300628938222,
+        "max": 5.14747436905682
+      },
+      "candidate_position_m_rejected": {
+        "n": 155,
+        "min": 0.1503662070291295,
+        "p50": 1.2820517357289545,
+        "p90": 2.2969787385536216,
+        "p95": 2.6849142977277776,
+        "max": 3.3765670904638556
+      },
+      "abs_along_axis_m_accepted": {
+        "n": 12,
+        "min": 0.004202467993234784,
+        "p50": 0.19106736839706862,
+        "p90": 0.3726966237532159,
+        "p95": 0.7092074415815464,
+        "max": 1.117149182090836
+      },
+      "abs_lateral_m_accepted": {
+        "n": 12,
+        "min": 0.01007915406131428,
+        "p50": 0.04789151655112006,
+        "p90": 0.18543176478233153,
+        "p95": 0.20874440929684834,
+        "max": 0.2252823378912522
+      },
+      "accepted_within_0_3m_of_reference": 29,
+      "accepted_over_1m_from_reference": 1,
+      "accepted_over_2m_from_reference": 0,
+      "closer_to_reference_after_match": 30,
+      "worker_elapsed_ms_all": {
+        "n": 191,
+        "min": 41.464034,
+        "p50": 84.436841,
+        "p90": 136.828627,
+        "p95": 166.587792,
+        "max": 248.93349
+      },
+      "worker_cpu_ms_all": {
+        "n": 191,
+        "min": 40.586999999999534,
+        "p50": 83.31999999999971,
+        "p90": 135.37099999999919,
+        "p95": 164.69399999999973,
+        "max": 243.92799999999988
+      },
+      "rss_process_high_water_kib": 136980
+    }
+  },
+  "by_region": {
+    "gicp": {
+      "entrance": {
+        "total": 11,
+        "accepted": 11,
+        "first_reason": {
+          "accepted": 11
+        },
+        "failed_gates": {},
+        "initial_position_m_all": {
+          "n": 11,
+          "min": 0.06008222715813232,
+          "p50": 0.1142679102531181,
+          "p90": 1.5805173539135076,
+          "p95": 1.5811138558539368,
+          "max": 1.5817103577943659
+        },
+        "initial_position_m_accepted": {
+          "n": 11,
+          "min": 0.06008222715813232,
+          "p50": 0.1142679102531181,
+          "p90": 1.5805173539135076,
+          "p95": 1.5811138558539368,
+          "max": 1.5817103577943659
+        },
+        "candidate_position_m_accepted": {
+          "n": 11,
+          "min": 0.03967522541791143,
+          "p50": 0.06799922103954723,
+          "p90": 0.07667063072277337,
+          "p95": 0.30464672159631234,
+          "max": 0.5326228124698513
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 11,
+          "min": 0.1048087806716867,
+          "p50": 0.2776304765114928,
+          "p90": 0.8471445575017877,
+          "p95": 4.062940475133651,
+          "max": 7.278736392765514
+        },
+        "candidate_position_m_rejected": {
+          "n": 0
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 10,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 10,
+        "worker_elapsed_ms_all": {
+          "n": 11,
+          "min": 37.7707,
+          "p50": 260.70565,
+          "p90": 361.170852,
+          "p95": 365.900757,
+          "max": 370.630662
+        },
+        "worker_cpu_ms_all": {
+          "n": 11,
+          "min": 52.59199999999987,
+          "p50": 398.73299999999927,
+          "p90": 555.2570000000001,
+          "p95": 558.0229999999999,
+          "max": 560.7889999999998
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "main": {
+        "total": 60,
+        "accepted": 50,
+        "first_reason": {
+          "accepted": 50,
+          "excessive_correction": 6,
+          "gicp_not_converged": 3,
+          "time_budget": 1
+        },
+        "failed_gates": {
+          "excessive_correction": 6,
+          "gicp_not_converged": 3,
+          "time_budget": 4,
+          "low_overlap": 1
+        },
+        "initial_position_m_all": {
+          "n": 60,
+          "min": 0.1665318622097294,
+          "p50": 1.1687715601305155,
+          "p90": 2.2097375973734255,
+          "p95": 2.4012170527786547,
+          "max": 2.521120661286174
+        },
+        "initial_position_m_accepted": {
+          "n": 50,
+          "min": 0.1665318622097294,
+          "p50": 0.9900731487670883,
+          "p90": 1.797277690775632,
+          "p95": 2.0031202114031452,
+          "max": 2.2033649745493418
+        },
+        "candidate_position_m_accepted": {
+          "n": 50,
+          "min": 0.049029992324108464,
+          "p50": 0.10698176485337774,
+          "p90": 0.24972725884315505,
+          "p95": 0.2852644577317513,
+          "max": 0.30849652624697543
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 50,
+          "min": 0.0630611908624074,
+          "p50": 0.3257936065841134,
+          "p90": 0.4262046435186395,
+          "p95": 0.49792209338450744,
+          "max": 0.5384902359257906
+        },
+        "candidate_position_m_rejected": {
+          "n": 10,
+          "min": 0.06728438350200146,
+          "p50": 0.34870013432817976,
+          "p90": 2.133450300804546,
+          "p95": 2.155434020028668,
+          "max": 2.1774177392527907
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 50,
+          "min": 0.005162125735700769,
+          "p50": 0.051423857057878025,
+          "p90": 0.10143105524980332,
+          "p95": 0.10575066396336417,
+          "max": 0.25046792399198536
+        },
+        "abs_lateral_m_accepted": {
+          "n": 50,
+          "min": 0.0002055779473074871,
+          "p50": 0.03434158390123025,
+          "p90": 0.048061978703244995,
+          "p95": 0.05033832115856106,
+          "max": 0.054331098966418384
+        },
+        "accepted_within_0_3m_of_reference": 49,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 50,
+        "worker_elapsed_ms_all": {
+          "n": 60,
+          "min": 127.002487,
+          "p50": 209.493643,
+          "p90": 409.11001770000007,
+          "p95": 535.8858094,
+          "max": 694.127939
+        },
+        "worker_cpu_ms_all": {
+          "n": 60,
+          "min": 198.57500000000437,
+          "p50": 310.494999999999,
+          "p90": 643.1281000000026,
+          "p95": 831.8136000000048,
+          "max": 1109.4040000000095
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "other_straight": {
+        "total": 75,
+        "accepted": 59,
+        "first_reason": {
+          "accepted": 59,
+          "excessive_correction": 5,
+          "gicp_not_converged": 11
+        },
+        "failed_gates": {
+          "excessive_correction": 6,
+          "gicp_not_converged": 11,
+          "low_overlap": 3,
+          "time_budget": 2
+        },
+        "initial_position_m_all": {
+          "n": 75,
+          "min": 0.38085333455717557,
+          "p50": 1.4999486643661537,
+          "p90": 2.472783474731586,
+          "p95": 2.5515697568674645,
+          "max": 2.7147646691584346
+        },
+        "initial_position_m_accepted": {
+          "n": 59,
+          "min": 0.38085333455717557,
+          "p50": 1.4253288702543991,
+          "p90": 2.2271526307232206,
+          "p95": 2.368890201931031,
+          "max": 2.6420879216203157
+        },
+        "candidate_position_m_accepted": {
+          "n": 59,
+          "min": 0.03923614650574344,
+          "p50": 0.1356305649992465,
+          "p90": 1.7093573058467937,
+          "p95": 1.9178857154927045,
+          "max": 2.8490445629431034
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 59,
+          "min": 0.10343093528789588,
+          "p50": 0.41725001697626923,
+          "p90": 0.7530276262193171,
+          "p95": 0.9260868699122108,
+          "max": 1.4171049122796948
+        },
+        "candidate_position_m_rejected": {
+          "n": 16,
+          "min": 0.03825853264072663,
+          "p50": 1.3609827259718277,
+          "p90": 3.18691805686953,
+          "p95": 3.4384138507457624,
+          "max": 3.809765707175743
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 59,
+          "min": 0.00019968756176134972,
+          "p50": 0.04670561530122007,
+          "p90": 1.6793236435601462,
+          "p95": 1.8899186148701177,
+          "max": 2.839131018832178
+        },
+        "abs_lateral_m_accepted": {
+          "n": 59,
+          "min": 0.0006907856950634228,
+          "p50": 0.04706831783104582,
+          "p90": 0.20273538533993882,
+          "p95": 0.21539234086976586,
+          "max": 1.6043718511481928
+        },
+        "accepted_within_0_3m_of_reference": 30,
+        "accepted_over_1m_from_reference": 22,
+        "accepted_over_2m_from_reference": 3,
+        "closer_to_reference_after_match": 55,
+        "worker_elapsed_ms_all": {
+          "n": 75,
+          "min": 52.140955,
+          "p50": 243.977296,
+          "p90": 408.39617080000005,
+          "p95": 447.10171069999996,
+          "max": 551.507753
+        },
+        "worker_cpu_ms_all": {
+          "n": 75,
+          "min": 75.00600000000122,
+          "p50": 393.721000000005,
+          "p90": 643.1355999999972,
+          "p95": 716.1657000000029,
+          "max": 987.4389999999985
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "corner": {
+        "total": 23,
+        "accepted": 14,
+        "first_reason": {
+          "accepted": 14,
+          "excessive_correction": 6,
+          "low_overlap": 1,
+          "gicp_not_converged": 2
+        },
+        "failed_gates": {
+          "excessive_correction": 6,
+          "low_overlap": 3,
+          "gicp_not_converged": 2,
+          "time_budget": 1
+        },
+        "initial_position_m_all": {
+          "n": 23,
+          "min": 0.3384971124118838,
+          "p50": 0.742354689630452,
+          "p90": 2.5495621123081853,
+          "p95": 2.569943722818394,
+          "max": 2.63449231278144
+        },
+        "initial_position_m_accepted": {
+          "n": 14,
+          "min": 0.3384971124118838,
+          "p50": 0.5087230310154023,
+          "p90": 0.7501505357089222,
+          "p95": 1.292858821234291,
+          "max": 2.2945407801271136
+        },
+        "candidate_position_m_accepted": {
+          "n": 14,
+          "min": 0.022003848444208256,
+          "p50": 0.07319817886651271,
+          "p90": 0.12988725157646883,
+          "p95": 0.6984793831522629,
+          "max": 1.753945413408426
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 14,
+          "min": 0.23506996586747322,
+          "p50": 0.6732587368944153,
+          "p90": 0.7714982457694649,
+          "p95": 0.8697090866365018,
+          "max": 1.0184190971461267
+        },
+        "candidate_position_m_rejected": {
+          "n": 9,
+          "min": 0.09801652375101126,
+          "p50": 0.37197537671618924,
+          "p90": 2.391777070267435,
+          "p95": 2.46902907574331,
+          "max": 2.546281081219186
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 13,
+        "accepted_over_1m_from_reference": 1,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 14,
+        "worker_elapsed_ms_all": {
+          "n": 23,
+          "min": 170.436416,
+          "p50": 267.52999,
+          "p90": 387.3803658,
+          "p95": 426.37651839999995,
+          "max": 736.430797
+        },
+        "worker_cpu_ms_all": {
+          "n": 23,
+          "min": 246.70700000000033,
+          "p50": 411.4050000000025,
+          "p90": 625.0343999999953,
+          "p95": 641.9900999999954,
+          "max": 1169.078999999998
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "unknown": {
+        "total": 22,
+        "accepted": 22,
+        "first_reason": {
+          "accepted": 22
+        },
+        "failed_gates": {},
+        "initial_position_m_all": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "initial_position_m_accepted": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "candidate_position_m_accepted": {
+          "n": 22,
+          "min": 0.0425872565529794,
+          "p50": 0.07041978026811123,
+          "p90": 0.15370392370720207,
+          "p95": 0.3168096868794389,
+          "max": 0.3392368704215792
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 22,
+          "min": 0.03765088325088653,
+          "p50": 0.32301808453751635,
+          "p90": 0.5265864482032713,
+          "p95": 0.6702363891574721,
+          "max": 0.7524849376617313
+        },
+        "candidate_position_m_rejected": {
+          "n": 0
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 20,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 18,
+        "worker_elapsed_ms_all": {
+          "n": 22,
+          "min": 46.05569,
+          "p50": 254.180994,
+          "p90": 394.49260680000003,
+          "p95": 418.73369875,
+          "max": 423.056573
+        },
+        "worker_cpu_ms_all": {
+          "n": 22,
+          "min": 70.8650000000016,
+          "p50": 389.0014999999994,
+          "p90": 613.8653000000004,
+          "p95": 632.0338499999999,
+          "max": 633.2669999999925
+        },
+        "rss_process_high_water_kib": 259524
+      }
+    },
+    "icp": {
+      "entrance": {
+        "total": 11,
+        "accepted": 10,
+        "first_reason": {
+          "accepted": 10,
+          "icp_rough_fitness": 1
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 1
+        },
+        "initial_position_m_all": {
+          "n": 11,
+          "min": 0.06008222715813232,
+          "p50": 0.1142679102531181,
+          "p90": 1.5805173539135076,
+          "p95": 1.5811138558539368,
+          "max": 1.5817103577943659
+        },
+        "initial_position_m_accepted": {
+          "n": 10,
+          "min": 0.06008222715813232,
+          "p50": 0.11830925773784998,
+          "p90": 1.5806366543015933,
+          "p95": 1.5811735060479797,
+          "max": 1.5817103577943659
+        },
+        "candidate_position_m_accepted": {
+          "n": 10,
+          "min": 0.05843963621307355,
+          "p50": 0.18920281231748626,
+          "p90": 0.3528553654617077,
+          "p95": 0.3867201057145341,
+          "max": 0.42058484596736057
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 10,
+          "min": 0.3007210566387312,
+          "p50": 0.8427496245743111,
+          "p90": 2.640425775103563,
+          "p95": 3.893950072080189,
+          "max": 5.14747436905682
+        },
+        "candidate_position_m_rejected": {
+          "n": 1,
+          "min": 0.3238609150508802,
+          "p50": 0.3238609150508802,
+          "p90": 0.3238609150508802,
+          "p95": 0.3238609150508802,
+          "max": 0.3238609150508802
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 7,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 9,
+        "worker_elapsed_ms_all": {
+          "n": 11,
+          "min": 95.557966,
+          "p50": 127.526898,
+          "p90": 195.995003,
+          "p95": 222.4642465,
+          "max": 248.93349
+        },
+        "worker_cpu_ms_all": {
+          "n": 11,
+          "min": 94.40400000000227,
+          "p50": 126.25299999999697,
+          "p90": 193.70000000000005,
+          "p95": 218.81399999999996,
+          "max": 243.92799999999988
+        },
+        "rss_process_high_water_kib": 136980
+      },
+      "main": {
+        "total": 60,
+        "accepted": 1,
+        "first_reason": {
+          "icp_rough_fitness": 59,
+          "accepted": 1
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 59,
+          "excessive_correction": 3,
+          "low_overlap": 12,
+          "high_rmse": 14
+        },
+        "initial_position_m_all": {
+          "n": 60,
+          "min": 0.1665318622097294,
+          "p50": 1.1687715601305155,
+          "p90": 2.2097375973734255,
+          "p95": 2.4012170527786547,
+          "max": 2.521120661286174
+        },
+        "initial_position_m_accepted": {
+          "n": 1,
+          "min": 0.2745742498216242,
+          "p50": 0.2745742498216242,
+          "p90": 0.2745742498216242,
+          "p95": 0.2745742498216242,
+          "max": 0.2745742498216242
+        },
+        "candidate_position_m_accepted": {
+          "n": 1,
+          "min": 0.12480911860106425,
+          "p50": 0.12480911860106425,
+          "p90": 0.12480911860106425,
+          "p95": 0.12480911860106425,
+          "max": 0.12480911860106425
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 1,
+          "min": 0.8174509679754314,
+          "p50": 0.8174509679754314,
+          "p90": 0.8174509679754314,
+          "p95": 0.8174509679754314,
+          "max": 0.8174509679754314
+        },
+        "candidate_position_m_rejected": {
+          "n": 59,
+          "min": 0.24410296900272457,
+          "p50": 1.2106414290370493,
+          "p90": 1.7726521606258603,
+          "p95": 1.9535918442836477,
+          "max": 1.981066285717937
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 1,
+          "min": 0.1060265420556501,
+          "p50": 0.1060265420556501,
+          "p90": 0.1060265420556501,
+          "p95": 0.1060265420556501,
+          "max": 0.1060265420556501
+        },
+        "abs_lateral_m_accepted": {
+          "n": 1,
+          "min": 0.028578602932368986,
+          "p50": 0.028578602932368986,
+          "p90": 0.028578602932368986,
+          "p95": 0.028578602932368986,
+          "max": 0.028578602932368986
+        },
+        "accepted_within_0_3m_of_reference": 1,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 1,
+        "worker_elapsed_ms_all": {
+          "n": 60,
+          "min": 55.917704,
+          "p50": 68.652707,
+          "p90": 118.421751,
+          "p95": 121.70703654999998,
+          "max": 159.670787
+        },
+        "worker_cpu_ms_all": {
+          "n": 60,
+          "min": 54.91100000000006,
+          "p50": 67.55649999999969,
+          "p90": 117.25750000000099,
+          "p95": 120.58910000000036,
+          "max": 157.95200000000023
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "other_straight": {
+        "total": 75,
+        "accepted": 11,
+        "first_reason": {
+          "icp_rough_fitness": 64,
+          "accepted": 11
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 64,
+          "low_overlap": 20,
+          "high_rmse": 4,
+          "excessive_correction": 4
+        },
+        "initial_position_m_all": {
+          "n": 75,
+          "min": 0.38085333455717557,
+          "p50": 1.4999486643661537,
+          "p90": 2.472783474731586,
+          "p95": 2.5515697568674645,
+          "max": 2.7147646691584346
+        },
+        "initial_position_m_accepted": {
+          "n": 11,
+          "min": 0.38085333455717557,
+          "p50": 0.6139314056341656,
+          "p90": 1.4760502722681763,
+          "p95": 1.487999468317165,
+          "max": 1.4999486643661537
+        },
+        "candidate_position_m_accepted": {
+          "n": 11,
+          "min": 0.062380979163215125,
+          "p50": 0.20468977904631033,
+          "p90": 0.38012882291784167,
+          "p95": 0.7693798003957325,
+          "max": 1.1586307778736233
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 11,
+          "min": 0.4306487939318861,
+          "p50": 0.9573017813088004,
+          "p90": 1.2099022991643305,
+          "p95": 1.3131771454492311,
+          "max": 1.4164519917341318
+        },
+        "candidate_position_m_rejected": {
+          "n": 64,
+          "min": 0.23172919155628244,
+          "p50": 1.7270523886784543,
+          "p90": 2.6417171223784033,
+          "p95": 2.740510944950196,
+          "max": 3.3765670904638556
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 11,
+          "min": 0.004202467993234784,
+          "p50": 0.2022709993192002,
+          "p90": 0.3754369266194013,
+          "p95": 0.7462930543551186,
+          "max": 1.117149182090836
+        },
+        "abs_lateral_m_accepted": {
+          "n": 11,
+          "min": 0.01007915406131428,
+          "p50": 0.05135678637160254,
+          "p90": 0.19521337681051792,
+          "p95": 0.21024785735088508,
+          "max": 0.2252823378912522
+        },
+        "accepted_within_0_3m_of_reference": 7,
+        "accepted_over_1m_from_reference": 1,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 11,
+        "worker_elapsed_ms_all": {
+          "n": 75,
+          "min": 48.657328,
+          "p50": 83.943347,
+          "p90": 134.3485212,
+          "p95": 151.37123819999994,
+          "max": 214.427879
+        },
+        "worker_cpu_ms_all": {
+          "n": 75,
+          "min": 47.43399999999929,
+          "p50": 82.36799999999857,
+          "p90": 133.25119999999987,
+          "p95": 149.8840999999999,
+          "max": 212.996000000001
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "corner": {
+        "total": 23,
+        "accepted": 1,
+        "first_reason": {
+          "icp_rough_fitness": 22,
+          "accepted": 1
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 22,
+          "low_overlap": 12,
+          "high_rmse": 4,
+          "low_coverage": 2
+        },
+        "initial_position_m_all": {
+          "n": 23,
+          "min": 0.3384971124118838,
+          "p50": 0.742354689630452,
+          "p90": 2.5495621123081853,
+          "p95": 2.569943722818394,
+          "max": 2.63449231278144
+        },
+        "initial_position_m_accepted": {
+          "n": 1,
+          "min": 0.46287188521534023,
+          "p50": 0.46287188521534023,
+          "p90": 0.46287188521534023,
+          "p95": 0.46287188521534023,
+          "max": 0.46287188521534023
+        },
+        "candidate_position_m_accepted": {
+          "n": 1,
+          "min": 0.13516697515958953,
+          "p50": 0.13516697515958953,
+          "p90": 0.13516697515958953,
+          "p95": 0.13516697515958953,
+          "max": 0.13516697515958953
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 1,
+          "min": 1.24281012492869,
+          "p50": 1.24281012492869,
+          "p90": 1.24281012492869,
+          "p95": 1.24281012492869,
+          "max": 1.24281012492869
+        },
+        "candidate_position_m_rejected": {
+          "n": 22,
+          "min": 0.18433002636439655,
+          "p50": 1.4140955648318863,
+          "p90": 1.9811637932654522,
+          "p95": 2.145264666384358,
+          "max": 2.881002192939572
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 1,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 1,
+        "worker_elapsed_ms_all": {
+          "n": 23,
+          "min": 63.820032,
+          "p50": 90.806479,
+          "p90": 116.16118420000001,
+          "p95": 126.481985,
+          "max": 201.519857
+        },
+        "worker_cpu_ms_all": {
+          "n": 23,
+          "min": 62.77299999999741,
+          "p50": 89.76900000000023,
+          "p90": 114.4327999999994,
+          "p95": 124.74339999999972,
+          "max": 200.47899999999936
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "unknown": {
+        "total": 22,
+        "accepted": 13,
+        "first_reason": {
+          "icp_rough_fitness": 9,
+          "accepted": 13
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 9,
+          "low_overlap": 3,
+          "high_rmse": 3
+        },
+        "initial_position_m_all": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "initial_position_m_accepted": {
+          "n": 13,
+          "min": 0.01436560311405082,
+          "p50": 0.10563166771312117,
+          "p90": 0.16815941465398096,
+          "p95": 0.1750802648693274,
+          "max": 0.18347531147348783
+        },
+        "candidate_position_m_accepted": {
+          "n": 13,
+          "min": 0.03165217634668284,
+          "p50": 0.07834761183535759,
+          "p90": 0.10809175181898814,
+          "p95": 0.12575615547212782,
+          "max": 0.14779952654977932
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 13,
+          "min": 0.09967373324748739,
+          "p50": 0.2771868682103071,
+          "p90": 0.5977136245353873,
+          "p95": 0.9776181022249186,
+          "max": 1.5311518104518065
+        },
+        "candidate_position_m_rejected": {
+          "n": 9,
+          "min": 0.1503662070291295,
+          "p50": 1.7845388347007571,
+          "p90": 2.7449645455289913,
+          "p95": 2.9542798463974194,
+          "max": 3.163595147265848
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 13,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 8,
+        "worker_elapsed_ms_all": {
+          "n": 22,
+          "min": 41.464034,
+          "p50": 116.65927049999999,
+          "p90": 168.47699190000003,
+          "p95": 176.58742125,
+          "max": 183.718474
+        },
+        "worker_cpu_ms_all": {
+          "n": 22,
+          "min": 40.586999999999534,
+          "p50": 115.08400000000051,
+          "p90": 167.04780000000008,
+          "p95": 174.64379999999997,
+          "max": 181.72900000000027
+        },
+        "rss_process_high_water_kib": 136936
+      }
+    }
+  },
+  "by_travel": {
+    "gicp": {
+      "forward": {
+        "total": 49,
+        "accepted": 42,
+        "first_reason": {
+          "accepted": 42,
+          "excessive_correction": 4,
+          "gicp_not_converged": 2,
+          "time_budget": 1
+        },
+        "failed_gates": {
+          "excessive_correction": 4,
+          "gicp_not_converged": 2,
+          "low_overlap": 1,
+          "time_budget": 2
+        },
+        "initial_position_m_all": {
+          "n": 49,
+          "min": 0.2112199734702951,
+          "p50": 1.4326581273320838,
+          "p90": 2.2275083538197067,
+          "p95": 2.3601665465544683,
+          "max": 2.493967375283455
+        },
+        "initial_position_m_accepted": {
+          "n": 42,
+          "min": 0.2112199734702951,
+          "p50": 1.0377454773103656,
+          "p90": 1.9559082566118848,
+          "p95": 2.0957570763814592,
+          "max": 2.3028417495094935
+        },
+        "candidate_position_m_accepted": {
+          "n": 42,
+          "min": 0.04194034099925602,
+          "p50": 0.11835529313620811,
+          "p90": 1.514869422425114,
+          "p95": 1.8634884976174413,
+          "max": 2.4346305399516295
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 42,
+          "min": 0.14368123939138241,
+          "p50": 0.3418929063360744,
+          "p90": 0.5296246171321591,
+          "p95": 0.5630781805676056,
+          "max": 0.6604309458350328
+        },
+        "candidate_position_m_rejected": {
+          "n": 7,
+          "min": 0.06728438350200146,
+          "p50": 0.3405479098602058,
+          "p90": 1.4822867361258854,
+          "p95": 1.568906275270745,
+          "max": 1.6555258144156053
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 42,
+          "min": 0.00019968756176134972,
+          "p50": 0.055963024841267625,
+          "p90": 1.4829807467439509,
+          "p95": 1.8395169864048704,
+          "max": 2.415774737037161
+        },
+        "abs_lateral_m_accepted": {
+          "n": 42,
+          "min": 0.0006907856950634228,
+          "p50": 0.042009967975067126,
+          "p90": 0.1558028720328325,
+          "p95": 0.17717206406724254,
+          "max": 0.2231344201669303
+        },
+        "accepted_within_0_3m_of_reference": 30,
+        "accepted_over_1m_from_reference": 9,
+        "accepted_over_2m_from_reference": 1,
+        "closer_to_reference_after_match": 40,
+        "worker_elapsed_ms_all": {
+          "n": 49,
+          "min": 52.140955,
+          "p50": 213.222559,
+          "p90": 349.6639148000001,
+          "p95": 396.79922679999993,
+          "max": 694.127939
+        },
+        "worker_cpu_ms_all": {
+          "n": 49,
+          "min": 75.00600000000122,
+          "p50": 325.6810000000005,
+          "p90": 538.1186000000018,
+          "p95": 613.4914000000002,
+          "max": 1109.4040000000095
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "motion_uncertain": {
+        "total": 3,
+        "accepted": 3,
+        "first_reason": {
+          "accepted": 3
+        },
+        "failed_gates": {},
+        "initial_position_m_all": {
+          "n": 3,
+          "min": 0.6224582918525204,
+          "p50": 1.4635558361781926,
+          "p90": 2.104961237081837,
+          "p95": 2.1851369121947926,
+          "max": 2.265312587307748
+        },
+        "initial_position_m_accepted": {
+          "n": 3,
+          "min": 0.6224582918525204,
+          "p50": 1.4635558361781926,
+          "p90": 2.104961237081837,
+          "p95": 2.1851369121947926,
+          "max": 2.265312587307748
+        },
+        "candidate_position_m_accepted": {
+          "n": 3,
+          "min": 0.10638183299745033,
+          "p50": 0.33444323868720705,
+          "p90": 1.3547431236886944,
+          "p95": 1.48228060931388,
+          "max": 1.6098180949390661
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 3,
+          "min": 0.10343093528789588,
+          "p50": 0.685550703191837,
+          "p90": 1.2707940704621232,
+          "p95": 1.343949491370909,
+          "max": 1.4171049122796948
+        },
+        "candidate_position_m_rejected": {
+          "n": 0
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 3,
+          "min": 0.021395494016817118,
+          "p50": 0.05993048915958748,
+          "p90": 0.11757587102453443,
+          "p95": 0.1247815437576528,
+          "max": 0.13198721649077116
+        },
+        "abs_lateral_m_accepted": {
+          "n": 3,
+          "min": 0.08476352197319076,
+          "p50": 0.20196203019695347,
+          "p90": 1.323889886957945,
+          "p95": 1.4641308690530688,
+          "max": 1.6043718511481928
+        },
+        "accepted_within_0_3m_of_reference": 1,
+        "accepted_over_1m_from_reference": 1,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 3,
+        "worker_elapsed_ms_all": {
+          "n": 3,
+          "min": 165.572637,
+          "p50": 215.615365,
+          "p90": 390.1663346,
+          "p95": 411.98520579999996,
+          "max": 433.804077
+        },
+        "worker_cpu_ms_all": {
+          "n": 3,
+          "min": 245.13300000000163,
+          "p50": 326.5570000000007,
+          "p90": 637.5217999999993,
+          "p95": 676.3923999999992,
+          "max": 715.262999999999
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "not_straight": {
+        "total": 34,
+        "accepted": 25,
+        "first_reason": {
+          "accepted": 25,
+          "excessive_correction": 6,
+          "low_overlap": 1,
+          "gicp_not_converged": 2
+        },
+        "failed_gates": {
+          "excessive_correction": 6,
+          "low_overlap": 3,
+          "gicp_not_converged": 2,
+          "time_budget": 1
+        },
+        "initial_position_m_all": {
+          "n": 34,
+          "min": 0.06008222715813232,
+          "p50": 0.6392092904786847,
+          "p90": 2.5182375406817377,
+          "p95": 2.5597612050717737,
+          "max": 2.63449231278144
+        },
+        "initial_position_m_accepted": {
+          "n": 25,
+          "min": 0.06008222715813232,
+          "p50": 0.48108721294837054,
+          "p90": 1.5784828935886643,
+          "p95": 1.5814717570181942,
+          "max": 2.2945407801271136
+        },
+        "candidate_position_m_accepted": {
+          "n": 25,
+          "min": 0.022003848444208256,
+          "p50": 0.06799922103954723,
+          "p90": 0.1297991618664126,
+          "p95": 0.4521285541172074,
+          "max": 1.753945413408426
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 25,
+          "min": 0.1048087806716867,
+          "p50": 0.5783294657820728,
+          "p90": 0.8241405207382159,
+          "p95": 0.9841641892172583,
+          "max": 7.278736392765514
+        },
+        "candidate_position_m_rejected": {
+          "n": 9,
+          "min": 0.09801652375101126,
+          "p50": 0.37197537671618924,
+          "p90": 2.391777070267435,
+          "p95": 2.46902907574331,
+          "max": 2.546281081219186
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 23,
+        "accepted_over_1m_from_reference": 1,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 24,
+        "worker_elapsed_ms_all": {
+          "n": 34,
+          "min": 37.7707,
+          "p50": 264.11782,
+          "p90": 368.2731765,
+          "p95": 406.3050900999999,
+          "max": 736.430797
+        },
+        "worker_cpu_ms_all": {
+          "n": 34,
+          "min": 52.59199999999987,
+          "p50": 405.06900000000087,
+          "p90": 598.022699999997,
+          "p95": 633.3171499999953,
+          "max": 1169.078999999998
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "oblique": {
+        "total": 32,
+        "accepted": 24,
+        "first_reason": {
+          "accepted": 24,
+          "excessive_correction": 3,
+          "gicp_not_converged": 5
+        },
+        "failed_gates": {
+          "excessive_correction": 3,
+          "gicp_not_converged": 5,
+          "low_overlap": 2,
+          "time_budget": 2
+        },
+        "initial_position_m_all": {
+          "n": 32,
+          "min": 0.1665318622097294,
+          "p50": 1.4626167729714015,
+          "p90": 2.530798601632488,
+          "p95": 2.6002301500441285,
+          "max": 2.6420879216203157
+        },
+        "initial_position_m_accepted": {
+          "n": 24,
+          "min": 0.1665318622097294,
+          "p50": 0.6508570772012088,
+          "p90": 2.4501782537380445,
+          "p95": 2.5866275639773715,
+          "max": 2.6420879216203157
+        },
+        "candidate_position_m_accepted": {
+          "n": 24,
+          "min": 0.03923614650574344,
+          "p50": 0.09950335121667123,
+          "p90": 1.7539385611677998,
+          "p95": 1.977225466917927,
+          "max": 2.8490445629431034
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 24,
+          "min": 0.17365396800559743,
+          "p50": 0.35710318007130337,
+          "p90": 0.738193030209693,
+          "p95": 0.7861091940511906,
+          "max": 0.9646579454642513
+        },
+        "candidate_position_m_rejected": {
+          "n": 8,
+          "min": 0.35685235879615373,
+          "p50": 2.0080355787254773,
+          "p90": 3.28437406274836,
+          "p95": 3.5470698849620512,
+          "max": 3.809765707175743
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 24,
+          "min": 0.0035624060397684947,
+          "p50": 0.04832507235524846,
+          "p90": 1.7507960538098686,
+          "p95": 1.956843812873989,
+          "max": 2.839131018832178
+        },
+        "abs_lateral_m_accepted": {
+          "n": 24,
+          "min": 0.0036668111732906304,
+          "p50": 0.04374070162952459,
+          "p90": 0.1445900395043086,
+          "p95": 0.1747264763418061,
+          "max": 0.21534333469300937
+        },
+        "accepted_within_0_3m_of_reference": 16,
+        "accepted_over_1m_from_reference": 7,
+        "accepted_over_2m_from_reference": 2,
+        "closer_to_reference_after_match": 22,
+        "worker_elapsed_ms_all": {
+          "n": 32,
+          "min": 143.070223,
+          "p50": 268.6165815,
+          "p90": 467.5349474,
+          "p95": 493.82245129999995,
+          "max": 549.697981
+        },
+        "worker_cpu_ms_all": {
+          "n": 32,
+          "min": 222.9409999999989,
+          "p50": 418.4569999999985,
+          "p90": 748.4238000000056,
+          "p95": 781.3407999999978,
+          "max": 876.6079999999929
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "reverse": {
+        "total": 51,
+        "accepted": 40,
+        "first_reason": {
+          "accepted": 40,
+          "gicp_not_converged": 7,
+          "excessive_correction": 4
+        },
+        "failed_gates": {
+          "gicp_not_converged": 7,
+          "excessive_correction": 5,
+          "time_budget": 2,
+          "low_overlap": 1
+        },
+        "initial_position_m_all": {
+          "n": 51,
+          "min": 0.2745742498216242,
+          "p50": 1.4253288702543991,
+          "p90": 2.147316913852889,
+          "p95": 2.3591551786384954,
+          "max": 2.7147646691584346
+        },
+        "initial_position_m_accepted": {
+          "n": 40,
+          "min": 0.2745742498216242,
+          "p50": 1.039243701809949,
+          "p90": 1.8076734053033174,
+          "p95": 2.039891263390441,
+          "max": 2.1826035031573268
+        },
+        "candidate_position_m_accepted": {
+          "n": 40,
+          "min": 0.03958125909352731,
+          "p50": 0.12869675122797047,
+          "p90": 1.2155615562232345,
+          "p95": 1.3616184152709727,
+          "max": 1.3694372631102447
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 40,
+          "min": 0.0630611908624074,
+          "p50": 0.343215134468858,
+          "p90": 0.6826277549119475,
+          "p95": 0.7599992916572009,
+          "max": 1.0715381395505443
+        },
+        "candidate_position_m_rejected": {
+          "n": 11,
+          "min": 0.03825853264072663,
+          "p50": 1.19108151044148,
+          "p90": 2.1369538015515657,
+          "p95": 2.725791850077001,
+          "max": 3.3146298986024356
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 40,
+          "min": 0.00404142480149354,
+          "p50": 0.04467159949703489,
+          "p90": 1.170258956748195,
+          "p95": 1.3184475987256805,
+          "max": 1.335252069112475
+        },
+        "abs_lateral_m_accepted": {
+          "n": 40,
+          "min": 0.0002055779473074871,
+          "p50": 0.03438469819182706,
+          "p90": 0.13683322870472286,
+          "p95": 0.1991014548013917,
+          "max": 0.21583339646057442
+        },
+        "accepted_within_0_3m_of_reference": 32,
+        "accepted_over_1m_from_reference": 5,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 40,
+        "worker_elapsed_ms_all": {
+          "n": 51,
+          "min": 127.086778,
+          "p50": 226.536118,
+          "p90": 387.991634,
+          "p95": 448.7181385,
+          "max": 557.931638
+        },
+        "worker_cpu_ms_all": {
+          "n": 51,
+          "min": 194.40699999999924,
+          "p50": 349.65200000000186,
+          "p90": 630.2589999999909,
+          "p95": 719.4629999999997,
+          "max": 987.4389999999985
+        },
+        "rss_process_high_water_kib": 259524
+      },
+      "unconfirmed": {
+        "total": 22,
+        "accepted": 22,
+        "first_reason": {
+          "accepted": 22
+        },
+        "failed_gates": {},
+        "initial_position_m_all": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "initial_position_m_accepted": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "candidate_position_m_accepted": {
+          "n": 22,
+          "min": 0.0425872565529794,
+          "p50": 0.07041978026811123,
+          "p90": 0.15370392370720207,
+          "p95": 0.3168096868794389,
+          "max": 0.3392368704215792
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 22,
+          "min": 0.03765088325088653,
+          "p50": 0.32301808453751635,
+          "p90": 0.5265864482032713,
+          "p95": 0.6702363891574721,
+          "max": 0.7524849376617313
+        },
+        "candidate_position_m_rejected": {
+          "n": 0
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 20,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 18,
+        "worker_elapsed_ms_all": {
+          "n": 22,
+          "min": 46.05569,
+          "p50": 254.180994,
+          "p90": 394.49260680000003,
+          "p95": 418.73369875,
+          "max": 423.056573
+        },
+        "worker_cpu_ms_all": {
+          "n": 22,
+          "min": 70.8650000000016,
+          "p50": 389.0014999999994,
+          "p90": 613.8653000000004,
+          "p95": 632.0338499999999,
+          "max": 633.2669999999925
+        },
+        "rss_process_high_water_kib": 259524
+      }
+    },
+    "icp": {
+      "forward": {
+        "total": 49,
+        "accepted": 6,
+        "first_reason": {
+          "icp_rough_fitness": 43,
+          "accepted": 6
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 43,
+          "low_overlap": 10,
+          "excessive_correction": 3,
+          "high_rmse": 8
+        },
+        "initial_position_m_all": {
+          "n": 49,
+          "min": 0.2112199734702951,
+          "p50": 1.4326581273320838,
+          "p90": 2.2275083538197067,
+          "p95": 2.3601665465544683,
+          "max": 2.493967375283455
+        },
+        "initial_position_m_accepted": {
+          "n": 6,
+          "min": 0.38085333455717557,
+          "p50": 0.4342965642889134,
+          "p90": 1.487999468317165,
+          "p95": 1.4939740663416594,
+          "max": 1.4999486643661537
+        },
+        "candidate_position_m_accepted": {
+          "n": 6,
+          "min": 0.18515007675756923,
+          "p50": 0.3071521894655034,
+          "p90": 0.7693798003957325,
+          "p95": 0.964005289134678,
+          "max": 1.1586307778736233
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 6,
+          "min": 0.4306487939318861,
+          "p50": 0.9158985799818462,
+          "p90": 1.2529164137869784,
+          "p95": 1.3346842027605552,
+          "max": 1.4164519917341318
+        },
+        "candidate_position_m_rejected": {
+          "n": 43,
+          "min": 0.23172919155628244,
+          "p50": 1.087968412841049,
+          "p90": 1.7334443279644831,
+          "p95": 1.9443513377366632,
+          "max": 2.0016374678590836
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 6,
+          "min": 0.179863737474937,
+          "p50": 0.2511193338764171,
+          "p90": 0.7462930543551186,
+          "p95": 0.9317211182229772,
+          "max": 1.117149182090836
+        },
+        "abs_lateral_m_accepted": {
+          "n": 6,
+          "min": 0.01007915406131428,
+          "p50": 0.038871439757858804,
+          "p90": 0.21024785735088508,
+          "p95": 0.21776509762106863,
+          "max": 0.2252823378912522
+        },
+        "accepted_within_0_3m_of_reference": 3,
+        "accepted_over_1m_from_reference": 1,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 6,
+        "worker_elapsed_ms_all": {
+          "n": 49,
+          "min": 55.917704,
+          "p50": 72.530851,
+          "p90": 127.14809360000001,
+          "p95": 135.9351034,
+          "max": 214.427879
+        },
+        "worker_cpu_ms_all": {
+          "n": 49,
+          "min": 54.91100000000006,
+          "p50": 71.24200000000201,
+          "p90": 125.7420000000002,
+          "p95": 134.55459999999948,
+          "max": 212.996000000001
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "motion_uncertain": {
+        "total": 3,
+        "accepted": 1,
+        "first_reason": {
+          "accepted": 1,
+          "icp_rough_fitness": 2
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 2,
+          "low_overlap": 2
+        },
+        "initial_position_m_all": {
+          "n": 3,
+          "min": 0.6224582918525204,
+          "p50": 1.4635558361781926,
+          "p90": 2.104961237081837,
+          "p95": 2.1851369121947926,
+          "max": 2.265312587307748
+        },
+        "initial_position_m_accepted": {
+          "n": 1,
+          "min": 0.6224582918525204,
+          "p50": 0.6224582918525204,
+          "p90": 0.6224582918525204,
+          "p95": 0.6224582918525204,
+          "max": 0.6224582918525204
+        },
+        "candidate_position_m_accepted": {
+          "n": 1,
+          "min": 0.08866695451228296,
+          "p50": 0.08866695451228296,
+          "p90": 0.08866695451228296,
+          "p95": 0.08866695451228296,
+          "max": 0.08866695451228296
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 1,
+          "min": 0.5566693206515549,
+          "p50": 0.5566693206515549,
+          "p90": 0.5566693206515549,
+          "p95": 0.5566693206515549,
+          "max": 0.5566693206515549
+        },
+        "candidate_position_m_rejected": {
+          "n": 2,
+          "min": 1.8217240928622471,
+          "p50": 1.96212546274724,
+          "p90": 2.074446558655234,
+          "p95": 2.0884866956437333,
+          "max": 2.1025268326322326
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 1,
+          "min": 0.005995950113729408,
+          "p50": 0.005995950113729408,
+          "p90": 0.005995950113729408,
+          "p95": 0.005995950113729408,
+          "max": 0.005995950113729408
+        },
+        "abs_lateral_m_accepted": {
+          "n": 1,
+          "min": 0.08725453570324085,
+          "p50": 0.08725453570324085,
+          "p90": 0.08725453570324085,
+          "p95": 0.08725453570324085,
+          "max": 0.08725453570324085
+        },
+        "accepted_within_0_3m_of_reference": 1,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 1,
+        "worker_elapsed_ms_all": {
+          "n": 3,
+          "min": 56.026787,
+          "p50": 113.950259,
+          "p90": 139.1964086,
+          "p95": 142.3521773,
+          "max": 145.507946
+        },
+        "worker_cpu_ms_all": {
+          "n": 3,
+          "min": 54.94200000000092,
+          "p50": 112.7960000000021,
+          "p90": 138.32720000000046,
+          "p95": 141.51860000000025,
+          "max": 144.71000000000004
+        },
+        "rss_process_high_water_kib": 136916
+      },
+      "not_straight": {
+        "total": 34,
+        "accepted": 11,
+        "first_reason": {
+          "accepted": 11,
+          "icp_rough_fitness": 23
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 23,
+          "low_overlap": 12,
+          "high_rmse": 4,
+          "low_coverage": 2
+        },
+        "initial_position_m_all": {
+          "n": 34,
+          "min": 0.06008222715813232,
+          "p50": 0.6392092904786847,
+          "p90": 2.5182375406817377,
+          "p95": 2.5597612050717737,
+          "max": 2.63449231278144
+        },
+        "initial_position_m_accepted": {
+          "n": 11,
+          "min": 0.06008222715813232,
+          "p50": 0.12235060522258187,
+          "p90": 1.5805173539135076,
+          "p95": 1.5811138558539368,
+          "max": 1.5817103577943659
+        },
+        "candidate_position_m_accepted": {
+          "n": 11,
+          "min": 0.05843963621307355,
+          "p50": 0.13516697515958953,
+          "p90": 0.3453298676277463,
+          "p95": 0.38295735679755344,
+          "max": 0.42058484596736057
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 11,
+          "min": 0.3007210566387312,
+          "p50": 0.8926969464359715,
+          "p90": 2.361864820219869,
+          "p95": 3.7546695946383446,
+          "max": 5.14747436905682
+        },
+        "candidate_position_m_rejected": {
+          "n": 23,
+          "min": 0.18433002636439655,
+          "p50": 1.4064629293350543,
+          "p90": 1.9686401575395516,
+          "p95": 2.137286917047884,
+          "max": 2.881002192939572
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 8,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 10,
+        "worker_elapsed_ms_all": {
+          "n": 34,
+          "min": 63.820032,
+          "p50": 103.139902,
+          "p90": 180.1541143,
+          "p95": 197.9287019,
+          "max": 248.93349
+        },
+        "worker_cpu_ms_all": {
+          "n": 34,
+          "min": 62.77299999999741,
+          "p50": 101.90899999999965,
+          "p90": 178.38190000000074,
+          "p95": 196.07264999999978,
+          "max": 243.92799999999988
+        },
+        "rss_process_high_water_kib": 136980
+      },
+      "oblique": {
+        "total": 32,
+        "accepted": 2,
+        "first_reason": {
+          "icp_rough_fitness": 30,
+          "accepted": 2
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 30,
+          "low_overlap": 11,
+          "high_rmse": 2
+        },
+        "initial_position_m_all": {
+          "n": 32,
+          "min": 0.1665318622097294,
+          "p50": 1.4626167729714015,
+          "p90": 2.530798601632488,
+          "p95": 2.6002301500441285,
+          "max": 2.6420879216203157
+        },
+        "initial_position_m_accepted": {
+          "n": 2,
+          "min": 0.6139314056341656,
+          "p50": 0.6503982168086535,
+          "p90": 0.6795716657482438,
+          "p95": 0.6832183468656925,
+          "max": 0.6868650279831413
+        },
+        "candidate_position_m_accepted": {
+          "n": 2,
+          "min": 0.062380979163215125,
+          "p50": 0.2139921151502829,
+          "p90": 0.33528102393993714,
+          "p95": 0.3504421375386439,
+          "max": 0.3656032511373507
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 2,
+          "min": 0.9573017813088004,
+          "p50": 1.0708193277837021,
+          "p90": 1.1616333649636237,
+          "p95": 1.1729851196111138,
+          "max": 1.184336874258604
+        },
+        "candidate_position_m_rejected": {
+          "n": 30,
+          "min": 0.24410296900272457,
+          "p50": 1.2944647282440584,
+          "p90": 2.217176058443102,
+          "p95": 2.539730327544883,
+          "max": 2.98208803633918
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 2,
+          "min": 0.004202467993234784,
+          "p50": 0.17611818297539084,
+          "p90": 0.3136507549611157,
+          "p95": 0.3308423264593313,
+          "max": 0.3480338979575469
+        },
+        "abs_lateral_m_accepted": {
+          "n": 2,
+          "min": 0.04442624673063759,
+          "p50": 0.07091175162964565,
+          "p90": 0.0921001555488521,
+          "p95": 0.0947487060387529,
+          "max": 0.09739725652865372
+        },
+        "accepted_within_0_3m_of_reference": 1,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 2,
+        "worker_elapsed_ms_all": {
+          "n": 32,
+          "min": 62.785211,
+          "p50": 97.676005,
+          "p90": 124.7816999,
+          "p95": 139.0144484,
+          "max": 172.69564
+        },
+        "worker_cpu_ms_all": {
+          "n": 32,
+          "min": 61.81999999999971,
+          "p50": 95.97749999999996,
+          "p90": 123.82080000000089,
+          "p95": 137.21735000000012,
+          "max": 171.61499999999978
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "reverse": {
+        "total": 51,
+        "accepted": 3,
+        "first_reason": {
+          "accepted": 3,
+          "icp_rough_fitness": 48
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 48,
+          "low_overlap": 9,
+          "high_rmse": 8,
+          "excessive_correction": 4
+        },
+        "initial_position_m_all": {
+          "n": 51,
+          "min": 0.2745742498216242,
+          "p50": 1.4253288702543991,
+          "p90": 2.147316913852889,
+          "p95": 2.3591551786384954,
+          "max": 2.7147646691584346
+        },
+        "initial_position_m_accepted": {
+          "n": 3,
+          "min": 0.2745742498216242,
+          "p50": 0.607411936397934,
+          "p90": 0.6346170289118195,
+          "p95": 0.6380176654760551,
+          "max": 0.6414183020402908
+        },
+        "candidate_position_m_accepted": {
+          "n": 3,
+          "min": 0.092342658147244,
+          "p50": 0.1212972837832795,
+          "p90": 0.1241067516375073,
+          "p95": 0.12445793511928578,
+          "max": 0.12480911860106425
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 3,
+          "min": 0.7330433085489253,
+          "p50": 0.8174509679754314,
+          "p90": 1.1314120329265507,
+          "p95": 1.1706571660454406,
+          "max": 1.2099022991643305
+        },
+        "candidate_position_m_rejected": {
+          "n": 48,
+          "min": 0.31839735181655854,
+          "p50": 1.501588016257306,
+          "p90": 2.5934182832995,
+          "p95": 2.7265655891678477,
+          "max": 3.3765670904638556
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 3,
+          "min": 0.06581978116318062,
+          "p50": 0.1060265420556501,
+          "p90": 0.11409058601845316,
+          "p95": 0.11509859151380356,
+          "max": 0.11610659700915393
+        },
+        "abs_lateral_m_accepted": {
+          "n": 3,
+          "min": 0.015985358632742086,
+          "p50": 0.028578602932368986,
+          "p90": 0.05050811446230136,
+          "p95": 0.0532493034035429,
+          "max": 0.05599049234478445
+        },
+        "accepted_within_0_3m_of_reference": 3,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 3,
+        "worker_elapsed_ms_all": {
+          "n": 51,
+          "min": 48.657328,
+          "p50": 69.193638,
+          "p90": 114.679126,
+          "p95": 126.094977,
+          "max": 163.740157
+        },
+        "worker_cpu_ms_all": {
+          "n": 51,
+          "min": 47.43399999999929,
+          "p50": 67.90099999999984,
+          "p90": 113.55199999999968,
+          "p95": 125.15950000000066,
+          "max": 161.34099999999944
+        },
+        "rss_process_high_water_kib": 136936
+      },
+      "unconfirmed": {
+        "total": 22,
+        "accepted": 13,
+        "first_reason": {
+          "icp_rough_fitness": 9,
+          "accepted": 13
+        },
+        "failed_gates": {
+          "icp_rough_fitness": 9,
+          "low_overlap": 3,
+          "high_rmse": 3
+        },
+        "initial_position_m_all": {
+          "n": 22,
+          "min": 0.01436560311405082,
+          "p50": 0.15300795853659824,
+          "p90": 1.4707779433964896,
+          "p95": 1.5021331739265906,
+          "max": 1.6680616619845572
+        },
+        "initial_position_m_accepted": {
+          "n": 13,
+          "min": 0.01436560311405082,
+          "p50": 0.10563166771312117,
+          "p90": 0.16815941465398096,
+          "p95": 0.1750802648693274,
+          "max": 0.18347531147348783
+        },
+        "candidate_position_m_accepted": {
+          "n": 13,
+          "min": 0.03165217634668284,
+          "p50": 0.07834761183535759,
+          "p90": 0.10809175181898814,
+          "p95": 0.12575615547212782,
+          "max": 0.14779952654977932
+        },
+        "candidate_angle_deg_accepted": {
+          "n": 13,
+          "min": 0.09967373324748739,
+          "p50": 0.2771868682103071,
+          "p90": 0.5977136245353873,
+          "p95": 0.9776181022249186,
+          "max": 1.5311518104518065
+        },
+        "candidate_position_m_rejected": {
+          "n": 9,
+          "min": 0.1503662070291295,
+          "p50": 1.7845388347007571,
+          "p90": 2.7449645455289913,
+          "p95": 2.9542798463974194,
+          "max": 3.163595147265848
+        },
+        "abs_along_axis_m_accepted": {
+          "n": 0
+        },
+        "abs_lateral_m_accepted": {
+          "n": 0
+        },
+        "accepted_within_0_3m_of_reference": 13,
+        "accepted_over_1m_from_reference": 0,
+        "accepted_over_2m_from_reference": 0,
+        "closer_to_reference_after_match": 8,
+        "worker_elapsed_ms_all": {
+          "n": 22,
+          "min": 41.464034,
+          "p50": 116.65927049999999,
+          "p90": 168.47699190000003,
+          "p95": 176.58742125,
+          "max": 183.718474
+        },
+        "worker_cpu_ms_all": {
+          "n": 22,
+          "min": 40.586999999999534,
+          "p50": 115.08400000000051,
+          "p90": 167.04780000000008,
+          "p95": 174.64379999999997,
+          "max": 181.72900000000027
+        },
+        "rss_process_high_water_kib": 136936
+      }
+    }
+  },
+  "paired": {
+    "N": 191,
+    "both_accepted": 36,
+    "only_icp": 0,
+    "only_gicp": 120,
+    "both_rejected": 35,
+    "common_accepted_gicp_ref_m": {
+      "n": 36,
+      "min": 0.03967522541791143,
+      "p50": 0.07041978026811123,
+      "p90": 0.12359626514850666,
+      "p95": 0.319986987989008,
+      "max": 0.5326228124698513
+    },
+    "common_accepted_icp_ref_m": {
+      "n": 36,
+      "min": 0.03165217634668284,
+      "p50": 0.10363851741692995,
+      "p90": 0.36455651712826226,
+      "p95": 0.3902428286802214,
+      "max": 1.1586307778736233
+    },
+    "common_accepted_backend_separation_m": {
+      "n": 36,
+      "min": 0.0037941142302028124,
+      "p50": 0.06049851128040452,
+      "p90": 0.3114873876367187,
+      "p95": 0.3705094784406153,
+      "max": 1.0922931169026395
+    }
+  }
+}

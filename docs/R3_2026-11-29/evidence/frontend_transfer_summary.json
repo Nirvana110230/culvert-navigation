@@ -1,0 +1,17 @@
+{
+  "source_shards": 29,
+  "source_bytes": 15640047616,
+  "compressed_stream_bytes": 10801598244,
+  "receipt_file_created_utc": "2026-11-29T09:02:19.976447+00:00",
+  "receipt_file_last_write_utc": "2026-11-29T09:09:46.066805+00:00",
+  "receipt_file_wall_window_s": 446.0903580188751,
+  "compressed_MiB_per_s_over_receipt_window": 23.092197883832725,
+  "raw_MiB_per_s_over_receipt_window": 33.4360773565944,
+  "parallel_uploads": 2,
+  "per_shard_compressed_MiB_s": {
+    "min": 9.43,
+    "median": 11.92,
+    "max": 15.78
+  },
+  "measurement": "Windows receipt creation to last receipt write, includes validation/transfer setup across shards; compressed bytes exclude SSH framing"
+}

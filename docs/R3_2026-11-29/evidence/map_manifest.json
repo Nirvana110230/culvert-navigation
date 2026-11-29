@@ -1,0 +1,10 @@
+{
+  "id": "corridor03_structure_C",
+  "version": "R3-20261129-v1",
+  "frame": "map_gravity",
+  "units": "m",
+  "gravity": "map_gravity, +Z up, frozen run-initial gravity already applied to PCD and C trajectory",
+  "origin": "G of third corridor structure stage, camera_init origin, no surveyed global datum",
+  "path": "prior_xyz_006m.pcd",
+  "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4"
+}

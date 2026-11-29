@@ -1,0 +1,962 @@
+{
+  "baseline": {
+    "board_run": "/data/robot/navigation_dev/r3_20261129/runs/round2_frontend_alone_R8GWP1El",
+    "bag": "/data/robot/navigation_dev/r3_20261129/bags/round2_150",
+    "input_messages": {
+      "/livox/lidar": 1515,
+      "/livox/imu": 30159,
+      "/hik_camera/image_timeshare": 1485
+    },
+    "eof_and_all_acked_default_clock": true,
+    "requested_rate": 1.0,
+    "bag_storage_seconds": 150.77933092,
+    "player_wall_seconds_including_process_start_and_discovery": 154.94634318351746,
+    "storage_seconds_per_player_wall_second": 0.973106740192106,
+    "input_messages_per_stored_second": {
+      "/livox/lidar": 10.04779627788522,
+      "/livox/imu": 200.02078412194084,
+      "/hik_camera/image_timeshare": 9.8488300149568
+    },
+    "source_exact_pairs": 1002,
+    "adapter_exact_triples": 1001,
+    "source_stamp_first_ns": 1590192138200438528,
+    "source_stamp_last_ns": 1590192286300399360,
+    "source_measurement_span_s": 148.09996083200002,
+    "source_monotonic_arrival_span_s": 148.0517691729999,
+    "source_sensor_hz": 6.758948445202517,
+    "source_arrival_hz": 6.761148519814863,
+    "source_arrival_interval_ms": {
+      "min": 55.084714000031454,
+      "p50": 117.81917400003294,
+      "p95": 213.89130100010334,
+      "p99": 225.9696650000933,
+      "max": 294.62055900012274
+    },
+    "frozen_frames": 297,
+    "processing_periodic_snapshot_samples": 145,
+    "processing_periodic_snapshot_ms": {
+      "min": 1.1891120000200317,
+      "p50": 30.461907000017163,
+      "p95": 63.06810679998306,
+      "p99": 84.10013303989219,
+      "max": 87.57222300005196
+    },
+    "cycle_periodic_snapshot_ms": {
+      "min": 14.021718000094552,
+      "p50": 32.18792899997425,
+      "p95": 63.28463759996338,
+      "p99": 84.38741047994883,
+      "max": 87.85105299989482
+    },
+    "sampled_max_queues": {
+      "lidar_queue": 1,
+      "imu_queue": 23,
+      "image_queue": 1
+    },
+    "final_mapper_counters": {
+      "lidar_rx": 1515,
+      "imu_rx": 30159,
+      "synced": 2966,
+      "image_rx": 1485,
+      "image_remaining": 1,
+      "vio_frames": 1482,
+      "visual_update_frames": 1481,
+      "visual_update_steps": 23427,
+      "lidar_remaining": 0,
+      "imu_remaining": 35
+    },
+    "whole_monitor_window": {
+      "processes": {
+        "adapter": {
+          "pids": [
+            21246
+          ],
+          "samples": 315,
+          "sampled_cpu_s": 24.830000000000002,
+          "sampled_duration_s": 160.81768181000007,
+          "cpu_one_core_percent_time_weighted": 15.439844500019403,
+          "cpu_one_core_percent_window": {
+            "min": 0.0,
+            "p50": 15.8033125803096,
+            "p95": 19.444904369604096,
+            "p99": 19.850075228728358,
+            "max": 25.81436246591101
+          },
+          "rss_mib": {
+            "min": 12.0390625,
+            "p50": 88.35546875,
+            "p95": 88.37109375,
+            "p99": 88.39453125,
+            "max": 88.39453125
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 4.0,
+            "p50": 24.0,
+            "p95": 24.0,
+            "p99": 24.0,
+            "max": 24.0
+          }
+        },
+        "capture": {
+          "pids": [
+            21228
+          ],
+          "samples": 314,
+          "sampled_cpu_s": 20.07,
+          "sampled_duration_s": 160.30008192600008,
+          "cpu_one_core_percent_time_weighted": 12.520268086491052,
+          "cpu_one_core_percent_window": {
+            "min": 0.0,
+            "p50": 13.449698381671714,
+            "p95": 15.860045953245413,
+            "p99": 21.38129228702867,
+            "max": 37.585164793634405
+          },
+          "rss_mib": {
+            "min": 61.4765625,
+            "p50": 122.66796875,
+            "p95": 125.6171875,
+            "p99": 125.8305078125,
+            "max": 126.078125
+          },
+          "threads": {
+            "min": 3.0,
+            "p50": 13.0,
+            "p95": 13.0,
+            "p99": 13.0,
+            "max": 13.0
+          },
+          "file_descriptors": {
+            "min": 6.0,
+            "p50": 26.0,
+            "p95": 26.0,
+            "p99": 26.0,
+            "max": 26.0
+          }
+        },
+        "mapper": {
+          "pids": [
+            21247
+          ],
+          "samples": 315,
+          "sampled_cpu_s": 212.82,
+          "sampled_duration_s": 160.81768181000007,
+          "cpu_one_core_percent_time_weighted": 132.33619438155978,
+          "cpu_one_core_percent_window": {
+            "min": 34.77589651082874,
+            "p50": 138.55394624221353,
+            "p95": 152.75385272815413,
+            "p99": 158.21212978907099,
+            "max": 168.6377051334181
+          },
+          "rss_mib": {
+            "min": 9.07421875,
+            "p50": 513.953125,
+            "p95": 611.8828125,
+            "p99": 611.8828125,
+            "max": 611.890625
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 20.0,
+            "p95": 20.0,
+            "p99": 20.0,
+            "max": 20.0
+          },
+          "file_descriptors": {
+            "min": 4.0,
+            "p50": 25.0,
+            "p95": 25.0,
+            "p99": 25.0,
+            "max": 26.0
+          }
+        }
+      },
+      "samples": 315,
+      "monitor_seconds": 160.81768181000007,
+      "linux_total_cpu_busy_percent": {
+        "min": 3.084832904884316,
+        "p50": 28.363621403046828,
+        "p95": 33.01493527658781,
+        "p99": 44.94924084638836,
+        "max": 46.92874692874693
+      },
+      "linux_total_cpu_busy_percent_time_weighted": 27.99796549160766,
+      "max_thermal_zone_c": {
+        "min": 49.923,
+        "p50": 53.615,
+        "p95": 54.538,
+        "p99": 55.461,
+        "max": 56.384
+      },
+      "first_and_last_temperature_c": [
+        53.615,
+        49.923
+      ],
+      "mem_available_mib": {
+        "min": 14062.08984375,
+        "p50": 14202.98828125,
+        "p95": 14468.671875,
+        "p99": 14592.443125,
+        "max": 14835.7109375
+      }
+    },
+    "fixed_middle_monitor_window": {
+      "processes": {
+        "adapter": {
+          "pids": [
+            21246
+          ],
+          "samples": 254,
+          "sampled_cpu_s": 21.16,
+          "sampled_duration_s": 129.4774683579999,
+          "cpu_one_core_percent_time_weighted": 16.34261178284199,
+          "cpu_one_core_percent_window": {
+            "min": 11.636977910816945,
+            "p50": 15.830037478307146,
+            "p95": 19.514810913028676,
+            "p99": 19.847842404803693,
+            "max": 21.36413406498162
+          },
+          "rss_mib": {
+            "min": 88.35546875,
+            "p50": 88.35546875,
+            "p95": 88.36328125,
+            "p99": 88.37109375,
+            "max": 88.37109375
+          },
+          "threads": {
+            "min": 14.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 24.0,
+            "p50": 24.0,
+            "p95": 24.0,
+            "p99": 24.0,
+            "max": 24.0
+          }
+        },
+        "capture": {
+          "pids": [
+            21228
+          ],
+          "samples": 254,
+          "sampled_cpu_s": 16.92,
+          "sampled_duration_s": 129.4774683579999,
+          "cpu_one_core_percent_time_weighted": 13.06791074507025,
+          "cpu_one_core_percent_window": {
+            "min": 7.700781187652097,
+            "p50": 13.483652741094971,
+            "p95": 15.860045953245413,
+            "p99": 21.313772689766108,
+            "max": 27.137101975492538
+          },
+          "rss_mib": {
+            "min": 120.0859375,
+            "p50": 122.54296875,
+            "p95": 125.0861328125,
+            "p99": 125.182890625,
+            "max": 125.203125
+          },
+          "threads": {
+            "min": 13.0,
+            "p50": 13.0,
+            "p95": 13.0,
+            "p99": 13.0,
+            "max": 13.0
+          },
+          "file_descriptors": {
+            "min": 26.0,
+            "p50": 26.0,
+            "p95": 26.0,
+            "p99": 26.0,
+            "max": 26.0
+          }
+        },
+        "mapper": {
+          "pids": [
+            21247
+          ],
+          "samples": 254,
+          "sampled_cpu_s": 181.75,
+          "sampled_duration_s": 129.4774683579999,
+          "cpu_one_core_percent_time_weighted": 140.3719135884467,
+          "cpu_one_core_percent_window": {
+            "min": 114.15830506947049,
+            "p50": 140.2344336159172,
+            "p95": 153.15260925858848,
+            "p99": 159.55370046293208,
+            "max": 168.6377051334181
+          },
+          "rss_mib": {
+            "min": 270.21875,
+            "p50": 502.67578125,
+            "p95": 598.13671875,
+            "p99": 611.8828125,
+            "max": 611.8828125
+          },
+          "threads": {
+            "min": 20.0,
+            "p50": 20.0,
+            "p95": 20.0,
+            "p99": 20.0,
+            "max": 20.0
+          },
+          "file_descriptors": {
+            "min": 25.0,
+            "p50": 25.0,
+            "p95": 25.0,
+            "p99": 25.0,
+            "max": 26.0
+          }
+        }
+      },
+      "samples": 254,
+      "monitor_seconds": 129.4774683579999,
+      "linux_total_cpu_busy_percent": {
+        "min": 24.81012658227848,
+        "p50": 28.606356968215163,
+        "p95": 32.306465814711686,
+        "p99": 44.83363820217936,
+        "max": 46.92874692874693
+      },
+      "linux_total_cpu_busy_percent_time_weighted": 29.005880814206964,
+      "max_thermal_zone_c": {
+        "min": 51.769,
+        "p50": 53.615,
+        "p95": 54.538,
+        "p99": 55.461,
+        "max": 56.384
+      },
+      "first_and_last_temperature_c": [
+        53.615,
+        53.615
+      ],
+      "mem_available_mib": {
+        "min": 14062.08984375,
+        "p50": 14240.697265625,
+        "p95": 14422.2390625,
+        "p99": 14451.8412109375,
+        "max": 14464.2890625
+      }
+    },
+    "raw_input_sha256": {
+      "sha256.txt": "4f3442f3786be6f0dbbfdc21c5be8802f1081e687508d9c6897fac9185da350e",
+      "source_states.csv": "6daae5a7a40148c10284deed9b710f86d9e28418895ed0aff65142bd5153db95",
+      "Log/processing.csv": "7b201eac509ab2a9c18ae582ae8a6c07c6f850e6fe974d384f6d179c12e8c948",
+      "system.jsonl": "431e63d41267898ec9e701fe575115e7d57c66844293d839d591a7953995d55d",
+      "frontend_capture.json": "bffcb240a087a21c21a0cfa7b21039ba4f3b933c1c5000677b5dd60a06d91bb2",
+      "replay.json": "07ad7391ef977eddc50c74d29b85e1b56dd679670d865011abf599b20116ba4a"
+    }
+  },
+  "joint": {
+    "board_run": "/data/robot/navigation_dev/r3_20261129/runs/round2_150_gicp_7RpUB5f6",
+    "bag": "/data/robot/navigation_dev/r3_20261129/bags/round2_150",
+    "input_messages": {
+      "/livox/lidar": 1515,
+      "/livox/imu": 30159,
+      "/hik_camera/image_timeshare": 1485
+    },
+    "eof_and_all_acked_default_clock": true,
+    "requested_rate": 1.0,
+    "bag_storage_seconds": 150.77933092,
+    "player_wall_seconds_including_process_start_and_discovery": 154.15501308441162,
+    "storage_seconds_per_player_wall_second": 0.9781020279725631,
+    "input_messages_per_stored_second": {
+      "/livox/lidar": 10.04779627788522,
+      "/livox/imu": 200.02078412194084,
+      "/hik_camera/image_timeshare": 9.8488300149568
+    },
+    "source_exact_pairs": 1002,
+    "adapter_exact_triples": 1001,
+    "source_stamp_first_ns": 1590192138200438528,
+    "source_stamp_last_ns": 1590192286300399360,
+    "source_measurement_span_s": 148.09996083200002,
+    "source_monotonic_arrival_span_s": 148.0265756230001,
+    "source_sensor_hz": 6.758948445202517,
+    "source_arrival_hz": 6.762299241113205,
+    "source_arrival_interval_ms": {
+      "min": 35.98309500011965,
+      "p50": 122.33633099981489,
+      "p95": 216.4769809999143,
+      "p99": 232.04547299997103,
+      "max": 286.7168569998739
+    },
+    "frozen_frames": 297,
+    "processing_periodic_snapshot_samples": 145,
+    "processing_periodic_snapshot_ms": {
+      "min": 0.385870999934923,
+      "p50": 33.166209999990315,
+      "p95": 77.28741360006094,
+      "p99": 84.21816412000226,
+      "max": 89.22420500016415
+    },
+    "cycle_periodic_snapshot_ms": {
+      "min": 15.604866000103357,
+      "p50": 35.75180600000749,
+      "p95": 77.66021819993509,
+      "p99": 84.54269159997239,
+      "max": 89.59432599999673
+    },
+    "sampled_max_queues": {
+      "lidar_queue": 1,
+      "imu_queue": 29,
+      "image_queue": 1
+    },
+    "final_mapper_counters": {
+      "lidar_rx": 1515,
+      "imu_rx": 30159,
+      "synced": 2966,
+      "image_rx": 1485,
+      "image_remaining": 1,
+      "vio_frames": 1482,
+      "visual_update_frames": 1481,
+      "visual_update_steps": 23427,
+      "lidar_remaining": 0,
+      "imu_remaining": 35
+    },
+    "whole_monitor_window": {
+      "processes": {
+        "adapter": {
+          "pids": [
+            25183
+          ],
+          "samples": 313,
+          "sampled_cpu_s": 23.73,
+          "sampled_duration_s": 159.40835921000007,
+          "cpu_one_core_percent_time_weighted": 14.88629587406942,
+          "cpu_one_core_percent_window": {
+            "min": 0.0,
+            "p50": 15.757907904466848,
+            "p95": 19.692546909052545,
+            "p99": 19.792786384753295,
+            "max": 33.67375278896558
+          },
+          "rss_mib": {
+            "min": 12.046875,
+            "p50": 89.03125,
+            "p95": 89.03125,
+            "p99": 89.189375,
+            "max": 89.2109375
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 4.0,
+            "p50": 24.0,
+            "p95": 24.0,
+            "p99": 24.0,
+            "max": 24.0
+          }
+        },
+        "capture": {
+          "pids": [
+            25166
+          ],
+          "samples": 313,
+          "sampled_cpu_s": 19.520000000000003,
+          "sampled_duration_s": 159.40835921000007,
+          "cpu_one_core_percent_time_weighted": 12.245280044746528,
+          "cpu_one_core_percent_window": {
+            "min": 1.9208833924510398,
+            "p50": 11.846009553080115,
+            "p95": 19.79362302030744,
+            "p99": 23.73276563987864,
+            "max": 32.88280829798488
+          },
+          "rss_mib": {
+            "min": 62.58984375,
+            "p50": 124.578125,
+            "p95": 126.64453125,
+            "p99": 126.7265625,
+            "max": 126.78125
+          },
+          "threads": {
+            "min": 3.0,
+            "p50": 13.0,
+            "p95": 13.0,
+            "p99": 13.0,
+            "max": 13.0
+          },
+          "file_descriptors": {
+            "min": 6.0,
+            "p50": 26.0,
+            "p95": 26.0,
+            "p99": 26.0,
+            "max": 26.0
+          }
+        },
+        "localizer": {
+          "pids": [
+            25184
+          ],
+          "samples": 313,
+          "sampled_cpu_s": 69.15,
+          "sampled_duration_s": 159.40835921000007,
+          "cpu_one_core_percent_time_weighted": 43.37915548638434,
+          "cpu_one_core_percent_window": {
+            "min": 13.86539856530526,
+            "p50": 43.387289946603204,
+            "p95": 53.01785126489839,
+            "p99": 65.03284098323128,
+            "max": 88.22586432969139
+          },
+          "rss_mib": {
+            "min": 3.015625,
+            "p50": 124.34375,
+            "p95": 124.46875,
+            "p99": 124.46875,
+            "max": 126.2890625
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 4.0,
+            "p50": 27.0,
+            "p95": 27.0,
+            "p99": 27.0,
+            "max": 27.0
+          }
+        },
+        "localizer_child0": {
+          "pids": [
+            25191,
+            25246
+          ],
+          "samples": 312,
+          "sampled_cpu_s": 2.85,
+          "sampled_duration_s": 158.3934604640001,
+          "cpu_one_core_percent_time_weighted": 1.7993167089418771,
+          "cpu_one_core_percent_window": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 93.85788270689133,
+            "max": 133.98280024567126
+          },
+          "rss_mib": {
+            "min": 5.140625,
+            "p50": 173.9453125,
+            "p95": 174.40625,
+            "p99": 174.40625,
+            "max": 174.4140625
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 2.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2.0
+          },
+          "file_descriptors": {
+            "min": 3.0,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 4.0
+          }
+        },
+        "mapper": {
+          "pids": [
+            25185
+          ],
+          "samples": 313,
+          "sampled_cpu_s": 200.45,
+          "sampled_duration_s": 159.40835921000007,
+          "cpu_one_core_percent_time_weighted": 125.74622873818859,
+          "cpu_one_core_percent_window": {
+            "min": 27.73398564935213,
+            "p50": 131.4350898601706,
+            "p95": 144.22141306265408,
+            "p99": 149.5271924190777,
+            "max": 152.58654522939733
+          },
+          "rss_mib": {
+            "min": 23.015625,
+            "p50": 519.29296875,
+            "p95": 591.140625,
+            "p99": 592.6546875,
+            "max": 597.203125
+          },
+          "threads": {
+            "min": 1.0,
+            "p50": 20.0,
+            "p95": 20.0,
+            "p99": 20.0,
+            "max": 20.0
+          },
+          "file_descriptors": {
+            "min": 4.0,
+            "p50": 25.0,
+            "p95": 25.0,
+            "p99": 25.0,
+            "max": 25.0
+          }
+        }
+      },
+      "samples": 313,
+      "monitor_seconds": 159.40835921000007,
+      "linux_total_cpu_busy_percent": {
+        "min": 5.037783375314864,
+        "p50": 32.42908750334493,
+        "p95": 37.026846915460766,
+        "p99": 62.40311890838197,
+        "max": 79.95049504950495
+      },
+      "linux_total_cpu_busy_percent_time_weighted": 32.15086921021965,
+      "max_thermal_zone_c": {
+        "min": 44.384,
+        "p50": 51.769,
+        "p95": 53.615,
+        "p99": 55.35023999999999,
+        "max": 56.384
+      },
+      "first_and_last_temperature_c": [
+        46.23,
+        49.923
+      ],
+      "mem_available_mib": {
+        "min": 13912.265625,
+        "p50": 14008.14453125,
+        "p95": 14248.8671875,
+        "p99": 14473.04171875,
+        "max": 14870.54296875
+      }
+    },
+    "fixed_middle_monitor_window": {
+      "processes": {
+        "adapter": {
+          "pids": [
+            25183
+          ],
+          "samples": 255,
+          "sampled_cpu_s": 20.419999999999998,
+          "sampled_duration_s": 129.57452334899995,
+          "cpu_one_core_percent_time_weighted": 15.759270782729526,
+          "cpu_one_core_percent_window": {
+            "min": 7.486154306142861,
+            "p50": 15.782014737043738,
+            "p95": 19.727255819715175,
+            "p99": 19.790778064575466,
+            "max": 23.60153203051162
+          },
+          "rss_mib": {
+            "min": 88.29296875,
+            "p50": 89.03125,
+            "p95": 89.03125,
+            "p99": 89.03125,
+            "max": 89.03125
+          },
+          "threads": {
+            "min": 14.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 24.0,
+            "p50": 24.0,
+            "p95": 24.0,
+            "p99": 24.0,
+            "max": 24.0
+          }
+        },
+        "capture": {
+          "pids": [
+            25166
+          ],
+          "samples": 255,
+          "sampled_cpu_s": 16.48,
+          "sampled_duration_s": 129.57452334899995,
+          "cpu_one_core_percent_time_weighted": 12.718549583711196,
+          "cpu_one_core_percent_window": {
+            "min": 5.9306145848818845,
+            "p50": 11.857682765550022,
+            "p95": 20.207914930527846,
+            "p99": 23.565768538105605,
+            "max": 25.691586734392857
+          },
+          "rss_mib": {
+            "min": 121.76171875,
+            "p50": 124.453125,
+            "p95": 126.03515625,
+            "p99": 126.17546875,
+            "max": 126.70703125
+          },
+          "threads": {
+            "min": 13.0,
+            "p50": 13.0,
+            "p95": 13.0,
+            "p99": 13.0,
+            "max": 13.0
+          },
+          "file_descriptors": {
+            "min": 26.0,
+            "p50": 26.0,
+            "p95": 26.0,
+            "p99": 26.0,
+            "max": 26.0
+          }
+        },
+        "localizer": {
+          "pids": [
+            25184
+          ],
+          "samples": 255,
+          "sampled_cpu_s": 57.09,
+          "sampled_duration_s": 129.57452334899995,
+          "cpu_one_core_percent_time_weighted": 44.05958711978594,
+          "cpu_one_core_percent_window": {
+            "min": 32.68324513125764,
+            "p50": 43.44932089780335,
+            "p95": 51.02140732163223,
+            "p99": 56.214758880233525,
+            "max": 65.41202969204456
+          },
+          "rss_mib": {
+            "min": 123.55078125,
+            "p50": 124.34375,
+            "p95": 124.46875,
+            "p99": 124.46875,
+            "max": 124.46875
+          },
+          "threads": {
+            "min": 14.0,
+            "p50": 14.0,
+            "p95": 14.0,
+            "p99": 14.0,
+            "max": 14.0
+          },
+          "file_descriptors": {
+            "min": 27.0,
+            "p50": 27.0,
+            "p95": 27.0,
+            "p99": 27.0,
+            "max": 27.0
+          }
+        },
+        "localizer_child0": {
+          "pids": [
+            25246
+          ],
+          "samples": 255,
+          "sampled_cpu_s": 0.0,
+          "sampled_duration_s": 129.57452334899995,
+          "cpu_one_core_percent_time_weighted": 0.0,
+          "cpu_one_core_percent_window": {
+            "min": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "rss_mib": {
+            "min": 173.94140625,
+            "p50": 173.98828125,
+            "p95": 174.40625,
+            "p99": 174.40625,
+            "max": 174.40625
+          },
+          "threads": {
+            "min": 2.0,
+            "p50": 2.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2.0
+          },
+          "file_descriptors": {
+            "min": 3.0,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3.0
+          }
+        },
+        "mapper": {
+          "pids": [
+            25185
+          ],
+          "samples": 255,
+          "sampled_cpu_s": 172.17,
+          "sampled_duration_s": 129.57452334899995,
+          "cpu_one_core_percent_time_weighted": 132.87334234390514,
+          "cpu_one_core_percent_window": {
+            "min": 106.8702078811715,
+            "p50": 132.9617988606417,
+            "p95": 145.9553822198854,
+            "p99": 149.77893430261076,
+            "max": 152.58654522939733
+          },
+          "rss_mib": {
+            "min": 283.2578125,
+            "p50": 503.0859375,
+            "p95": 588.9207031249999,
+            "p99": 593.097578125,
+            "max": 597.203125
+          },
+          "threads": {
+            "min": 20.0,
+            "p50": 20.0,
+            "p95": 20.0,
+            "p99": 20.0,
+            "max": 20.0
+          },
+          "file_descriptors": {
+            "min": 25.0,
+            "p50": 25.0,
+            "p95": 25.0,
+            "p99": 25.0,
+            "max": 25.0
+          }
+        }
+      },
+      "samples": 255,
+      "monitor_seconds": 129.57452334899995,
+      "linux_total_cpu_busy_percent": {
+        "min": 27.66497461928934,
+        "p50": 32.67079825189501,
+        "p95": 35.67796610169492,
+        "p99": 64.53353458459115,
+        "max": 79.95049504950495
+      },
+      "linux_total_cpu_busy_percent_time_weighted": 33.39367396593674,
+      "max_thermal_zone_c": {
+        "min": 47.153,
+        "p50": 51.769,
+        "p95": 53.615,
+        "p99": 55.885580000000004,
+        "max": 56.384
+      },
+      "first_and_last_temperature_c": [
+        48.076,
+        52.692
+      ],
+      "mem_available_mib": {
+        "min": 13918.5625,
+        "p50": 14013.68359375,
+        "p95": 14189.360546875,
+        "p99": 14214.929765625,
+        "max": 14224.31640625
+      }
+    },
+    "raw_input_sha256": {
+      "sha256.txt": "56b06edd2360f9c6788c56bc7b4d08034f9b3cbef756215e2a54ee43d11cbdee",
+      "source_states.csv": "bb1dc49cbbc0985b7f97436f78d1c152559e11926967c862e204b06747bb693d",
+      "Log/processing.csv": "60391697e68ba6657701d1ee67a0cc5c88650c501799a62b22cbeada9409648f",
+      "system.jsonl": "cc773bf4663fbe51653e8262f94eafb79971147de316e691eb40d97bdc1b7dd9",
+      "frontend_capture.json": "e6533865e582c882555e3da25bbe882ae21cee8247228e80736e4994c95a89bf",
+      "replay.json": "07ad7391ef977eddc50c74d29b85e1b56dd679670d865011abf599b20116ba4a"
+    }
+  },
+  "joint_matching_workload": {
+    "backend": "gicp",
+    "requested_threads": 2,
+    "requested_match_hz": 2.0,
+    "match_groups_submitted": 3,
+    "match_groups_terminal": 3,
+    "numeric_candidate_replies": 6,
+    "submits_in_equal_source_time_quarters": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "submit_measured_span_s": 1.5998382080000002,
+    "inter_submit_monotonic_s": {
+      "min": 0.49908417500000724,
+      "p50": 0.7993720465000251,
+      "p95": 1.0696311308500412,
+      "p99": 1.0936541605700427,
+      "max": 1.099659918000043
+    },
+    "observed_enqueue_through_last_quarter": false,
+    "decision_log_sha256": "704f9a4f7698ebd3e0147832d71b81cf4fdee0c33a5ba9e2f8d3572150f68cf6"
+  },
+  "matching_interval": {
+    "source_stamp_bounds_ns": [
+      1590192138200438528,
+      1590192139800276736
+    ],
+    "shared_submitted_stamps": 3,
+    "first_source_in_relative_monitor_seconds_bounds": [
+      [
+        0.004526906999899438,
+        12.770439544000055
+      ],
+      [
+        0.004631323000012344,
+        11.386414909999985
+      ]
+    ],
+    "source_span_s": 1.5998382080000002,
+    "maximum_inter_submit_monotonic_s": 1.099659918,
+    "available": false,
+    "reason": "no_common_intersection_under_clock_bounds"
+  },
+  "delivered_source_stamp_comparison": {
+    "common": 1002,
+    "baseline_only": [],
+    "joint_only": [],
+    "common_frozen_pcd_stamps": 297,
+    "bit_identical_frozen_pcd_at_common_stamps": 297
+  },
+  "verified_common_sha256": {
+    "fastlivo_mapping": "9e9fc891dcef46c6859e215467fb1ad9620a7f215a6991e60e9b9eef22fe0bcd",
+    "culvert_livo_adapter_node": "e13a2c2699f12cf0c15144d67a779b657424e8fd01da938c923562be8a521171",
+    "isolated_test.yaml": "d90518b98f0a6580708d60344eccabf6af44b989a82beeb924f9738fbf78c148",
+    "field_yaml": "803f4b6445a6386c0af0fc9c1ee75792bdda0470bae34ecf05e710f22b0e1581",
+    "replay_yaml": "2c402d29366999d536d7774d3b6bf3e1fd829789c955052c7fe359f15c8c6e94",
+    "monitor.py": "3255e3732963c30b978639c7ebdaaf7fb9511dc9cb6f37df9372b45288be583a",
+    "freeze_scans.py": "60b6fc7c85a20b346b240fcaf44d103d54ef351a7a89a7e6d05d5b480ab909e6",
+    "play_measurement_clock.py": "400b98e1e10cb2040828a7dd564fee6c79ed3921cdb44bcdb6c2a1e17119eeed",
+    "metadata.yaml": "1c0bb63de0d19a2a16c302be1ef1d8eaf3a514c87f594f2b38ced1fe207c832d",
+    "slice.json": "06c1458c400b4fd49b2512da6e37315349292614ded1e5accc009e3ad6fe5253"
+  },
+  "active_parameter_count": 83,
+  "wrapper_sha256_by_condition": [
+    "033f7b764c69c4dbaf32a2a059ef3772b9bf797ffc9c751dd20b24a1419315d5",
+    "44361e1b94b2c7890bcfcb8abe0d4f77d4a28f46257888f1cba6ff9438b8bc50"
+  ],
+  "joint_minus_baseline": {
+    "source_pairs": 0,
+    "adapter_triples": 0,
+    "source_arrival_hz": 0.001150721298341928,
+    "source_arrival_period_p95_ms": 2.5856799998109636,
+    "processing_snapshot_p50_ms": 2.7043029999731516,
+    "processing_snapshot_p95_ms": 14.21930680007788,
+    "middle_mapper_cpu_one_core_percentage_points": -7.4985712445415516,
+    "middle_mapper_peak_rss_mib": -14.6796875,
+    "middle_linux_busy_percentage_points": 4.3877931517297775,
+    "middle_max_temperature_c": 0.0,
+    "middle_min_mem_available_mib": -143.52734375
+  },
+  "measurement_notes": [
+    "输入速率按 Bag 存储时长。源输出速率分别按估计器戳与观察器单调到达时刻，均取首末间隔。",
+    "播放器墙时含进程启动、DDS 发现、首个时钟建立、输入发送和确认。进程监测还覆盖前端启动与 EOF 后 drain。",
+    "processing.csv 约每秒抽一个最近计算周期，混有 LIO 与 VIO。该分位的样本量与所有逐帧耗时不同。",
+    "中段资源统一用监测器墙钟第 10 至 140 秒。CPU 取同一 PID 的 /proc 计数差。100% 对应使用一个核。",
+    "RSS 含共享页，各 PID 单列。系统忙碌率、热区最高温度和 MemAvailable 覆盖整板；两条件各一次。"
+  ]
+}

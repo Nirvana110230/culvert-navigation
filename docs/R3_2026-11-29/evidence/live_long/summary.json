@@ -1,0 +1,171 @@
+{
+  "run": "round2_362_gicp_7w6iqXwT",
+  "source_pairs": 2437,
+  "span_s": 358.799787008,
+  "requests": 702,
+  "completed": 702,
+  "max_T_map_W_times_T_W_L_component_difference": 7.105427357601002e-15,
+  "backend": "GICP",
+  "bag": "round2_362",
+  "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+  "matched_accepts": 680,
+  "effective_updates_hz": 1.8952073680713704,
+  "first_lock_s": 1.199998208,
+  "reference_samples": 680,
+  "reference_differences_over_one_m": 2,
+  "retrospective_region_comparison": {
+    "start_room_3m": {
+      "total": 222,
+      "same_named": 222,
+      "observed_unassigned": 0,
+      "other_named": 0
+    },
+    "unassigned": {
+      "total": 321,
+      "same_named": 0,
+      "observed_unassigned": 318,
+      "other_named": 3
+    },
+    "main": {
+      "total": 69,
+      "same_named": 69,
+      "observed_unassigned": 0,
+      "other_named": 0
+    },
+    "lower_entry": {
+      "total": 44,
+      "same_named": 44,
+      "observed_unassigned": 0,
+      "other_named": 0
+    },
+    "lower_w": {
+      "total": 24,
+      "same_named": 24,
+      "observed_unassigned": 0,
+      "other_named": 0
+    }
+  },
+  "last_trusted_s": 358.799787008,
+  "median_update_interval_s": 0.50016,
+  "longest_valid_update_gap_s": 2.699996672,
+  "source_path_1s_m": 85.13388808987963,
+  "accepted_position_min": [
+    -2.7356112583741123,
+    -19.2457584009516,
+    -0.019091458953316504
+  ],
+  "accepted_position_max": [
+    16.109014729637966,
+    6.278147659691719,
+    0.17240203504971213
+  ],
+  "status_counts": {
+    "INITIALIZING": 2,
+    "TRACKING": 680,
+    "DEGRADED": 20
+  },
+  "reasons": {
+    "confirming": 17,
+    "confirmed": 680,
+    "match_timeout": 4,
+    "gicp_not_converged": 1
+  },
+  "group_ms": {
+    "min": 34.70677599943883,
+    "p50": 78.28988999972353,
+    "p95": 320.05537075019674,
+    "max": 659.7639920000802
+  },
+  "end_to_end_ms": {
+    "min": 42.24644099940633,
+    "p50": 163.46261900025638,
+    "p95": 382.0838462494974,
+    "max": 673.1017590000192
+  },
+  "backend_ms": {
+    "min": 8.206533,
+    "p50": 27.72975,
+    "p95": 195.61949239999993,
+    "max": 270.327625
+  },
+  "evaluation_ms": {
+    "min": 7.699039,
+    "p50": 18.4278765,
+    "p95": 30.03635575,
+    "max": 43.325096
+  },
+  "innovation_m": {
+    "min": 9.702425787049153e-05,
+    "p50": 0.007598054853663862,
+    "p95": 0.03396933107098304,
+    "max": 0.1271557223575469
+  },
+  "inlier_ratio": {
+    "min": 0.8758949880668258,
+    "p50": 0.9796340310646864,
+    "p95": 0.9960943080133221,
+    "max": 0.9996384017356716
+  },
+  "rmse_m": {
+    "min": 0.04293305704800049,
+    "p50": 0.057453156817827006,
+    "p95": 0.07124082685043075,
+    "max": 0.0860086454508498
+  },
+  "submap_points": {
+    "min": 39480.0,
+    "p50": 83759.0,
+    "p95": 115937.0,
+    "max": 116955.0
+  },
+  "cache_hits": 607,
+  "submap_centers": 80,
+  "cold_group_ms": {
+    "min": 156.97089999957825,
+    "p50": 260.6201920007152,
+    "p95": 380.43139809969944,
+    "max": 659.7639920000802
+  },
+  "hot_group_ms": {
+    "min": 34.70677599943883,
+    "p50": 61.80463700002292,
+    "p95": 103.09889400014069,
+    "max": 420.2921870000864
+  },
+  "multi_group_ms": {
+    "min": 80.0992230006159,
+    "p50": 140.42921100008243,
+    "p95": 419.9782989000596,
+    "max": 659.7639920000802
+  },
+  "map_ref_difference_m": {
+    "min": 0.028410368451721898,
+    "p50": 0.06632214570131158,
+    "p95": 0.10058701009073373,
+    "max": 1.046728630797645
+  },
+  "odom_ref_difference_m": {
+    "min": 0.009234850683586123,
+    "p50": 0.11091038723263803,
+    "p95": 0.40190605461004664,
+    "max": 1.1344779025999319
+  },
+  "deadline_events": 3,
+  "transitions": [
+    {
+      "state": "INITIALIZING",
+      "reason": "waiting_for_scan",
+      "measurement_clock_ns": 1590192138351989350
+    },
+    {
+      "state": "DEGRADED",
+      "reason": "input_stopped",
+      "measurement_clock_ns": 1590192497292317130
+    },
+    {
+      "state": "LOST",
+      "reason": "input_stopped",
+      "measurement_clock_ns": 1590192497292317130
+    }
+  ]
+}

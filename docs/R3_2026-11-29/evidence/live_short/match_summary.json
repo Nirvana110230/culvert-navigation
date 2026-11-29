@@ -1,0 +1,139 @@
+{
+  "run": "joint_final_150",
+  "source_pairs": 1002,
+  "span_s": 148.09996083200002,
+  "requests": 290,
+  "completed": 290,
+  "max_T_map_W_times_T_W_L_component_difference": 1.7763568394002505e-15,
+  "backend": "GICP",
+  "bag": "round2_150",
+  "map_sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+  "matched_accepts": 280,
+  "effective_updates_hz": 1.8906149497069973,
+  "first_lock_s": 1.199998208,
+  "reference_samples": 280,
+  "reference_differences_over_one_m": 0,
+  "retrospective_region_comparison": {},
+  "last_trusted_s": 148.09996083200002,
+  "median_update_interval_s": 0.50016,
+  "longest_valid_update_gap_s": 2.4998374400000003,
+  "source_path_1s_m": 15.547569558234418,
+  "accepted_position_min": [
+    0.018130082283017677,
+    -0.38303697192198694,
+    0.014471198216907073
+  ],
+  "accepted_position_max": [
+    3.9547875023990846,
+    6.278034598977211,
+    0.06275599058507421
+  ],
+  "status_counts": {
+    "INITIALIZING": 2,
+    "TRACKING": 280,
+    "DEGRADED": 8
+  },
+  "reasons": {
+    "confirming": 8,
+    "confirmed": 280,
+    "match_timeout": 2
+  },
+  "group_ms": {
+    "min": 38.72998099996039,
+    "p50": 60.762670500025706,
+    "p95": 157.52664444967198,
+    "max": 645.4420280006161
+  },
+  "end_to_end_ms": {
+    "min": 48.63399399982882,
+    "p50": 153.0061535004279,
+    "p95": 301.9067191503837,
+    "max": 656.456987000638
+  },
+  "backend_ms": {
+    "min": 9.665224,
+    "p50": 24.3053305,
+    "p95": 59.07405650000002,
+    "max": 264.458482
+  },
+  "evaluation_ms": {
+    "min": 9.323895,
+    "p50": 16.534252000000002,
+    "p95": 29.293384500000013,
+    "max": 42.262024
+  },
+  "innovation_m": {
+    "min": 5.873565235613757e-05,
+    "p50": 0.00457840976391622,
+    "p95": 0.021921204421520166,
+    "max": 0.05667163725967067
+  },
+  "inlier_ratio": {
+    "min": 0.9466955153422502,
+    "p50": 0.9855952157069533,
+    "p95": 0.9954138508931072,
+    "max": 0.9996555880833476
+  },
+  "rmse_m": {
+    "min": 0.0439738640792072,
+    "p50": 0.058026579877221866,
+    "p95": 0.06619165123694351,
+    "max": 0.07568561544713562
+  },
+  "submap_points": {
+    "min": 83759.0,
+    "p50": 83759.0,
+    "p95": 115447.0,
+    "max": 116052.0
+  },
+  "cache_hits": 278,
+  "submap_centers": 14,
+  "cold_group_ms": {
+    "min": 280.24467900013406,
+    "p50": 329.67164399997273,
+    "p95": 499.3883988502601,
+    "max": 645.4420280006161
+  },
+  "hot_group_ms": {
+    "min": 38.72998099996039,
+    "p50": 60.638359500444494,
+    "p95": 100.3097294498275,
+    "max": 400.18666299965844
+  },
+  "multi_group_ms": {
+    "min": 120.17464800010202,
+    "p50": 143.21926299999177,
+    "p95": 522.8143455001373,
+    "max": 645.4420280006161
+  },
+  "map_ref_difference_m": {
+    "min": 0.0411533444210036,
+    "p50": 0.06378176908005519,
+    "p95": 0.08571274582543065,
+    "max": 0.1006209044528119
+  },
+  "odom_ref_difference_m": {
+    "min": 0.053114287858213614,
+    "p50": 0.09207636968744477,
+    "p95": 0.12853198947142822,
+    "max": 0.14536727184332182
+  },
+  "deadline_events": 2,
+  "transitions": [
+    {
+      "state": "INITIALIZING",
+      "reason": "waiting_for_scan",
+      "measurement_clock_ns": 1590192138381974890
+    },
+    {
+      "state": "DEGRADED",
+      "reason": "input_stopped",
+      "measurement_clock_ns": 1590192286472044050
+    },
+    {
+      "state": "LOST",
+      "reason": "input_stopped",
+      "measurement_clock_ns": 1590192286472044050
+    }
+  ]
+}

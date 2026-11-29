@@ -1,0 +1,927 @@
+{
+  "trajectory_root": "E:\\涵洞巡检轮式机器人\\orangepi-dev\\culvert-navigation\\artifacts\\R3_2026-11-29\\extended",
+  "source": "archived native IMU geometry; samples and trajectories in third C frame",
+  "trajectory_note": "Individual accepted and rejected poses; no interpolated observations or state machine",
+  "trajectory_files": {
+    "posterior_evaluation_only": {
+      "pcd": "trajectories/posterior_evaluation_only.pcd",
+      "pcd_sha256": "8f214228a3ef9074716b708d7d285c0e18c1f7366753b317c5037bd72637fc06",
+      "points": 191,
+      "tum": "trajectories/posterior_evaluation_only.tum",
+      "tum_sha256": "da13c7db5a68422f9d4fed45fde5bed7e61aab8d25b2fec95552564e1f8e9c90"
+    },
+    "common_initial": {
+      "pcd": "trajectories/common_initial.pcd",
+      "pcd_sha256": "00e89420b544784bc8337efb99108ecbc6d82ee483b58a8138fd36de4cd1ea14",
+      "points": 191,
+      "tum": "trajectories/common_initial.tum",
+      "tum_sha256": "8314a30e03319c2b1d718bb31741de7fb2669c4d31814754d6ce386ac95ab852"
+    },
+    "icp_accepted": {
+      "pcd": "trajectories/icp_accepted.pcd",
+      "pcd_sha256": "72298f41f3942d28772078a8f0038e0ac4e9060d98ce9750c62d8516690011b2",
+      "points": 36,
+      "tum": "trajectories/icp_accepted.tum",
+      "tum_sha256": "2dae15ed051b0a8c9e1b48e85f18d90c55d435f994a4a7961da940f8ce699554"
+    },
+    "icp_rejected_candidate": {
+      "pcd": "trajectories/icp_rejected_candidate.pcd",
+      "pcd_sha256": "e1fb89f9a424cc4e70e37d4fcce73102447109854ad5fcbfa94a770f3fdd46c7",
+      "points": 155,
+      "tum": "trajectories/icp_rejected_candidate.tum",
+      "tum_sha256": "14448bbdd268e5f2a258479b03438e45c358f65f79a6998250eabfb4181f2527"
+    },
+    "gicp_accepted": {
+      "pcd": "trajectories/gicp_accepted.pcd",
+      "pcd_sha256": "15fdc6b26322d907c831fc9eafb1f2d8322f8c194d8bfa2c0d28a4aef7061b9a",
+      "points": 156,
+      "tum": "trajectories/gicp_accepted.tum",
+      "tum_sha256": "a7d03d3aa70dae58af96a18ea1917a940f585a1f9c83d1f409f3d58260f257dc"
+    },
+    "gicp_rejected_candidate": {
+      "pcd": "trajectories/gicp_rejected_candidate.pcd",
+      "pcd_sha256": "2727397793faa05a236f9b84b3e3338756745910b42eb87d8417aeedf8caaf63",
+      "points": 35,
+      "tum": "trajectories/gicp_rejected_candidate.tum",
+      "tum_sha256": "534e2bd9fbb8d8bbecfd074cb8125a44a7e18d10a7be8932d4d5994102c7d371"
+    }
+  },
+  "case_overlays": [
+    {
+      "selection": "reduced_difference",
+      "display_title": "主干直廊的改正",
+      "frame_id": 744,
+      "stamp_ns": 1590193021300413952,
+      "raw_file": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_static\\keyframes\\clouds\\744.pcd",
+      "raw_sha256": "d354deb3eb033b9b81823c1d6c2474f87da0bf40705baa1532e0ada7d90cc3a9",
+      "raw_scan_points": 5592,
+      "target_center_m": [
+        11.0,
+        71.0,
+        -1.0
+      ],
+      "target_effective_radius_m": 10.86602540378444,
+      "target": "6 cm frozen prior in the actual cache sphere; runtime matches finer/coarser PCL layers derived from it",
+      "frame": "map_gravity of frozen third C",
+      "units": "m",
+      "T_G3_I": {
+        "common_initial": [
+          [
+            0.048356809643193686,
+            -0.9984263229172001,
+            -0.028398884963509844,
+            11.056152904867426
+          ],
+          [
+            0.9330845612972579,
+            0.03501073709403532,
+            0.357948948534335,
+            71.44324338280776
+          ],
+          [
+            -0.35639138658199304,
+            -0.043807830283764115,
+            0.9333091950559542,
+            -1.3187388836613392
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "posterior_evaluation_only": [
+          [
+            0.017617222882948255,
+            -0.999748023462709,
+            -0.01391125588506014,
+            9.511582475007735
+          ],
+          [
+            0.9411386537342339,
+            0.011883857568201386,
+            0.3378117943124731,
+            71.55638873677323
+          ],
+          [
+            -0.3375613542827533,
+            -0.019043726308309444,
+            0.9411108694426431,
+            0.10322224137220418
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "icp": [
+          [
+            0.054517466624686706,
+            -0.9947127164774495,
+            0.08703135935327543,
+            9.634652137756348
+          ],
+          [
+            0.9211015933797874,
+            0.08374893138883355,
+            0.3802077999784394,
+            70.4669189453125
+          ],
+          [
+            -0.3854863168856227,
+            0.059436757728540776,
+            0.9207972476743597,
+            -0.6097609400749207
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "gicp": [
+          [
+            0.015931429141199493,
+            -0.9997762324610379,
+            -0.013916701172748767,
+            9.543763933895702
+          ],
+          [
+            0.9388079926847013,
+            0.010167435546871495,
+            0.34429083073140637,
+            71.45147850777043
+          ],
+          [
+            -0.3440722924573274,
+            -0.0185501552665432,
+            0.9387598997095831,
+            -0.1613004730476826
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "candidates": {
+        "icp": {
+          "backend": "icp",
+          "frame_id": 744,
+          "stamp_ns": 1590193021300413952,
+          "elapsed_s": 883.099975424,
+          "region_group": "main",
+          "region": "main",
+          "travel_direction": "forward",
+          "accepted": false,
+          "reason": "icp_rough_fitness",
+          "failed_gates": "icp_rough_fitness",
+          "reference_x_m": 9.511582475007735,
+          "reference_y_m": 71.55638873677323,
+          "reference_z_m": 0.10322224137220418,
+          "initial_position_ref_m": 2.1024921224650477,
+          "initial_angle_ref_deg": 2.2885729361027627,
+          "candidate_position_ref_m": 1.3078362227056588,
+          "candidate_angle_ref_deg": 6.760028009446307,
+          "along_ref_m": -1.0892290743803361,
+          "lateral_ref_m": -0.1251822348382461,
+          "z_ref_m": -0.7129831814471248,
+          "rmse_m": 0.1541646664214528,
+          "inlier_ratio": 0.7380185979971388,
+          "weak_ratio": 0.04990534207264923,
+          "weak_ratio_se3": 0.03795011809504343,
+          "correction_m": 1.8645437947765822,
+          "worker_ms": 65.312182,
+          "worker_cpu_ms": 64.5689999999995,
+          "rss_kib": 136512,
+          "cache_hit": false,
+          "target_fine_points": 55589,
+          "scan_points": 5592
+        },
+        "gicp": {
+          "backend": "gicp",
+          "frame_id": 744,
+          "stamp_ns": 1590193021300413952,
+          "elapsed_s": 883.099975424,
+          "region_group": "main",
+          "region": "main",
+          "travel_direction": "forward",
+          "accepted": true,
+          "reason": "accepted",
+          "failed_gates": "",
+          "reference_x_m": 9.511582475007735,
+          "reference_y_m": 71.55638873677323,
+          "reference_z_m": 0.10322224137220418,
+          "initial_position_ref_m": 2.1024921224650477,
+          "initial_angle_ref_deg": 2.2885729361027627,
+          "candidate_position_ref_m": 0.2863809855588222,
+          "candidate_angle_ref_deg": 0.407892311090103,
+          "along_ref_m": -0.10484762237789617,
+          "lateral_ref_m": -0.03238485027415461,
+          "z_ref_m": -0.2645227144198868,
+          "rmse_m": 0.06045569078169165,
+          "inlier_ratio": 0.976931330472103,
+          "weak_ratio": 0.03373932731299614,
+          "weak_ratio_se3": 0.03154965521683543,
+          "correction_m": 1.904482053253306,
+          "worker_ms": 185.658328,
+          "worker_cpu_ms": 296.74899999999616,
+          "rss_kib": 259524,
+          "cache_hit": false,
+          "target_fine_points": 55589,
+          "scan_points": 5592
+        }
+      },
+      "clouds": {
+        "prior_local_6cm": {
+          "file": "cases/0744_reduced_difference/prior_local_6cm.pcd",
+          "points": 138787,
+          "sha256": "7d3c85c5c853027ece7c80362ae8ac1b6efc213660c798ed6240619d32fa9aa8"
+        },
+        "common_initial": {
+          "file": "cases/0744_reduced_difference/common_initial.pcd",
+          "points": 5592,
+          "sha256": "971877a6a1109c50f98cde8eea53c724ae1d30824c0b2018bfa30606ac0ca265"
+        },
+        "posterior_evaluation_only": {
+          "file": "cases/0744_reduced_difference/posterior_evaluation_only.pcd",
+          "points": 5592,
+          "sha256": "432cfb48fcd61fb8ead09dfa39a5ecc4e3920aa92e9abec9f68f14a38a00cadb"
+        },
+        "icp": {
+          "file": "cases/0744_reduced_difference/icp.pcd",
+          "points": 5592,
+          "sha256": "8f44ee66d7329c06847c428e1094cdbac79a8a8fb1fe6a516e61b2d2f3069f3d"
+        },
+        "gicp": {
+          "file": "cases/0744_reduced_difference/gicp.pcd",
+          "points": 5592,
+          "sha256": "da88c54c8ee8728cea0374c39b884cce63e3a14b2defcc1a9398defef2f7a0a9"
+        }
+      }
+    },
+    {
+      "selection": "weak_axis",
+      "display_title": "低可观方向的接受帧",
+      "frame_id": 832,
+      "stamp_ns": 1590193107500043520,
+      "raw_file": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_static\\keyframes\\clouds\\832.pcd",
+      "raw_sha256": "5259fa8a5d5279fc8534b493ed0f6b590df52185a921ea5417df7853b198e619",
+      "raw_scan_points": 5167,
+      "target_center_m": [
+        30.0,
+        74.0,
+        -1.0
+      ],
+      "target_effective_radius_m": 10.86602540378444,
+      "target": "6 cm frozen prior in the actual cache sphere; runtime matches finer/coarser PCL layers derived from it",
+      "frame": "map_gravity of frozen third C",
+      "units": "m",
+      "T_G3_I": {
+        "common_initial": [
+          [
+            0.694690296788295,
+            0.6828971965849057,
+            0.22595754124318834,
+            29.645779544841105
+          ],
+          [
+            -0.656094738634205,
+            0.730335557552063,
+            -0.19013065852626485,
+            73.77366997004478
+          ],
+          [
+            -0.29486452055936546,
+            -0.01616763036421241,
+            0.9554022829382927,
+            -0.5413471123737887
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "posterior_evaluation_only": [
+          [
+            0.7035685004146436,
+            0.6649989856695615,
+            0.2505348564227035,
+            28.07647513866731
+          ],
+          [
+            -0.6339390946869902,
+            0.7466507633086611,
+            -0.2015784261225237,
+            74.32669729231574
+          ],
+          [
+            -0.32111149068778216,
+            -0.016999609085175685,
+            0.9468888128176519,
+            0.5091987797722042
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "icp": [
+          [
+            0.6785995376268922,
+            0.6657629160815806,
+            0.31026183636264143,
+            28.135013580322266
+          ],
+          [
+            -0.6167447059158833,
+            0.7458780708646447,
+            -0.25157875730666673,
+            74.48719024658203
+          ],
+          [
+            -0.3989093070577558,
+            -0.020631116639347018,
+            0.9167582679032215,
+            0.12352162599563599
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "gicp": [
+          [
+            0.7082494195063659,
+            0.6612779257390163,
+            0.24717254034216615,
+            29.452885780863976
+          ],
+          [
+            -0.6292962224986384,
+            0.7500539354918634,
+            -0.20348306613109587,
+            73.0448030955899
+          ],
+          [
+            -0.31995159652334926,
+            -0.011427982475993336,
+            0.9473649650998754,
+            0.1885413772139025
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "candidates": {
+        "icp": {
+          "backend": "icp",
+          "frame_id": 832,
+          "stamp_ns": 1590193107500043520,
+          "elapsed_s": 969.299604992,
+          "region_group": "other_straight",
+          "region": "upper",
+          "travel_direction": "forward",
+          "accepted": false,
+          "reason": "icp_rough_fitness",
+          "failed_gates": "icp_rough_fitness",
+          "reference_x_m": 28.07647513866731,
+          "reference_y_m": 74.32669729231574,
+          "reference_z_m": 0.5091987797722042,
+          "initial_position_ref_m": 1.9677912007932912,
+          "initial_angle_ref_deg": 2.08704977806692,
+          "candidate_position_ref_m": 0.4218193979248778,
+          "candidate_angle_ref_deg": 4.788448077595209,
+          "along_ref_m": -0.07242137592302467,
+          "lateral_ref_m": 0.15472518162835597,
+          "z_ref_m": -0.3856771537765682,
+          "rmse_m": 0.1376541483948474,
+          "inlier_ratio": 0.9419392297271144,
+          "weak_ratio": 0.0490814733415402,
+          "weak_ratio_se3": 0.045213616267286025,
+          "correction_m": 1.7982145099623923,
+          "worker_ms": 66.773416,
+          "worker_cpu_ms": 65.54600000000028,
+          "rss_kib": 136512,
+          "cache_hit": false,
+          "target_fine_points": 54332,
+          "scan_points": 5167
+        },
+        "gicp": {
+          "backend": "gicp",
+          "frame_id": 832,
+          "stamp_ns": 1590193107500043520,
+          "elapsed_s": 969.299604992,
+          "region_group": "other_straight",
+          "region": "upper",
+          "travel_direction": "forward",
+          "accepted": true,
+          "reason": "accepted",
+          "failed_gates": "",
+          "reference_x_m": 28.07647513866731,
+          "reference_y_m": 74.32669729231574,
+          "reference_z_m": 0.5091987797722042,
+          "initial_position_ref_m": 1.9677912007932912,
+          "initial_angle_ref_deg": 2.08704977806692,
+          "candidate_position_ref_m": 1.9080304393187955,
+          "candidate_angle_ref_deg": 0.4371852327695119,
+          "along_ref_m": 1.8795592533052723,
+          "lateral_ref_m": 0.0708237309534463,
+          "z_ref_m": -0.32065740255830166,
+          "rmse_m": 0.07650841291488436,
+          "inlier_ratio": 0.9371008322043739,
+          "weak_ratio": 0.006771162885561157,
+          "weak_ratio_se3": 0.006170817766301248,
+          "correction_m": 1.049377020946948,
+          "worker_ms": 217.911339,
+          "worker_cpu_ms": 315.9620000000068,
+          "rss_kib": 259524,
+          "cache_hit": false,
+          "target_fine_points": 54332,
+          "scan_points": 5167
+        }
+      },
+      "clouds": {
+        "prior_local_6cm": {
+          "file": "cases/0832_weak_axis/prior_local_6cm.pcd",
+          "points": 129946,
+          "sha256": "2c35348ed4e5c815ebd3bfdec4e29074ff59185f5aa0bbdb0e0f3774e74a15b1"
+        },
+        "common_initial": {
+          "file": "cases/0832_weak_axis/common_initial.pcd",
+          "points": 5167,
+          "sha256": "65f95845f78d6778d41742274486f8bedbcfce471a3c3bb49714ffa0c9b42b12"
+        },
+        "posterior_evaluation_only": {
+          "file": "cases/0832_weak_axis/posterior_evaluation_only.pcd",
+          "points": 5167,
+          "sha256": "61dacb81f6a48396437620a1daf9ac9843cde362a081144ab4e9be234261bac6"
+        },
+        "icp": {
+          "file": "cases/0832_weak_axis/icp.pcd",
+          "points": 5167,
+          "sha256": "523b1461aca164c7532fbca86e19252d9ae612f177b1e7a5e69cf4d99b09cf23"
+        },
+        "gicp": {
+          "file": "cases/0832_weak_axis/gicp.pcd",
+          "points": 5167,
+          "sha256": "f87c3d467dfe8e4c7cd30de2f0bcc1a0006e590a2278e53dcf28548be40848d3"
+        }
+      }
+    },
+    {
+      "selection": "largest_accepted_difference",
+      "display_title": "接受帧最大后验分离",
+      "frame_id": 1400,
+      "stamp_ns": 1590193759100114176,
+      "raw_file": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_static\\keyframes\\clouds\\1400.pcd",
+      "raw_sha256": "8d581855cb31e52e0f45d53391294e7615d8419c38cd7417d32eb9d15a6cc6a8",
+      "raw_scan_points": 5678,
+      "target_center_m": [
+        20.0,
+        -22.0,
+        0.0
+      ],
+      "target_effective_radius_m": 10.86602540378444,
+      "target": "6 cm frozen prior in the actual cache sphere; runtime matches finer/coarser PCL layers derived from it",
+      "frame": "map_gravity of frozen third C",
+      "units": "m",
+      "T_G3_I": {
+        "common_initial": [
+          [
+            -0.8826983455429811,
+            -0.37098691482280766,
+            -0.2884654915339759,
+            19.676791004642155
+          ],
+          [
+            0.33994832763470695,
+            -0.9278973653950147,
+            0.15310654405137686,
+            -22.24659510865837
+          ],
+          [
+            -0.32446689401855683,
+            0.03708353169865511,
+            0.9451698505362437,
+            0.14189938601855437
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "posterior_evaluation_only": [
+          [
+            -0.8907175438690165,
+            -0.3241852012935477,
+            -0.3186317816951232,
+            22.2640782871876
+          ],
+          [
+            0.30449318641666556,
+            -0.9459912977406666,
+            0.1112850575088828,
+            -21.749501415258685
+          ],
+          [
+            -0.3374998614366716,
+            0.002102346591666915,
+            0.9413232301760305,
+            -0.05677361952779582
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "icp": [
+          [
+            -0.8561406370732405,
+            -0.4208588168741719,
+            -0.2998350643455473,
+            19.691614151000977
+          ],
+          [
+            0.3716766656542334,
+            -0.9046429416026509,
+            0.20851283993235062,
+            -22.643373489379883
+          ],
+          [
+            -0.3589981417221787,
+            0.0670746186554577,
+            0.9309249861144815,
+            0.24996867775917053
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "gicp": [
+          [
+            -0.8929487437455739,
+            -0.3160151000776944,
+            -0.32058851752064754,
+            20.31664923783732
+          ],
+          [
+            0.2939760007461599,
+            -0.9487051139073812,
+            0.11634740148055317,
+            -23.826652779901718
+          ],
+          [
+            -0.34091150175448104,
+            0.009646935724261696,
+            0.9400458949448354,
+            0.043312482124284464
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "candidates": {
+        "icp": {
+          "backend": "icp",
+          "frame_id": 1400,
+          "stamp_ns": 1590193759100114176,
+          "elapsed_s": 1620.899675648,
+          "region_group": "other_straight",
+          "region": "lower_mid",
+          "travel_direction": "oblique",
+          "accepted": false,
+          "reason": "icp_rough_fitness",
+          "failed_gates": "icp_rough_fitness|low_overlap",
+          "reference_x_m": 22.2640782871876,
+          "reference_y_m": -21.749501415258685,
+          "reference_z_m": -0.05677361952779582,
+          "initial_position_ref_m": 2.6420879216203157,
+          "initial_angle_ref_deg": 3.6030689766293467,
+          "candidate_position_ref_m": 2.740560135046304,
+          "candidate_angle_ref_deg": 7.179595723465541,
+          "along_ref_m": -2.5003475610118375,
+          "lateral_ref_m": 1.0792780415640284,
+          "z_ref_m": 0.30674229728696634,
+          "rmse_m": 0.1707662291462308,
+          "inlier_ratio": 0.4880239520958084,
+          "weak_ratio": 0.26507681417295426,
+          "weak_ratio_se3": 0.08021438985879871,
+          "correction_m": 0.411499430003591,
+          "worker_ms": 106.550385,
+          "worker_cpu_ms": 105.17399999999907,
+          "rss_kib": 136936,
+          "cache_hit": false,
+          "target_fine_points": 94184,
+          "scan_points": 5678
+        },
+        "gicp": {
+          "backend": "gicp",
+          "frame_id": 1400,
+          "stamp_ns": 1590193759100114176,
+          "elapsed_s": 1620.899675648,
+          "region_group": "other_straight",
+          "region": "lower_mid",
+          "travel_direction": "oblique",
+          "accepted": true,
+          "reason": "accepted",
+          "failed_gates": "",
+          "reference_x_m": 22.2640782871876,
+          "reference_y_m": -21.749501415258685,
+          "reference_z_m": -0.05677361952779582,
+          "initial_position_ref_m": 2.6420879216203157,
+          "initial_angle_ref_deg": 3.6030689766293467,
+          "candidate_position_ref_m": 2.8490445629431034,
+          "candidate_angle_ref_deg": 0.6891662136176162,
+          "along_ref_m": -2.839131018832178,
+          "lateral_ref_m": -0.21534333469300937,
+          "z_ref_m": 0.10008610165208029,
+          "rmse_m": 0.12109398323740918,
+          "inlier_ratio": 0.7099330750264178,
+          "weak_ratio": 0.3356998223809186,
+          "weak_ratio_se3": 0.13197816492321388,
+          "correction_m": 1.7075480024473846,
+          "worker_ms": 415.264202,
+          "worker_cpu_ms": 674.6410000000033,
+          "rss_kib": 259524,
+          "cache_hit": false,
+          "target_fine_points": 94184,
+          "scan_points": 5678
+        }
+      },
+      "clouds": {
+        "prior_local_6cm": {
+          "file": "cases/1400_largest_accepted_difference/prior_local_6cm.pcd",
+          "points": 244854,
+          "sha256": "f565356d4636bd1daed504dacc8a4366701b6a1f5dfbf9ec618f5cfca06e8db9"
+        },
+        "common_initial": {
+          "file": "cases/1400_largest_accepted_difference/common_initial.pcd",
+          "points": 5678,
+          "sha256": "418855348e019fee214dc2b5c79ffa4fc7f55ac2af1e95837bdc13ccc3f2f9fd"
+        },
+        "posterior_evaluation_only": {
+          "file": "cases/1400_largest_accepted_difference/posterior_evaluation_only.pcd",
+          "points": 5678,
+          "sha256": "dd0c9f706c33ec7cb56d9a57b35d5418f36d4458386543786f9ed9084a056f7c"
+        },
+        "icp": {
+          "file": "cases/1400_largest_accepted_difference/icp.pcd",
+          "points": 5678,
+          "sha256": "a795a5c92d983e96c26f111d5a642ac4ea3339a016324b0e64df09436ea3f45a"
+        },
+        "gicp": {
+          "file": "cases/1400_largest_accepted_difference/gicp.pcd",
+          "points": 5678,
+          "sha256": "8e0ecf3739575be2acdb234cfb02f19334307486c99753060a4c821fd1227321"
+        }
+      }
+    },
+    {
+      "selection": "large_correction_rejected",
+      "display_title": "改正量门控的拒绝帧",
+      "frame_id": 1392,
+      "stamp_ns": 1590193751700401408,
+      "raw_file": "E:\\FAST-LIVO2_历史实验数据归档_20261129\\第二轮走廊建图实验\\板端原始目录\\data\\robot\\livo_pgo_dev\\z_geometry_20261128\\front_static\\keyframes\\clouds\\1392.pcd",
+      "raw_sha256": "d59551ca0577c37e9069866e2e99f8fcf3d3405f33b960d94267e1460edb2255",
+      "raw_scan_points": 5426,
+      "target_center_m": [
+        23.0,
+        -23.0,
+        0.0
+      ],
+      "target_effective_radius_m": 10.86602540378444,
+      "target": "6 cm frozen prior in the actual cache sphere; runtime matches finer/coarser PCL layers derived from it",
+      "frame": "map_gravity of frozen third C",
+      "units": "m",
+      "T_G3_I": {
+        "common_initial": [
+          [
+            -0.4091434554089486,
+            0.9047602967963716,
+            -0.11836569704507707,
+            22.84262381262442
+          ],
+          [
+            -0.8586898268711249,
+            -0.42565181682263437,
+            -0.28543355104757334,
+            -23.138188558662783
+          ],
+          [
+            -0.30863151835815933,
+            -0.015143849462133294,
+            0.9510611177518536,
+            0.07319782551204547
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "posterior_evaluation_only": [
+          [
+            -0.3557127448247802,
+            0.9261026968259299,
+            -0.12570695327212722,
+            25.47318814997486
+          ],
+          [
+            -0.8704368249461659,
+            -0.3772589822075743,
+            -0.31625210532317904,
+            -22.48184954763955
+          ],
+          [
+            -0.3403060048645319,
+            -0.003074943161277016,
+            0.9403097190701032,
+            -0.0657178992277958
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "icp": [
+          [
+            -0.43419365944039634,
+            0.8858839474095349,
+            -0.16335696441797853,
+            23.414505004882812
+          ],
+          [
+            -0.8530775904336602,
+            -0.46261715475358667,
+            -0.2413379224813119,
+            -23.345706939697266
+          ],
+          [
+            -0.2893691255155892,
+            0.03456876986234273,
+            0.95659317860235,
+            0.21801841259002686
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "gicp": [
+          [
+            -0.3557506300788251,
+            0.926222328996857,
+            -0.12471441964006243,
+            25.46918109727372
+          ],
+          [
+            -0.8711779904675115,
+            -0.3769636524058366,
+            -0.3145589192660742,
+            -22.50853612200388
+          ],
+          [
+            -0.3383642979445496,
+            -0.003256076241468567,
+            0.9410095641618111,
+            -0.0023741888005317136
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "candidates": {
+        "icp": {
+          "backend": "icp",
+          "frame_id": 1392,
+          "stamp_ns": 1590193751700401408,
+          "elapsed_s": 1613.49996288,
+          "region_group": "other_straight",
+          "region": "lower_mid",
+          "travel_direction": "reverse",
+          "accepted": false,
+          "reason": "icp_rough_fitness",
+          "failed_gates": "icp_rough_fitness|low_overlap",
+          "reference_x_m": 25.47318814997486,
+          "reference_y_m": -22.48184954763955,
+          "reference_z_m": -0.0657178992277958,
+          "initial_position_ref_m": 2.7147646691584346,
+          "initial_angle_ref_deg": 3.637516314533024,
+          "candidate_position_ref_m": 2.2505404196198797,
+          "candidate_angle_ref_deg": 6.620114828793251,
+          "along_ref_m": -2.1013199983601902,
+          "lateral_ref_m": 0.7542414402499856,
+          "z_ref_m": 0.28373631181782266,
+          "rmse_m": 0.17172750171566886,
+          "inlier_ratio": 0.47991153704386286,
+          "weak_ratio": 0.24951403071650324,
+          "weak_ratio_se3": 0.06452851072783236,
+          "correction_m": 0.6253678749085722,
+          "worker_ms": 95.093929,
+          "worker_cpu_ms": 94.17599999999948,
+          "rss_kib": 136936,
+          "cache_hit": false,
+          "target_fine_points": 102145,
+          "scan_points": 5426
+        },
+        "gicp": {
+          "backend": "gicp",
+          "frame_id": 1392,
+          "stamp_ns": 1590193751700401408,
+          "elapsed_s": 1613.49996288,
+          "region_group": "other_straight",
+          "region": "lower_mid",
+          "travel_direction": "reverse",
+          "accepted": false,
+          "reason": "excessive_correction",
+          "failed_gates": "excessive_correction",
+          "reference_x_m": 25.47318814997486,
+          "reference_y_m": -22.48184954763955,
+          "reference_z_m": -0.0657178992277958,
+          "initial_position_ref_m": 2.7147646691584346,
+          "initial_angle_ref_deg": 3.637516314533024,
+          "candidate_position_ref_m": 0.06885241733843284,
+          "candidate_angle_ref_deg": 0.12016494920164755,
+          "along_ref_m": -0.020986062952990343,
+          "lateral_ref_m": -0.016965107850696562,
+          "z_ref_m": 0.0633437104272641,
+          "rmse_m": 0.05228034053207189,
+          "inlier_ratio": 0.9559528197567269,
+          "weak_ratio": 0.10445615985831096,
+          "weak_ratio_se3": 0.08540213457541032,
+          "correction_m": 2.702031918738572,
+          "worker_ms": 412.29361,
+          "worker_cpu_ms": 630.2589999999909,
+          "rss_kib": 259524,
+          "cache_hit": false,
+          "target_fine_points": 102145,
+          "scan_points": 5426
+        }
+      },
+      "clouds": {
+        "prior_local_6cm": {
+          "file": "cases/1392_large_correction_rejected/prior_local_6cm.pcd",
+          "points": 264273,
+          "sha256": "451a6cd732f34c52093019a713d062a01950fedc4e70b54e860c33f4f2539d4d"
+        },
+        "common_initial": {
+          "file": "cases/1392_large_correction_rejected/common_initial.pcd",
+          "points": 5426,
+          "sha256": "94de25d18064b4f587ea1715b10745b50ecaafd171f2c851c68c9898ec814f47"
+        },
+        "posterior_evaluation_only": {
+          "file": "cases/1392_large_correction_rejected/posterior_evaluation_only.pcd",
+          "points": 5426,
+          "sha256": "936565a47091532115b856aaec800994aa17705cbfa09a5d697eabf4d3fbeaa4"
+        },
+        "icp": {
+          "file": "cases/1392_large_correction_rejected/icp.pcd",
+          "points": 5426,
+          "sha256": "3145395a97693970aed985563afafa6a3ec811365a44712478a18a24af163bba"
+        },
+        "gicp": {
+          "file": "cases/1392_large_correction_rejected/gicp.pcd",
+          "points": 5426,
+          "sha256": "a94f1c1913762101f2d39000e2f7c47b7816e9fbc436620608369e13c2ac875b"
+        }
+      }
+    }
+  ]
+}

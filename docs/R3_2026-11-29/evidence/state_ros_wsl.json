@@ -1,0 +1,145 @@
+{
+  "protocol": "real ROS Humble DDS, simulated measurement clock, controlled R2 Python worker",
+  "domain": 97,
+  "mode": "B",
+  "checks": [
+    {
+      "name": "isolated_domain_before_start",
+      "passed": true
+    },
+    {
+      "name": "actual_node_and_verified_fixture_loaded",
+      "passed": true
+    },
+    {
+      "name": "one_nanosecond_mismatch_is_dropped",
+      "passed": true
+    },
+    {
+      "name": "duplicate_does_not_vote",
+      "passed": true
+    },
+    {
+      "name": "three_distinct_measurements_before_transform",
+      "passed": true
+    },
+    {
+      "name": "tf_is_isolated_and_measurement_stamped",
+      "passed": true
+    },
+    {
+      "name": "weak_geometry_loses_and_closes_global_outputs",
+      "passed": true
+    },
+    {
+      "name": "short_loss_recovers_automatically_on_four_new_stamps",
+      "passed": true
+    },
+    {
+      "name": "long_stream_stop_revokes_pose_and_tf",
+      "passed": true
+    },
+    {
+      "name": "old_cue_refused",
+      "passed": true
+    },
+    {
+      "name": "new_cue_reopens_bounded_entry_search",
+      "passed": true
+    },
+    {
+      "name": "external_recovery_needs_four_new_stamps",
+      "passed": true
+    },
+    {
+      "name": "old_map_match_submitted",
+      "passed": true
+    },
+    {
+      "name": "runtime_parameters_and_map_reload",
+      "passed": true
+    },
+    {
+      "name": "late_previous_epoch_discarded",
+      "passed": true
+    },
+    {
+      "name": "new_map_has_no_inherited_correction",
+      "passed": true
+    },
+    {
+      "name": "freshness_of_whole_search_group_uses_its_dispatch_phase",
+      "passed": true
+    },
+    {
+      "name": "new_map_does_acquire_on_independent_fresh_groups",
+      "passed": true
+    },
+    {
+      "name": "old_single_tracking_result_is_refused_after_real_ROS_transport",
+      "passed": true
+    },
+    {
+      "name": "navigation_permit_always_false",
+      "passed": true
+    }
+  ],
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+  "rmw": "rmw_fastrtps_cpp",
+  "discovery_transport": "test-local explicit UDP 127.0.0.1",
+  "source_sha256": {
+    "r3_transport.py": "d1526b9e5cdd4f887c90425e1d4a544df74f94c466fc8bbafae6adcbe27097b4",
+    "fault_server.py": "3c2fa0dcdbc7ca7845aad499cade0bb73ce333c4dc347d677c096d3e7531a740",
+    "localizer.py": "0dc798786d35ea5e6a759aa74d7163f7a9002a278a3005333f0891737b9c6d3f",
+    "localization_io.py": "ef3c8b88ae9e7e271a1ad39176fc20f65c1c5b73e99bc083406c7068924de32b",
+    "localization_state.py": "f9d26e21c5344ae37b21cb0187d1f695bf45ef66a8acd4aa4da2654c9b1cff29",
+    "localizer_r3.py": "f02e08a7ff46716ba96d17355d215310ab45943ce2f5d324bce088649f0842c7",
+    "r3_workers.py": "b22627f50145a0c7a11dc3ed07e3011fb2cfd32fb40575bf51a8eccb8445483b"
+  },
+  "match_count": 20,
+  "map_pose_count": 6,
+  "correction_count": 6,
+  "isolated_tf_count": 6,
+  "observed_states": [
+    "DEGRADED",
+    "INITIALIZING",
+    "LOST",
+    "RECOVERING",
+    "TRACKING",
+    "UNINITIALIZED"
+  ],
+  "discovery": {
+    "nodes": [
+      "r3_transport_probe",
+      "culvert_localization_r3"
+    ],
+    "odometry_readers": 1,
+    "scan_readers": 1,
+    "states_received": 65
+  },
+  "local_events_end": [
+    [
+      "match",
+      "confirmed"
+    ],
+    [
+      "submit",
+      "candidate_group"
+    ],
+    [
+      "match",
+      "confirmed"
+    ],
+    [
+      "submit",
+      "candidate_group"
+    ],
+    [
+      "match",
+      "stale_stamp"
+    ]
+  ],
+  "node_exit": 0,
+  "log_tail": ""
+}

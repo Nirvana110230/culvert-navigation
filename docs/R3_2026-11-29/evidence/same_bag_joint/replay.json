@@ -1,0 +1,23 @@
+{
+  "path": "/data/robot/navigation_dev/r3_20261129/bags/round3_74",
+  "storage_id": "sqlite3",
+  "rate": 1.0,
+  "clock": "monotonic original IMU header; scheduling uses bag storage stamp",
+  "published": {
+    "/livox/lidar": 744,
+    "/livox/imu": 14878,
+    "/hik_camera/image_timeshare": 744
+  },
+  "stored_counts": {
+    "/hik_camera/image_timeshare": 744,
+    "/livox/lidar": 744,
+    "/livox/imu": 14878
+  },
+  "eof": true,
+  "dds_acks": {
+    "/livox/lidar": true,
+    "/livox/imu": true,
+    "/hik_camera/image_timeshare": true
+  },
+  "stopped": false
+}

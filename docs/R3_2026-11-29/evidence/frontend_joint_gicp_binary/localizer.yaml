@@ -1,0 +1,27 @@
+culvert_localization_r3:
+  ros__parameters:
+    backend: gicp
+    budget_ms: 500.0
+    entry_priors_json: '{"map_id": "corridor03_structure_C", "version": "R3-20261129-v1",
+      "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+      "cue_id": "start-round2_150_gicp_SgnVa1WG", "entries": [{"id": "start_room_center",
+      "place_id": "third_run_start_room", "matrix": [[0.9348572549922802, -0.01041892961062741,
+      0.35487090426529355, 0.005616131361901181], [-8.673617379884035e-19, 0.9995692802693158,
+      0.02934712834131338, -0.02198517323505362], [-0.355023820029443, -0.027435375843066385,
+      0.934454593527182, 0.045772368590128155], [0.0, 0.0, 0.0, 1.0]]}, {"id": "start_room_offset",
+      "place_id": "third_run_start_room", "matrix": [[0.9257592884502509, -0.1494306896633718,
+      0.3473329941638333, 0.5086212202918156], [0.13010698313229024, 0.988391506003101,
+      0.07845000829276683, -0.22098960062339057], [-0.35502382002944294, -0.027435375843066382,
+      0.9344545935271819, 0.04577236859012815], [0.0, 0.0, 0.0, 1.0]]}]}'
+    imu_from_lidar_json: '[[1.0, 0.0, 0.0, -0.011], [0.0, 1.0, 0.0, -0.02329], [0.0,
+      0.0, 1.0, 0.04412], [0.0, 0.0, 0.0, 1.0]]'
+    map_manifest: /data/robot/navigation_dev/r3_20261129/map/manifest.json
+    match_hz: 2.0
+    mode: A
+    publish_test_tf: false
+    radius: 8.0
+    record_path: /data/robot/navigation_dev/r3_20261129/runs/round2_150_gicp_SgnVa1WG/localization.jsonl
+    save_inputs: false
+    threads: 2
+    use_sim_time: true
+    validity_s: 1.25
