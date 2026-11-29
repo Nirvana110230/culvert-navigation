@@ -48,3 +48,5 @@ raw_bag/
 *.deb
 *.iso
 *.img
+
+/artifacts/R3_2026-11-29/

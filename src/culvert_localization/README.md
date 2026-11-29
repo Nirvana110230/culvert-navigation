@@ -1,5 +1,7 @@
 # 离线定位候选节点
 
+R3 的多候选定位、六态确认、有效期、自动恢复及隔离测试 TF 使用独立可执行文件 `localizer_r3`。[R3 配置、话题与回归](R3.md)
+
 ROS 2 Humble 包 `culvert_localization` 以整数纳秒严格配对一帧扫描和一帧位姿，调用常驻 `culvert_registration/registration_server`。配准后端、加载的地图和外部先验决定候选结果的含义。独立话题下的有效候选只对应这一次观测。
 
 ## 输入坐标和时间

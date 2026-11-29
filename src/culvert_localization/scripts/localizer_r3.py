@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""R3 offline ROS adapter for localization_state.LocalizationState."""
+import json
+import math
+import signal
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import fields
+from pathlib import Path
+
+import rclpy
+from ament_index_python.packages import get_package_prefix
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from geometry_msgs.msg import PoseStamped, TransformStamped
+from nav_msgs.msg import Odometry
+from rcl_interfaces.msg import SetParametersResult
+from rclpy.clock import Clock, ClockType
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.signals import SignalHandlerOptions
+from rosgraph_msgs.msg import Clock as ClockMessage
+from sensor_msgs.msg import PointCloud2
+from std_msgs.msg import Bool, String
+from std_srvs.srv import Trigger
+from tf2_msgs.msg import TFMessage
+
+from localization_io import assign_transform, se3
+from localization_state import Gates, LocalizationState
+from localizer import Localizer, PREFIX, rostime
+from r3_workers import MapWorkers, entry_configuration, target_key
+
+
+class R3Localizer(Localizer):
+    """Reuse R2 input validation, exact pairing, clocks, queue eviction and JSONL events."""
+    def __init__(self):
+        Node.__init__(self, 'culvert_localization_r3')
+        defaults = dict(mode='A', backend='gicp', map_manifest='', entry_priors_json='',
+                        imu_from_lidar_json='', match_hz=2.0, threads=2, radius=10.0, budget_ms=500.0,
+                        group_budget_ms=1200.0,
+                        pair_timeout_s=.25, stream_timeout_s=.75, max_stamp_age_s=.75, group_max_stamp_age_s=1.10,
+                        max_future_s=.10,
+                        queue_limit=8, record_path='', save_inputs=False, server_path='',
+                        map_load_timeout_s=30., publish_test_tf=False)
+        self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
+        cfg = self.cfg
+        limits = {'match_hz': (.1, 20), 'threads': (1, 8), 'radius': (.1, 200), 'budget_ms': (1, 10000),
+                  'group_budget_ms': (1, 10000),
+                  'pair_timeout_s': (.01, 2), 'stream_timeout_s': (.1, 10), 'max_stamp_age_s': (.01, 10),
+                  'group_max_stamp_age_s': (.01, 10),
+                  'max_future_s': (0, 1), 'queue_limit': (1, 32), 'map_load_timeout_s': (.1, 120)}
+        if (not self.get_parameter('use_sim_time').value or cfg['group_budget_ms'] < cfg['budget_ms'] or
+                any(not lo <= cfg[k] <= hi for k, (lo, hi) in limits.items())):
+            raise ValueError('invalid_r3_timing_or_resource_limits')
+        self.mode = cfg['mode']
+        if self.mode not in ('A', 'B') or cfg['backend'] not in ('icp', 'gicp'):
+            raise ValueError('invalid_mode_or_backend')
+        if self.mode == 'A':
+            self.world, self.child, self.source = 'camera_init', 'imu', 'livo_lidar'
+            topics = ('/culvert_source/state', '/culvert_source/scan')
+        else:
+            self.world, self.child, self.source = 'test_odom', 'test_base_link', 'test_base_link'
+            topics = ('/culvert_test/odom', '/culvert_test/localization_cloud')
+        self.extrinsic = None
+        if self.mode == 'A' and cfg['imu_from_lidar_json']:
+            self.extrinsic = se3(json.loads(cfg['imu_from_lidar_json']))
+        options = {f.name: self.declare_parameter(f.name, f.default).value for f in fields(Gates)
+                   if f.name not in ('max_age_s', 'group_max_age_s', 'max_future_s')}
+        self.core = LocalizationState(Gates(**options,max_age_s=cfg['max_stamp_age_s'],
+                                           group_max_age_s=cfg['group_max_stamp_age_s'],max_future_s=cfg['max_future_s']))
+        if cfg['save_inputs'] and not cfg['record_path']:
+            raise ValueError('save_inputs_requires_new_record_path')
+        self.file = open(cfg['record_path'], 'x', encoding='utf-8', buffering=1) if cfg['record_path'] else None
+        self.input_dir = Path(cfg['record_path']+'.inputs') if cfg['save_inputs'] else None
+        if self.input_dir:
+            self.input_dir.mkdir()
+        binary = cfg['server_path'] or str(Path(get_package_prefix('culvert_registration')) /
+                                           'lib/culvert_registration/registration_server')
+        self.workers = MapWorkers(binary)
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='r3_registration')
+        self.abort = threading.Event()
+        self.job = self.pending_load = self.latest = self.meta = self.generation = self.seed = self.prior = None
+        self.bindings = {}
+        self.epoch = self.token = self.ros_now = self.last_accept = 0
+        self.accept_wall = self.last_clock_wall = self.last_diag = self.last_submit = 0.
+        self.clock_latched = False
+        self.clock_status, self.seed_issue, self.map_issue, self.last_frame_issue = 'waiting_for_clock', '', '', ''
+        self.pairs, self.mark, self.arrival = {}, {'scan': 0, 'pose': 0}, {'scan': 0., 'pose': 0.}
+        self.counts = Counter()
+        self.pub_event = self.create_publisher(String, PREFIX+'decision', 64)
+        self.pub_state = self.create_publisher(String, PREFIX+'state', 8)
+        self.pub_diag = self.create_publisher(DiagnosticArray, PREFIX+'diagnostics', 5)
+        self.pub_candidate = self.create_publisher(PoseStamped, PREFIX+'candidate', 5)
+        self.pub_pose = self.create_publisher(PoseStamped, PREFIX+'map_pose', 5)
+        self.pub_corr = self.create_publisher(TransformStamped, PREFIX+'correction', 5)
+        self.pub_permit = self.create_publisher(Bool, PREFIX+'navigation_permit', 5)
+        self.pub_tf = self.create_publisher(TFMessage, PREFIX+'tf', 5) if cfg['publish_test_tf'] else None
+        qos = QoSProfile(depth=cfg['queue_limit'], reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(Odometry, topics[0], lambda msg: self.input('pose', msg), qos)
+        self.create_subscription(PointCloud2, topics[1], lambda msg: self.input('scan', msg), qos)
+        self.create_subscription(ClockMessage, '/clock', self.clock_msg,
+                                 QoSProfile(depth=64, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.create_service(Trigger, PREFIX+'reload_map', self.reload)
+        self.create_service(Trigger, PREFIX+'recover', self.recover)
+        self.timer = self.create_timer(.02, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        self.add_on_set_parameters_callback(self.set_params)
+        self.load()
+
+    def set_params(self, params):
+        return SetParametersResult(successful=all(p.name in ('map_manifest', 'entry_priors_json') and
+                                                  isinstance(p.value, str) for p in params),
+                                   reason='map and entry changes take effect on reload_map or recover')
+
+    def configured(self):
+        return entry_configuration(self.get_parameter('map_manifest').value,
+                                   self.get_parameter('entry_priors_json').value)
+
+    def load(self):
+        self.abort.set()
+        self.discard('map_changed')
+        self.epoch += 1
+        self.core.reset('map_changed')
+        self.bindings = {}
+        self.meta = self.generation = self.seed = self.prior = self.pending_load = None
+        self.last_accept = self.accept_wall = 0
+        self.map_issue, self.seed_issue = 'map_loading', ''
+        try:
+            self.pending_load = self.configured()
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            self.map_issue = str(exc)[:160]
+            self.core.reset(self.map_issue)
+            self.event('map', self.map_issue)
+        self.publish_state(self.core.snapshot())
+
+    def input(self, stream, msg):
+        super().input(stream, msg)
+        if self.latest:
+            entry = self.latest
+            previous = self.core.state
+            self.core.note_pair(entry['stamp'], entry['data']['pose'], time.monotonic())
+            if self.core.anchor is None:
+                self.core.predictions(entry['data']['pose'])
+            if self.core.state != previous:
+                state = self.core.snapshot()
+                self.event('transition', state['reason'], entry['stamp'], **self.record_fields(state))
+                self.publish_state(state)
+
+    def recover(self, request, response):
+        try:
+            plan = self.configured()
+            if self.clock_status != 'running' or self.clock_latched or not self.meta:
+                raise ValueError('recovery_requires_running_clock_and_map')
+            if target_key(plan['primary']) != target_key(self.meta) or not set(plan['maps']) <= set(self.bindings):
+                raise ValueError('map_change_requires_reload')
+            rows = self.bound_entries(plan)
+            self.core.recover(rows, plan['cue_id'], self.ros_now, time.monotonic())
+            self.discard('new_recovery_cue')
+            self.prior, self.seed = None, se3(rows[0]['matrix'])
+            self.event('recovery', 'new_entry_cue', cue_id=plan['cue_id'])
+            response.success, response.message = True, 'recovering'
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            response.success, response.message = False, str(exc)[:160]
+        self.publish_state(self.core.snapshot())
+        return response
+
+    def bound_entries(self, plan):
+        return [dict(row, binding=self.bindings[row['target_key']]) for row in plan['entries']]
+
+    def streams_ok(self, wall):
+        return self.clock_status == 'running' and all(
+            arrival and wall-arrival <= self.cfg['stream_timeout_s'] for arrival in self.arrival.values())
+
+    def tick(self):
+        wall = time.monotonic()
+        self.check_clock()
+        self.expire(wall)
+        previous = self.core.state
+        pending = None
+        if self.job and self.job[0]=='match' and self.job[1:3]==(self.epoch,self.token) and wall <= self.job[4]['deadline']:
+            pending = self.job[4]['stamp']
+        snapshot = self.core.tick(self.ros_now, wall, self.streams_ok(wall), pending_stamp=pending)
+        if self.clock_latched and not self.core.rollback:
+            self.core.invalidate_clock()
+            snapshot = self.core.snapshot()
+        if previous != self.core.state:
+            self.event('transition', snapshot['reason'], **self.record_fields(snapshot))
+            self.publish_state(snapshot)
+        if self.job and self.job[3].done():
+            job, self.job = self.job, None
+            self.finish(job)
+        if self.job and self.job[0] == 'match':
+            ctx = self.job[4]
+            if not ctx['expired'] and wall > ctx['deadline']:
+                ctx['expired'] = True
+                if self.job[1:3] == (self.epoch, self.token):
+                    self.core.no_result('match_timeout',ctx['stamp'])
+                    self.publish_state(self.core.snapshot())
+                self.event('deadline', 'match_timeout', ctx['stamp'], result_epoch=self.job[1])
+        if not self.job and self.pending_load:
+            plan, self.pending_load = self.pending_load, None
+            self.abort = threading.Event()
+            deadline = wall+self.cfg['map_load_timeout_s']
+            future = self.pool.submit(self.workers.load, plan, self.abort, deadline)
+            self.job = ('load', self.epoch, self.token, future, dict(plan=plan, deadline=deadline))
+        if not self.job and self.latest and wall-self.last_submit >= 1./self.cfg['match_hz']:
+            entry, self.latest = self.latest, None
+            self.submit(entry, wall)
+        if wall-self.last_diag >= .2:
+            self.publish_state(self.core.snapshot())
+            self.last_diag = wall
+
+    def submit(self, entry, wall):
+        stamp, local = entry['stamp'], entry['data']['pose']
+        limit = self.cfg['group_budget_ms'] if len(self.core.required_ids()) > 1 else self.cfg['budget_ms']
+        deadline = entry['wall']+limit/1000.
+        reason = self.map_issue or self.seed_issue or self.freshness(stamp)
+        if not reason and wall >= deadline:
+            reason = 'queue_time_budget'
+        if not reason and not self.streams_ok(wall):
+            reason = 'input_stopped'
+        if not reason and self.core.state == 'LOST':
+            reason = self.core.reason
+        if reason:
+            if reason == 'queue_time_budget':
+                self.core.no_result(reason,stamp)
+                self.publish_state(self.core.snapshot())
+            self.event('drop', reason, stamp)
+            return
+        predictions = {k: v.tolist() for k, v in self.core.predictions(local).items()}
+        if not predictions:
+            self.event('drop', 'no_entry_prior', stamp)
+            return
+        points = entry['data']['scan']
+        selected = points[::max(1, math.ceil(len(points)/12000))]
+        path = self.input_dir / f'{self.epoch}_{stamp}.npz' if self.input_dir else None
+        ctx = dict(stamp=stamp, submitted_state=self.core.state, started=wall, pair_wall=entry['wall'], pair_wait_ms=entry['pair_wait_ms'],
+                   queue_wait_ms=(wall-entry['wall'])*1000.-entry['pair_wait_ms'], deadline=deadline,
+                   watchdog=deadline+max(1., self.cfg['stream_timeout_s']), expired=False, local=local,
+                   predictions=predictions, points=selected, input_points=len(points), path=path,
+                   primary=self.core.binding, bindings={k:v['target'] for k,v in self.core.entries.items()},
+                   source_frame=self.source, **{k:self.cfg[k] for k in ('backend', 'threads', 'radius', 'budget_ms')})
+        future = self.pool.submit(self.workers.match, ctx, self.abort)
+        self.job = ('match', self.epoch, self.token, future, ctx)
+        self.last_submit = wall
+        self.event('submit', 'candidate_group', stamp, initial=next(iter(predictions.values())),
+                   predictions=predictions, local=local.tolist(), entry_ids=list(predictions),
+                   input_points=len(points),submitted_points=len(selected),group_budget_ms=limit,submitted_state=ctx['submitted_state'],
+                   result_max_age_s=self.core.result_max_age(ctx['submitted_state']!='TRACKING'))
+
+    @staticmethod
+    def record_fields(snapshot):
+        return {k:v for k,v in snapshot.items() if k not in ('reason', 'map')}
+
+    def finish(self, job):
+        op, epoch, token, future, ctx = job
+        stamp, wall = ctx.get('stamp', 0), time.monotonic()
+        if epoch != self.epoch or (op == 'match' and token != self.token):
+            self.event('drop', 'late_result', stamp, result_epoch=epoch)
+            return
+        try:
+            result = future.result()
+        except Exception as exc:
+            self.meta = self.generation = None
+            self.map_issue = 'worker_requires_reload'
+            self.core.invalidate(self.map_issue)
+            self.event('worker_error', self.map_issue, stamp, detail=str(exc)[:180])
+            self.publish_state(self.core.snapshot())
+            return
+        if op == 'load':
+            plan = ctx['plan']
+            if wall > ctx['deadline']:
+                self.map_issue = 'map_load_timeout'
+                self.core.reset(self.map_issue)
+            else:
+                self.bindings = result
+                self.meta = plan['primary']
+                self.generation = self.bindings[target_key(self.meta)]['generation']
+                rows = self.bound_entries(plan)
+                self.seed, self.map_issue = se3(rows[0]['matrix']), ''
+                self.core.bind(self.meta, self.generation, rows, self.source, self.cfg['backend'], plan['cue_id'])
+            self.event('map', self.map_issue or 'loaded', bindings=list(result.values()), seed_issue=self.seed_issue,
+                       cue_id=plan['cue_id'])
+            self.publish_state(self.core.snapshot())
+            return
+        replies, fingerprint = result
+        age_limit = self.core.result_max_age(ctx['submitted_state']!='TRACKING')
+        reason = self.freshness(stamp)
+        if reason in ('','stale_stamp'):
+            reason = 'stale_stamp' if (self.ros_now-stamp)/1e9 > age_limit else ''
+        if wall > ctx['deadline']:
+            reason = 'match_timeout'
+        if not reason and not self.streams_ok(wall):
+            reason = 'input_stopped'
+        if reason:
+            if not ctx['expired']:
+                self.core.no_result(reason,stamp)
+            state = self.core.snapshot(observation_reason=reason)
+        else:
+            state = self.core.observe(stamp, str(stamp), ctx['local'], replies, self.ros_now, wall,
+                                      fingerprint,ctx['predictions'],ctx['submitted_state'])
+            if state['reason'] == 'result_map_binding_mismatch':
+                # Old epochs are discarded above. A mismatched current worker needs a verified reload.
+                self.map_issue = 'result_map_binding_mismatch_requires_reload'
+                self.core.invalidate(self.map_issue)
+                state = self.core.snapshot()
+        if state['T_candidate'] is not None and state['last_seen_stamp_ns'] == stamp:
+            self.pub_candidate.publish(self.pose_message(state['T_candidate'], stamp))
+        if state['accepted']:
+            self.last_accept, self.accept_wall = stamp, wall
+            self.pub_pose.publish(self.pose_message(state['T_map_source'], stamp))
+            tr = TransformStamped()
+            tr.header.stamp, tr.header.frame_id, tr.child_frame_id = rostime(stamp), self.meta['frame'], self.world
+            assign_transform(se3(state['T_map_W']), tr.transform.translation, tr.transform.rotation)
+            self.pub_corr.publish(tr)
+            if self.pub_tf is not None:
+                tr.header.frame_id, tr.child_frame_id = 'test_map', 'test_odom'
+                self.pub_tf.publish(TFMessage(transforms=[tr]))
+        self.last_frame_issue = '' if state['accepted'] else state['reason']
+        path = ctx['path']
+        self.event('match', state['reason'], stamp, **self.record_fields(state),
+                   result=replies.get(state['candidate_id']) if state['candidate_id'] else None,
+                   replies=replies,predictions=ctx['predictions'],local=ctx['local'].tolist(),
+                   submitted_state=ctx['submitted_state'],result_max_age_s=age_limit,result_age_s=(self.ros_now-stamp)/1e9,
+                   scan_fingerprint=fingerprint, input_path=str(Path(path.parent.name)/path.name) if path else None,
+                   input_points=ctx['input_points'], submitted_points=len(ctx['points']),
+                   pair_wait_ms=ctx['pair_wait_ms'], queue_wait_ms=ctx['queue_wait_ms'],
+                   end_to_end_ms=(wall-ctx['pair_wall'])*1000., wall_match_ms=(wall-ctx['started'])*1000.)
+        self.publish_state(state)
+
+    def pose_message(self, matrix, stamp):
+        p = PoseStamped()
+        p.header.frame_id, p.header.stamp = self.meta['frame'], rostime(stamp)
+        assign_transform(se3(matrix), p.pose.position, p.pose.orientation)
+        return p
+
+    def publish_state(self, state):
+        fields = dict(state, measurement_clock_ns=self.ros_now, monotonic_ns=time.monotonic_ns(),
+                      map_epoch=self.epoch, clock_status=self.clock_status, source_frame=self.source,
+                      local_world_frame=self.world, map_issue=self.map_issue, entry_issue=self.seed_issue,
+                      pending_pairs=len(self.pairs), ready_pairs=int(bool(self.latest)),
+                      match_in_flight=bool(self.job and self.job[0]=='match'), counts=dict(self.counts))
+        self.pub_state.publish(String(data=json.dumps(fields, allow_nan=False, separators=(',', ':'))))
+        self.pub_permit.publish(Bool(data=False))
+        diag = DiagnosticStatus()
+        diag.name, diag.hardware_id, diag.message = 'culvert_localization_r3', 'offline', state['state']
+        diag.level = DiagnosticStatus.OK if state['localization_valid'] else DiagnosticStatus.WARN
+        diag.values = [KeyValue(key=k, value=json.dumps(v, allow_nan=False, separators=(',', ':')))
+                       for k, v in fields.items()]
+        msg = DiagnosticArray()
+        msg.header.stamp, msg.status = rostime(self.ros_now), [diag]
+        self.pub_diag.publish(msg)
+
+    def close(self):
+        self.timer.cancel()
+        self.abort.set()
+        self.pool.shutdown(wait=True, cancel_futures=True)
+        self.workers.close()
+        if self.file:
+            self.file.close()
+
+
+def main():
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+    node = None
+    stopping = False
+    def stop(signum, frame):
+        nonlocal stopping
+        stopping = True
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        node = R3Localizer()
+        while not stopping and rclpy.ok():
+            rclpy.spin_once(node, timeout_sec=.05)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node:
+            node.close()
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()
