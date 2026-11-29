@@ -1,4 +1,4 @@
-"""Replay two measured failure windows from their last recorded TRACKING checkpoint."""
+"""Replay measured failure windows from their last recorded TRACKING checkpoints."""
 import argparse
 import csv
 import json
@@ -140,6 +140,75 @@ def episode(path,pose_rows,entries,start,end,cross_run_motion):
                 max_crosscheck_rotation_deg=max_da,trace=trace)
 
 
+def cold_episode(path,pose_rows,entries):
+    rows=list(jsonl(path))
+    initial=next(r for r in rows if r['kind']=='initial')
+    origin=initial['stamp_ns']
+    matches=[r for r in rows if r['kind']=='match' and 267.7<(r['stamp_ns']-origin)/1e9<269.7]
+    assert len(matches)==4
+    for r in matches:
+        dm,da=delta(pose_rows[r['stamp_ns']][1],se3(r['local']))
+        assert dm<1e-5 and da<1e-4
+        assert all(v['stamp_ns']==r['stamp_ns'] and v['scan_id']==r['scan_id'] for v in r['replies'].values())
+    arrivals=pair_times(rows,origin,267.7,270.5)
+    timeline=sorted((w,t,pose_rows[t][1]) for t,w in arrivals.items() if t in pose_rows)
+    c=LocalizationState()
+    checkpoint=matches[0]
+    load_checkpoint(c,checkpoint,initial,entries,arrivals[checkpoint['stamp_ns']])
+    processed=checkpoint['stamp_ns']
+    trace=[]
+    pending=None
+    for r in rows:
+        if r['monotonic_ns']<=checkpoint['monotonic_ns'] or r['monotonic_ns']>matches[-1]['monotonic_ns']:
+            continue
+        wall,now=r['monotonic_ns']/1e9,r['measurement_clock_ns']
+        for when,t,mat in timeline:
+            if processed<t and when<=wall+1e-8:
+                c.note_pair(t,mat,when)
+                processed=t
+        if r['kind']=='submit':
+            pending=r['stamp_ns']
+        if r['kind']=='transition' and r['reason']=='observation_expired':
+            s=c.tick(now,wall,pending_stamp=pending)
+            trace.append(dict(kind='timer',elapsed_s=(now-origin)/1e9,original_reason=r['reason'],
+                              new_reason=s['reason'],new_state=s['state'],votes=s['confirmations'],
+                              last_valid_stamp_ns=s['last_valid_stamp_ns'],correction_emitted=s['accepted']))
+        if r['kind']!='match': continue
+        phase='TRACKING' if len(r['predictions'])==1 else 'DEGRADED'
+        limit=c.result_max_age(phase!='TRACKING')
+        stamp=r['stamp_ns']
+        if r['reason']=='match_timeout':
+            c.tick(now,wall,pending_stamp=stamp)
+            c.no_result('match_timeout',stamp)
+            s=c.snapshot()
+        else:
+            s=c.observe(stamp,r['scan_id'],r['local'],r['replies'],now,wall,r['scan_fingerprint'],r['predictions'],phase)
+        pending=None
+        candidates=[]
+        for name,raw in r['replies'].items():
+            brief=next((v for v in s['candidates'] if v['id']==name),{})
+            candidates.append(dict(id=name,backend_accepted=raw['accepted'],backend_reason=raw['reason'],
+                                   worker_ms=raw['elapsed_ms'],rmse_m=raw['rmse'],inlier_ratio=raw['inlier_ratio'],
+                                   weak_ratio=raw['weak_ratio'],weak_ratio_se3=raw['weak_ratio_se3'],
+                                   weak_axes=brief.get('weak_axes'),innovation_m=brief.get('innovation_m'),
+                                   innovation_deg=brief.get('innovation_deg'),motion_residual_m=brief.get('motion_residual_m'),
+                                   motion_residual_deg=brief.get('motion_residual_deg'),state_gate=brief.get('state_gate_reason')))
+        trace.append(dict(kind='match',elapsed_s=(stamp-origin)/1e9,stamp_ns=stamp,original_reason=r['reason'],
+                          new_reason=s['reason'],new_state=s['state'],votes=s['confirmations'],selected=s['candidate_id'],
+                          age_s=(now-stamp)/1e9,age_limit_s=limit,end_to_end_ms=r['end_to_end_ms'],
+                          group_budget_ms=500. if phase=='TRACKING' else 1200.,candidates=candidates,
+                          last_valid_stamp_ns=s['last_valid_stamp_ns'],correction_emitted=s['accepted'],
+                          localization_valid=s['localization_valid'],navigation_permit=s['navigation_permit']))
+    observed=[r for r in trace if r['kind']=='match']
+    assert observed[0]['new_reason']=='match_timeout' and observed[0]['end_to_end_ms']>500.
+    assert [r['votes'] for r in observed]==[0,1,2]
+    assert all(.75<r['age_s']<1.10 and r['end_to_end_ms']<1200. and all(q['backend_accepted'] and q['worker_ms']<500.
+               for q in r['candidates']) for r in observed[1:])
+    assert all(r['last_valid_stamp_ns']==checkpoint['stamp_ns'] and not r['correction_emitted'] for r in trace)
+    return dict(log=path.name,log_sha256=digest(path),checkpoint_stamp_ns=checkpoint['stamp_ns'],
+                verified_same_stamp_poses=len(matches),trace=trace)
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('output',type=Path)
@@ -154,12 +223,14 @@ def main():
                 source_states_sha256=digest(source),entry_sha256=digest(config),
                 source_states_rows=len(poses),window_193=episode(d/'window_lost.jsonl',poses,cfg['entries'],193.1,196.3,True),
                 turn_176=episode(d/'turn_lost.jsonl',poses,cfg['entries'],176.1,177.1,False),
-                limit='No fourth fresh accepted match exists in either original failed window. Full re-lock requires the new independent full replay.')
+                cold_268=cold_episode(d/'cold_groups_lost.jsonl',poses,cfg['entries']),
+                limit='These archived failure windows end before a fourth new qualifying match. Full re-lock requires a subsequent full replay.')
     with args.output.open('x',encoding='utf-8') as f:
         json.dump(report,f,indent=2)
         f.write('\n')
     for key in ('turn_176','window_193'):
         print(key,[(r['new_state'],r['confirmations']) for r in report[key]['trace']])
+    print('cold_268',[(r['new_state'],r['votes']) for r in report['cold_268']['trace']])
 
 
 if __name__=='__main__':

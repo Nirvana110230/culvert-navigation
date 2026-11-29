@@ -1,6 +1,7 @@
 """从板端真实联合回放的测量戳、原始状态和决策日志导出 CloudCompare 与 PNG。"""
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -35,6 +36,13 @@ def color_cloud(path, layers):
     path.write_bytes(head.encode("ascii") + data.tobytes())
 
 
+def trajectory(path, stamps, positions, quaternions):
+    with path.open("w", encoding="ascii", newline="\n") as stream:
+        for stamp, position, quat in zip(stamps, positions, quaternions):
+            sec, ns = divmod(int(stamp), 10**9)
+            stream.write(f"{sec}.{ns:09d} " + " ".join(f"{x:.12g}" for x in (*position, *quat)) + "\n")
+
+
 def reference_at(stamps, trajectory, alignment, lever):
     a = np.loadtxt(trajectory)
     relative = np.asarray(stamps,dtype=np.float64)*1e-9 - a[0,0]
@@ -48,6 +56,37 @@ def reference_at(stamps, trajectory, alignment, lever):
     return p
 
 
+def region_comparison(directory, stamps, corrected, reference, c_trajectory, geometry):
+    from extended_evaluate import definitions, matrices, place
+    _, c_poses = matrices(c_trajectory)
+    segments = definitions(c_poses, geometry)
+    def positions_to_poses(points):
+        poses = np.repeat(np.eye(4)[None], len(points), axis=0)
+        poses[:, :3, 3] = points
+        return poses
+    observed = positions_to_poses(corrected)
+    compared = positions_to_poses(reference)
+    counts = {}
+    with (directory/"regions.csv").open("w", newline="", encoding="utf8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["stamp_ns","group_ref","region_ref","group_observed","region_observed","difference_m"])
+        for i, stamp in enumerate(stamps):
+            if not np.isfinite(reference[i]).all():
+                continue
+            rg, key, _, _ = place(compared, i, segments)
+            og, other, _, _ = place(observed, i, segments)
+            writer.writerow([stamp,rg,key,og,other,np.linalg.norm(corrected[i]-reference[i])])
+            count = counts.setdefault(key, {"total":0, "same_named":0, "observed_unassigned":0, "other_named":0})
+            count["total"] += 1
+            if og == "unknown":
+                count["observed_unassigned"] += 1
+            elif key == other:
+                count["same_named"] += 1
+            else:
+                count["other_named"] += 1
+    return counts
+
+
 def main(args):
     out,run = args.out,args.run
     out.mkdir(parents=True,exist_ok=True)
@@ -55,13 +94,19 @@ def main(args):
     frames = [r for r in records if r["kind"] == "match"]
     submitted = [r for r in records if r["kind"]=="submit"]
     valid = [r for r in frames if r["accepted"] and r["localization_valid"] and r["last_valid_stamp_ns"]==r["stamp_ns"]]
-    if not valid:
-        raise ValueError("no trusted map measurements in this run")
+    if not frames:
+        raise ValueError("no terminal match responses in this run")
+    map_hash = hashlib.sha256(args.map.read_bytes()).hexdigest()
+    if {f["map_sha256"] for f in frames} != {map_hash}:
+        raise ValueError("display map differs from the frozen run map")
+    backend = frames[0]["backend"].upper()
+    bag_name = Path(json.loads((run/"replay.json").read_bytes())["path"]).name
+    same_bag = bag_name == "round3_74"
     if any(r.get("navigation_permit") for r in records):
         raise ValueError("R3 motion interlock violated")
-    composition_error=max(float(np.max(np.abs(np.asarray(f["T_map_W"])@np.asarray(f["local"])-
-                                               np.asarray(f["T_map_source"])))) for f in valid)
-    if composition_error > 1.e-5:
+    composition_error=max((float(np.max(np.abs(np.asarray(f["T_map_W"])@np.asarray(f["local"])-
+                                               np.asarray(f["T_map_source"])))) for f in valid), default=None)
+    if composition_error is not None and composition_error > 1.e-5:
         raise ValueError("map correction does not reconstruct the same-stamp LiDAR pose")
     entry=json.loads((run/"entry_used.json").read_text(encoding="utf8"))
     with (run/"source_states.csv").open(newline="") as file:
@@ -75,23 +120,32 @@ def main(args):
     init[:3,:3],init[:3,3]=rot[0].as_matrix()@extrinsic[:3,:3],pos[0]
     prior=np.asarray(entry["entries"][0]["matrix"])@np.linalg.inv(init)
     odom_in_map=apply(prior,pos)
-    corrected=np.array([np.asarray(r["T_map_source"])[:3,3] for r in valid])
+    corrected=np.array([np.asarray(r["T_map_source"])[:3,3] for r in valid]).reshape(-1,3)
     vt=np.array([r["stamp_ns"] for r in valid],dtype=np.int64)
     t0=stamp[0]
     save_cloud(out/"01_lidar_local_W.pcd",pos)
     save_cloud(out/"02_lidar_initial_alignment_only_in_map.pcd",odom_in_map)
-    save_cloud(out/"03_lidar_GICP_trusted_in_map.pcd",corrected)
+    trajectory(out/"local_W_lidar.tum", stamp, pos, (rot * Rotation.from_matrix(extrinsic[:3,:3])).as_quat())
+    if valid:
+        map_rot = Rotation.from_matrix([np.asarray(f["T_map_source"])[:3,:3] for f in valid])
+        trajectory(out/"trusted_map_lidar.tum", vt, corrected, map_rot.as_quat())
+        save_cloud(out/f"03_lidar_{backend}_trusted_in_map.pcd",corrected)
     backdrop=np.asarray(pcd_xyz(args.map)[::6])
     color_cloud(out/"04_map_and_tracks.pcd",[(backdrop,(130,137,143)),(odom_in_map,(25,185,195)),(corrected,(239,67,57))])
-    ref_diff,raw_diff={},{}
-    if args.reference:
-        ref=reference_at(vt,args.reference,np.array(json.loads(args.alignment.read_text(encoding="utf8"))["T"]),extrinsic[:3,3])
+    ref_diff,raw_diff,regions={},{},{}
+    if args.reference and valid:
+        if not args.alignment and not same_bag:
+            raise ValueError("cross-visit retrospective comparison requires a frame alignment")
+        alignment = np.array(json.loads(args.alignment.read_bytes())["T"]) if args.alignment else np.eye(4)
+        ref=reference_at(vt,args.reference,alignment,extrinsic[:3,3])
         idx=np.searchsorted(stamp,vt)
         if not np.array_equal(stamp[idx],vt):
             raise ValueError("missing exact local state for trusted measurement")
         for key,v,raw in zip(vt,np.linalg.norm(corrected-ref,axis=1),np.linalg.norm(odom_in_map[idx]-ref,axis=1)):
             if np.isfinite(v):
                 ref_diff[int(key)],raw_diff[int(key)]=float(v),float(raw)
+        if args.regions:
+            regions = region_comparison(out, vt, corrected, ref, *args.regions)
     rows=[]
     for f in frames:
         results=list(f["replies"].values())
@@ -117,11 +171,16 @@ def main(args):
     last_reason=Counter(f["reason"] for f in frames)
     summary=dict(run=run.name,source_pairs=len(stamp),span_s=span,requests=len(submitted),completed=len(frames),
         max_T_map_W_times_T_W_L_component_difference=composition_error,
-        matched_accepts=len(valid),effective_updates_hz=len(valid)/span,first_lock_s=(vt[0]-t0)*1e-9,
+        backend=backend, bag=bag_name, map_sha256=map_hash,
+        matched_accepts=len(valid),effective_updates_hz=len(valid)/span,first_lock_s=(vt[0]-t0)*1e-9 if valid else None,
+        reference_samples=len(ref_diff), reference_differences_over_one_m=sum(d>1.0 for d in ref_diff.values()),
+        retrospective_region_comparison=regions,
+        last_trusted_s=(vt[-1]-t0)*1e-9 if valid else None,
         median_update_interval_s=float(np.median(np.diff(vt)))*1e-9 if len(vt)>1 else None,
         longest_valid_update_gap_s=float(np.max(np.diff(vt)))*1.e-9 if len(vt)>1 else None,
         source_path_1s_m=float(np.linalg.norm(np.diff(np.column_stack([np.interp(np.arange(0,span+.001,1),(stamp-t0)*1e-9,pos[:,k]) for k in range(3)]),axis=0),axis=1).sum()),
-        accepted_position_min=corrected.min(axis=0).tolist(),accepted_position_max=corrected.max(axis=0).tolist(),
+        accepted_position_min=corrected.min(axis=0).tolist() if valid else None,
+        accepted_position_max=corrected.max(axis=0).tolist() if valid else None,
         status_counts=dict(Counter(r["state"] for r in rows)),reasons=dict(last_reason),
         group_ms=times("group_ms"),end_to_end_ms=times("end_to_end_ms"),backend_ms=times("backend_ms"),evaluation_ms=times("evaluation_ms"),
         innovation_m=times("innovation_m",lambda r:r["trusted"]),inlier_ratio=times("inlier_ratio",lambda r:r["trusted"]),
@@ -141,10 +200,11 @@ def main(args):
         ax.plot(*odom_in_map[:,:2].T,c="#007f89",lw=1,label="局部里程计，仅按入口初值对齐")
         ax.scatter(*corrected[:,:2].T,s=7,c=xy,cmap="plasma",label="有效地图定位")
         ax.set(xlabel="地图 X（m）",ylabel="地图 Y（m）",aspect="equal")
-    axes[0].set_title("第三轮 C 图与第二轮轨迹")
+    axes[0].set_title("第三轮 C 图与" + ("第三轮同袋轨迹" if same_bag else "第二轮复访轨迹"))
     axes[1].set_title("实际查询范围")
-    axes[1].set_xlim(corrected[:,0].min()-2,corrected[:,0].max()+2)
-    axes[1].set_ylim(corrected[:,1].min()-2,corrected[:,1].max()+2)
+    shown = np.concatenate([corrected, odom_in_map])
+    axes[1].set_xlim(shown[:,0].min()-2,shown[:,0].max()+2)
+    axes[1].set_ylim(shown[:,1].min()-2,shown[:,1].max()+2)
     axes[1].legend(loc="best",fontsize=8)
     fig.colorbar(axes[1].collections[-1],ax=axes[1],label="测量时间（s）",shrink=.65)
     fig.savefig(out/"route.png",dpi=155);plt.close(fig)
@@ -154,15 +214,20 @@ def main(args):
     ax[1].plot(x,[r["innovation_m"] for r in rows],color="#897431",lw=.85);ax[1].set_ylabel("预测修正（m）")
     ax[2].plot(x,[r["end_to_end_ms"] for r in rows],color="#266f61",lw=.9);ax[2].axhline(500,color="#bb4b47",ls="--",lw=.8);ax[2].set_ylabel("整组耗时（ms）")
     order=["UNINITIALIZED","INITIALIZING","TRACKING","DEGRADED","LOST","RECOVERING"]
-    ax[3].step(x,[order.index(r["state"]) for r in rows],where="post",color="#473473");ax[3].set_yticks(range(6),order,fontsize=8);ax[3].set_xlabel("距首个源测量（s）")
+    changes = [(r["monotonic_ns"], (r.get("stamp_ns") or r["measurement_clock_ns"])-t0, r["state"])
+               for r in records if r["kind"] in ("match", "transition")]
+    ax[3].step([max(0,s)*1e-9 for _,s,_ in changes], [order.index(state) for _,_,state in changes],
+               where="post",color="#473473")
+    ax[3].set_yticks(range(6),order,fontsize=8);ax[3].set_xlabel("距首个源测量（s）")
     fig.savefig(out/"quality.png",dpi=155);plt.close(fig)
     examples=[f for f in valid if (run/"freeze"/"scans"/(str(f["stamp_ns"])+".pcd")).is_file()]
     if examples:
         f=max(examples,key=lambda f:f["result"].get("correction_translation_m",0))
         raw=pcd_xyz(run/"freeze"/"scans"/(str(f["stamp_ns"])+".pcd"))
         raw=raw[::max(1,int(np.ceil(len(raw)/12000)))]
-        if len(raw)!=f["submitted_points"]:
-            raise ValueError("scan export differs from online input size")
+        if (len(raw)!=f["submitted_points"] or
+            hashlib.sha256(np.ascontiguousarray(raw).tobytes()).hexdigest()!=f["scan_fingerprint"]):
+            raise ValueError("scan export differs from online point array")
         reply=f["result"]; center=np.array(reply["submap"]["cache_center_m"])
         target=pcd_xyz(args.map);radius=reply["submap"]["effective_radius_m"]
         target=target[np.sum((target-center)**2,axis=1)<=radius*radius]
@@ -179,4 +244,6 @@ if __name__=="__main__":
     for k in ("run","map","out"): p.add_argument(k,type=Path)
     p.add_argument("--reference",type=Path,help="第二轮 front_structure/trajectory_dense_after.tum，仅在评价使用")
     p.add_argument("--alignment",type=Path)
+    p.add_argument("--regions",type=Path,nargs=2,metavar=("C_TRAJECTORY","GEOMETRY_DEFINITIONS"),
+                   help="按第三轮历史直廊与角点定义复核可信轨迹的物理路段")
     main(p.parse_args())
