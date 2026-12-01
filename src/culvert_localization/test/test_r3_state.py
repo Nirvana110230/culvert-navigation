@@ -42,7 +42,7 @@ def reply(core, name, stamp, scan_id, local, result):
                 map_sha256=binding['sha256'], target_frame=binding['frame'], source_frame='lidar',
                 backend='gicp', stamp_ns=stamp, scan_id=scan_id, local=local.tolist(),
                 elapsed_ms=5., rmse=.09, inlier_ratio=.99, weak_ratio=.25, weak_ratio_se3=.10,
-                quality=dict(H_xy_scaled_yaw=np.diag([.15, .3, .4]).tolist(), scale_m=2.),
+                quality=dict(H_xy_scaled_yaw=np.diag([.15, .3, .4]).tolist(), scale_m=2.,cell_coverage=.80),
                 T_target_source=result.tolist(), T_map_W=(result @ np.linalg.inv(local)).tolist())
 
 
@@ -147,7 +147,9 @@ class Decisions(unittest.TestCase):
             self.assertLessEqual(s['confirmations'],1)
 
     def test_each_weak_direction_and_coupled_geometry(self):
-        for j, axis in enumerate(('longitudinal','lateral','yaw')):
+        # In the absence of a prior atlas the scan's map-plane principal axis
+        # rotates with the weak horizontal eigenvector, including a 90-degree turn.
+        for j, axis in enumerate(('longitudinal','longitudinal','yaw')):
             H=np.eye(3)*.4
             H[j,j]=.0001
             c=fixture()
@@ -155,13 +157,20 @@ class Decisions(unittest.TestCase):
             s=frame(c,0,change=change)
             self.assertIn(axis,s['candidates'][0]['weak_axes'])
             self.assertIsNone(s['T_map_W'])
-        c=fixture([entry(axis_yaw_deg=90.)])
+            if j<2:
+                self.assertAlmostEqual(s['candidates'][0]['target_axis_deg']%180.,90.*j)
+        c=fixture()
+        class NorthCorridor:
+            map_sha = MAP['sha256']
+            def lookup(self, position): return 90.,.9,100
+        c.atlas=NorthCorridor()
         s=frame(c,0,change=lambda rs: rs['main']['quality'].update(H_xy_scaled_yaw=np.diag([0.,.4,.4]).tolist()))
         self.assertIn('lateral',s['candidates'][0]['weak_axes'])
         H=[[.5,.4999,0.],[.4999,.5,0.],[0.,0.,.4]]
         c=fixture()
         s=frame(c,0,change=lambda rs: rs['main']['quality'].update(H_xy_scaled_yaw=H))
-        self.assertEqual(set(s['candidates'][0]['weak_axes']),{'longitudinal','lateral'})
+        self.assertEqual(s['candidates'][0]['weak_axes'],['longitudinal'])
+        self.assertAlmostEqual(s['candidates'][0]['target_axis_deg']%180.,135.)
 
     def test_timeout_degrade_lost_fresh_cue_and_four_new_scans(self):
         c=fixture()
@@ -213,7 +222,7 @@ class Decisions(unittest.TestCase):
             rs={'main':reply(c,'main',stamp,str(stamp),local,local)}
             if i==3: rs['main'].update(accepted=False,reason='weak_geometry')
             rows.append(c.observe(stamp,str(stamp),local,rs,stamp+400_000_000,wall))
-        self.assertEqual([s['state'] for s in rows[3:]],['DEGRADED']*4+['TRACKING'])
+        self.assertEqual([s['state'] for s in rows[3:]],['DEGRADED']+['RECOVERING']*3+['TRACKING'])
 
     def test_tracking_request_finishes_after_state_ages_into_full_group_mode(self):
         c=LocalizationState(Gates(validity_s=1.0))
@@ -249,17 +258,18 @@ class Decisions(unittest.TestCase):
                 return c.observe(t,str(t),local,matches,now,sec+.2,submitted_predictions=predictions)
             for sec in [192.1,192.6,193.1]: last=submit(sec,0.,0.)
             self.assertTrue(last['accepted'])
-            for sec,innovation in [(193.7,.223),(194.1,.227)]:
+            for sec,innovation,reason in [(193.7,.223,'local_motion_disagreement'),
+                                          (194.1,.227,'unresolved_displaced_candidate')]:
                 rejected=submit(sec,(sec-193.1)*.70,innovation)
-                self.assertEqual(rejected['reason'],'local_motion_disagreement')
+                self.assertEqual(rejected['reason'],reason)
             for j,(sec,innovation,yaw) in enumerate([(194.7,.190,0.),(195.2,.156,.3),(195.7,.131,0.)],1):
                 active=submit(sec,(sec-193.1)*.70,innovation,yaw)
-                self.assertEqual((active['state'],active['confirmations']),('DEGRADED',j))
-                self.assertTrue(active['reconfirmation_started_bounded'])
+                self.assertEqual((active['state'],active['confirmations']),('RECOVERING',j))
+                self.assertEqual(active['pending_since_ns'],round(194.7e9))
                 self.assertEqual(active['last_valid_stamp_ns'],round(193.1e9))
                 self.assertFalse(active['localization_valid'])
                 self.assertIsNone(active['T_map_W'])
-            self.assertGreater(c.motion[-1]['path']-c.last_trusted['odometry']['path'],c.g.recovery_path_m)
+            self.assertGreater(c.motion[-1]['path']-c.last_trusted['odometry']['path'],1.5)
             return c,submit
         c,submit=sequence()
         restored=submit(196.26,(196.26-193.1)*.70,.12,.2)
@@ -293,12 +303,11 @@ class Decisions(unittest.TestCase):
         c.note_pair(t+200_000_000,pose(yaw=48.),177.2)
         c.note_pair(t+400_000_000,pose(yaw=62.),177.4)
         s=c.observe(t,str(t),local,raw,t+428_000_000,177.428,submitted_predictions=pred)
-        self.assertEqual((s['state'],s['confirmations']),('DEGRADED',1))
+        self.assertEqual((s['state'],s['confirmations']),('RECOVERING',1))
         b=next(r for r in s['candidates'] if r['id']==s['candidate_id'])
-        self.assertAlmostEqual(b['recovery_sample_turn_deg'],35.2)
-        self.assertAlmostEqual(b['recovery_receipt_turn_deg'],62.)
-        self.assertAlmostEqual(b['motion_residual_m'],.009)
-        self.assertAlmostEqual(b['motion_residual_deg'],.07)
+        self.assertAlmostEqual(b['identity_envelope_m'],.45+.001*35.2)
+        self.assertAlmostEqual(b['anchor_residual_m'],.009)
+        self.assertAlmostEqual(b['anchor_angle_deg'],.07)
         self.assertEqual(s['last_valid_stamp_ns'],round(176.1e9))
         self.assertIsNone(s['T_map_W'])
         c,t,local,pred,raw=prepared()
@@ -394,13 +403,13 @@ class Decisions(unittest.TestCase):
         old=lost['last_valid_stamp_ns']
         snapshots=[frame(c,i) for i in range(6,10)]
         self.assertEqual([s['state'] for s in snapshots],['RECOVERING']*3+['TRACKING'])
-        self.assertEqual(snapshots[0]['recovery_mode'],'bounded_odometry')
+        self.assertEqual(snapshots[0]['recovery_mode'],'odometry_sequence')
         predicted=np.array(lost['last_trusted_T_map_W']) @ pose(.025*6)
         np.testing.assert_allclose(snapshots[0]['T_candidate'],predicted,atol=1e-9)
         self.assertTrue(all(s['last_valid_stamp_ns']==old and s['T_map_W'] is None for s in snapshots[:3]))
         self.assertGreater(snapshots[-1]['last_valid_stamp_ns'],old)
 
-    def test_lost_explicit_cue_required_after_odometry_boundary_or_ambiguity(self):
+    def test_lost_chain_break_closes_search_but_repeated_ambiguity_only_closes_output(self):
         def lost():
             c=fixture()
             for i in range(3): frame(c,i)
@@ -416,14 +425,41 @@ class Decisions(unittest.TestCase):
             s=frame(c,i,local=pose(.05+.26*(i-2)),
                     change=lambda rs:[r.update(accepted=False,reason='weak_geometry') for r in rs.values()])
         self.assertEqual(s['state'],'LOST')
-        self.assertFalse(s['bounded_recovery_eligible'])
+        self.assertTrue(s['bounded_recovery_eligible'])
+        self.assertIsNone(s['T_map_W'])
         c=fixture([entry(),entry('other','branch',pose(32.))])
         for i in range(3):
             frame(c,i,change=lambda rs:rs['other'].update(rmse=.17,inlier_ratio=.70))
         c.reject('match_timeout')
-        s=frame(c,3)
-        self.assertEqual(s['reason'],'ambiguous_places')
-        self.assertFalse(s['bounded_recovery_eligible'])
+        for i in range(3,45):
+            s=frame(c,i)
+            self.assertEqual(s['reason'],'ambiguous_places')
+            self.assertEqual(s['confirmations'],0)
+            self.assertIsNone(s['T_map_W'])
+        self.assertEqual(set(c.required_ids()),{'main','other'})
+
+    def test_odometry_can_reopen_search_after_four_seconds_and_multiple_empty_windows(self):
+        c=fixture()
+        for i in range(3): frame(c,i,local=pose())
+        last=c.last_valid
+        for i in range(3,83):
+            s=frame(c,i,local=pose(),change=lambda rs:rs['main'].update(accepted=False,reason='weak_geometry'))
+            self.assertFalse(s['localization_valid'])
+            self.assertEqual(s['last_valid_stamp_ns'],last)
+        for i in range(83,87):
+            s=frame(c,i,local=pose(),digest='unique'+str(i))
+            self.assertEqual(s['accepted'],i==86)
+
+    def test_drift_exhausts_place_identity_even_if_local_geometry_is_good(self):
+        c=fixture()
+        for i in range(3): frame(c,i,local=pose())
+        for i in range(3,205):
+            s=frame(c,i,local=pose((i-2)*.16),change=lambda rs:rs['main'].update(accepted=False,reason='weak_geometry'))
+        for i in range(205,210):
+            s=frame(c,i,local=pose((i-2)*.16))
+            self.assertEqual(s['reason'],'insufficient_place_identity')
+            self.assertFalse(s['accepted'])
+            self.assertEqual(s['confirmations'],0)
 
     def test_stationary_initial_cue_waits_for_geometry_then_locks(self):
         c=fixture()

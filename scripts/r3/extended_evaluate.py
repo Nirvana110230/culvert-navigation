@@ -5,6 +5,7 @@ from collections import Counter
 import csv
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ from scipy.spatial.transform import Rotation
 from map_prior import HASHES, sha256, write_json
 
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = Path(os.environ.get("CULVERT_DATA_PROJECT", Path(__file__).resolve().parents[2])).resolve()
 WORKSPACE = PROJECT.parent
 ARTIFACTS = PROJECT / "artifacts/R3_2026-11-29"
 EVIDENCE = PROJECT / "docs/R3_2026-11-29/evidence"

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from localization_io import se3
+from corridor_geometry import local_axis
 
 
 NS = 10**9
@@ -40,9 +41,11 @@ class Gates:
     local_speed_mps: float = 3.
     local_rotation_dps: float = 120.
     min_direction_ratio: float = .015
-    recovery_max_s: float = 4.
-    recovery_path_m: float = 1.5
-    recovery_turn_deg: float = 40.
+    identity_limit_m: float = 1.20
+    recovery_inlier_ratio: float = .80
+    recovery_rmse_m: float = .10
+    sequence_step_m: float = .14
+    sequence_span_m: float = .18
     recovery_pair_gap_s: float = .85
     entry_wait_radius_m: float = .60
     entry_wait_angle_deg: float = 25.
@@ -57,8 +60,10 @@ class Gates:
                 self.confirmation_window_s <= 0 or not 0 < self.min_direction_ratio < 1 or
                 not 0 < self.step_floor_m <= self.step_cap_m or
                 not 0 < self.angle_floor_deg <= self.angle_cap_deg or
-                not 0 < self.recovery_pair_gap_s < self.recovery_max_s or
-                self.recovery_path_m <= 0 or self.recovery_turn_deg <= 0 or
+                not 0 < self.recovery_pair_gap_s < self.confirmation_window_s or
+                not self.step_cap_m < self.seed_shift_m <= self.identity_limit_m or
+                not 0 < self.recovery_inlier_ratio <= 1 or self.recovery_rmse_m <= 0 or
+                not 0 < self.sequence_step_m <= self.sequence_span_m or
                 self.seed_shift_m <= 0 or self.seed_angle_deg <= 0):
             raise ValueError('invalid_gate_bounds')
 
@@ -106,7 +111,7 @@ def entries_for(binding, rows):
     return entries
 
 
-def directional_quality(reply, entry, gates):
+def directional_quality(reply, entry, gates, predicted=None, atlas=None):
     """Marginal precision in corridor axes, normalized by the largest eigenvalue."""
     q = reply['quality']
     info = np.asarray(q['H_xy_scaled_yaw'], dtype=float)
@@ -117,7 +122,8 @@ def directional_quality(reply, entry, gates):
     if values[0] < -1e-8:
         raise ValueError('invalid_planar_information')
     transform = entry['reference']
-    theta = math.radians(entry['heading']) - math.atan2(transform[1, 0], transform[0, 0])
+    geometry = local_axis(info, predicted if predicted is not None else entry['seed'], atlas)
+    theta = math.radians(geometry['target_axis_deg'])
     c, s = math.cos(theta), math.sin(theta)
     axes = {'longitudinal': [c, s, 0.], 'lateral': [-s, c, 0.], 'yaw': [0., 0., 1.]}
     ratios = {}
@@ -130,7 +136,8 @@ def directional_quality(reply, entry, gates):
             ratios[axis] = 1. / (values[-1] * variance)
     return dict(marginal_ratio=ratios, weak_axes=[k for k, v in ratios.items() if v < gates.min_direction_ratio],
                 weak_direction_target_xy_scaled_yaw=vectors[:, 0].tolist(),
-                axis_yaw_in_map_deg=entry['heading'], scale_m=q.get('scale_m'))
+                axis_yaw_in_map_deg=math.degrees(theta+math.atan2(transform[1,0],transform[0,0])),
+                scale_m=q.get('scale_m'), **geometry)
 
 
 def select_place(rows, gates):
@@ -162,6 +169,7 @@ def select_place(rows, gates):
 class LocalizationState:
     def __init__(self, gates=None):
         self.g = gates or Gates()
+        self.atlas = None
         self.reset('waiting_for_map')
 
     def reset(self, reason):
@@ -172,7 +180,7 @@ class LocalizationState:
         self.last_trusted = self.cue_origin = None
         self.entry_intact = True
         self.auto_eligible = self.auto_recovery = False
-        self.confirm_started_bounded = False
+        self.sequence_origin = None
         self.confirm_start_wall = self.confirm_last_wall = None
         self.motion = deque(maxlen=256)
         self.candidate = None
@@ -213,7 +221,7 @@ class LocalizationState:
     def required_ids(self):
         if self.state == 'TRACKING' and self.trusted:
             return [self.trusted['id']]
-        if self.state == 'LOST' or self.rollback:
+        if (self.state == 'LOST' and not self.auto_eligible) or self.rollback:
             return []
         return list(self.entries)
 
@@ -237,7 +245,7 @@ class LocalizationState:
             sample.update(path=prev['path']+meters, turn=prev['turn']+angle, chain=prev['chain']+int(gap or jump))
             if gap or jump:
                 self.entry_intact = self.auto_eligible = False
-                if self.auto_recovery or self.confirm_started_bounded or (jump and self.trusted):
+                if self.last_trusted and (self.trusted or self.auto_recovery or self.state == 'LOST'):
                     self._lose('implausible_local_motion' if jump else 'odometry_gap')
         self.motion.append(sample)
         if self.cue_origin is None and self.state != 'LOST':
@@ -248,57 +256,24 @@ class LocalizationState:
             d, a = delta(self.cue_origin, local)
             if d > self.g.entry_wait_radius_m or a > self.g.entry_wait_angle_deg:
                 self.entry_intact = False
-        if self.state == 'LOST' and self.auto_eligible:
-            if self._recovery_bounded(stamp_ns, wall_s):
-                self.state, self.reason, self.auto_recovery = 'RECOVERING', 'bounded_odometry_recovery', True
-                self.begin_stamp, self.begin_wall = stamp_ns, wall_s
-                self.failures = 0
-            else:
-                self.auto_eligible = False
 
     def _at_stamp(self, stamp):
         if stamp is None:
             return None
         return next((s for s in reversed(self.motion) if s['stamp']==stamp),None)
 
-    def _recovery_bounded(self, now_ns, wall_s, sample=None):
-        if not self.last_trusted or not self.motion:
-            return False
-        anchor, latest = self.last_trusted['odometry'], self.motion[-1]
-        observed = latest if sample is None else sample
-        return (anchor['chain'] == observed['chain'] == latest['chain'] and
-                max((now_ns-self.last_valid)/NS, wall_s-self.valid_wall) <= self.g.recovery_max_s and
-                max((now_ns-latest['stamp'])/NS, wall_s-latest['wall']) <= self.g.recovery_pair_gap_s and
-                0. <= observed['path']-anchor['path'] <= self.g.recovery_path_m and
-                0. <= observed['turn']-anchor['turn'] <= self.g.recovery_turn_deg)
-
-    def _continuing_confirmation(self, now_ns, wall_s, stream_ok):
-        if not (stream_ok and self.confirm_started_bounded and self.trial and self.motion and
-                self.trial['odometry']['chain']==self.motion[-1]['chain']):
-            return False
-        # The original transform is already invalid. Recent complete matches
-        # now provide new evidence. Both elapsed windows are measured from the
-        # first new full group, independently of the historical transform's age.
-        total=max((now_ns-self.sequence_start)/NS, wall_s-self.confirm_start_wall)
-        silence=max(self.g.validity_s,self.g.recovery_pair_gap_s)
-        return (total <= self.g.confirmation_window_s and
-                wall_s-self.confirm_last_wall <= silence and
-                (now_ns-self.trial['stamp'])/NS <= silence+self.result_max_age(True) and
-                max((now_ns-self.motion[-1]['stamp'])/NS,
-                    wall_s-self.motion[-1]['wall']) <= self.g.recovery_pair_gap_s)
-
     def predictions(self, local):
         local = se3(local)
-        if not self.entries or self.state == 'LOST' or self.rollback:
+        if not self.required_ids():
             return {}
         if self.anchor is None:
             self.anchor = np.linalg.inv(local)
         predictions = {}
-        support = self.trusted or (self.last_trusted if self.auto_recovery else None)
+        support = self.trusted or (self.last_trusted if self.auto_eligible else None)
         for name in self.required_ids():
             e = self.entries[name]
             prediction = e['seed'] @ self.anchor @ local
-            if support and name in support['aliases']:
+            if support and e['place'] == support['place_id']:
                 common = support['correction'] @ local
                 if name != support['id']:
                     # Retain each same-place search seed's original relative offset.
@@ -313,15 +288,13 @@ class LocalizationState:
     def _clear_trial(self):
         self.trial = None
         self.votes = self.sequence_start = 0
-        self.confirm_started_bounded = False
+        self.sequence_origin = None
         self.confirm_start_wall = self.confirm_last_wall = None
 
     def _lose(self, reason):
-        # Only local, transient quality failures leave the bounded last-pose search open.
-        unsafe = {'ambiguous_places', 'implausible_local_motion', 'odometry_gap', 'input_stopped',
-                  'observation_expired', 'entry_or_prediction_innovation', 'clock_rollback_restart_required',
-                  'worker_requires_reload', 'recovery_boundary', 'result_identity_mismatch'}
-        self.auto_eligible = bool(self.last_trusted and self.trusted and reason not in unsafe)
+        unsafe = {'implausible_local_motion','odometry_gap','input_stopped','clock_rollback_restart_required',
+                  'worker_requires_reload','result_identity_mismatch'}
+        self.auto_eligible = bool((self.trusted or self.auto_eligible) and self.last_trusted and reason not in unsafe)
         self.auto_recovery = False
         self.state, self.reason = 'LOST', reason
         self.trusted, self.candidate = None, None
@@ -339,7 +312,7 @@ class LocalizationState:
         """A whole frame group failed, after transport/age validation."""
         self._clear_trial()
         self.candidate = None
-        if self.state in ('UNINITIALIZED', 'LOST'):
+        if self.state == 'UNINITIALIZED' or (self.state == 'LOST' and not self.auto_eligible):
             return
         self.reason = reason
         self.failures += 1
@@ -364,16 +337,12 @@ class LocalizationState:
         if self.last_clock and now_ns < self.last_clock:
             self.invalidate_clock()
         self.last_clock, self.last_wall = now_ns, wall_s
-        if self.state=='LOST' and self.auto_eligible and (not stream_ok or not self._recovery_bounded(now_ns,wall_s)):
-            self.auto_eligible = False
         if self.rollback or self.state == 'LOST' or not self.entries:
             return self.snapshot()
-        continuing = self._continuing_confirmation(now_ns, wall_s, stream_ok)
-        if self.confirm_started_bounded and not continuing:
+        if self.trial and (not stream_ok or
+                max((now_ns-self.sequence_start)/NS,wall_s-self.confirm_start_wall) > self.g.confirmation_window_s or
+                wall_s-self.confirm_last_wall > self.g.validity_s):
             self._clear_trial()
-        if self.auto_recovery and not self._recovery_bounded(now_ns, wall_s, self._at_stamp(pending_stamp)) and not continuing:
-            self._lose('recovery_boundary')
-            return self.snapshot()
         if self.state == 'UNINITIALIZED' and now_ns > 0 and stream_ok:
             self.state, self.reason = 'INITIALIZING', 'waiting_for_scan'
         if self.begin_stamp is None or self.begin_wall is None:
@@ -383,16 +352,9 @@ class LocalizationState:
             ref_ns, ref_wall = self.last_valid, self.valid_wall
         age = max((now_ns-ref_ns)/NS, wall_s-ref_wall)
         waiting_at_entry = self.state == 'INITIALIZING' and self.entry_intact and self.cue_origin is not None and stream_ok
-        # Reconfirmation can legitimately span the nominal loss interval at 2 Hz.
-        # Keep outputs closed while current, consistent votes accumulate within
-        # the same independent odometry bounds as a bounded recovery.
-        confirming_with_odometry = self.state == 'DEGRADED' and continuing
-        if age > self.g.lost_s and not waiting_at_entry and not confirming_with_odometry:
-            bounded = bool(stream_ok and self.trusted and self._recovery_bounded(now_ns,wall_s))
+        confirming = self.trial is not None and stream_ok
+        if age > self.g.lost_s and not waiting_at_entry and not confirming:
             self._lose('observation_expired' if stream_ok else 'input_stopped')
-            # An expired correction stays closed. A fresh pair may reopen a
-            # narrow search while uninterrupted same-map odometry still supports it.
-            self.auto_eligible = bounded
         elif not stream_ok or (age > self.g.validity_s and self.state == 'TRACKING'):
             if self.state == 'TRACKING':
                 self.state = 'DEGRADED'
@@ -414,12 +376,12 @@ class LocalizationState:
                     confirmations=self.votes, consecutive_failures=self.failures, last_seen_stamp_ns=self.last_seen,
                     confirmation_window_start_ns=self.sequence_start or None,
                     last_support_stamp_ns=self.trial['stamp'] if self.trial else None,
-                    reconfirmation_started_bounded=self.confirm_started_bounded,
+                    pending_since_ns=self.sequence_start if self.trial else None,
                     last_valid_stamp_ns=self.last_valid or None,
                     quality_stamp_ns=self.quality_stamp or None, last_valid_measurement_age_s=measured_age,
                     last_valid_wall_age_s=wall_age,
                     remaining_validity_s=max(0., self.g.validity_s-max(measured_age,wall_age)) if valid else 0.,
-                    recovery_mode='bounded_odometry' if self.auto_recovery else 'entry_cue' if self.state=='RECOVERING' else None,
+                    recovery_mode='odometry_sequence' if self.auto_eligible else 'entry_cue' if self.state=='RECOVERING' else None,
                     bounded_recovery_eligible=self.auto_eligible, required_candidate_ids=self.required_ids(),
                     last_trusted_place_id=self.last_trusted['place_id'] if self.last_trusted else None,
                     last_trusted_T_map_W=self.last_trusted['correction'].tolist() if self.last_trusted else None,
@@ -451,7 +413,8 @@ class LocalizationState:
             brief.update({key:metrics[key] for key in ('inliers','cell_coverage','plane_support','inlier_p95_m',
                                                        'weak_direction_se3','condition_se3') if key in metrics})
             if 'H_xy_scaled_yaw' in metrics:
-                brief.update(directional_quality(response, e, self.g))
+                atlas = self.atlas if self.atlas and self.atlas.map_sha == b['sha256'] else None
+                brief.update(directional_quality(response, e, self.g, submitted, atlas))
         if response.get('ok') is not True or response.get('accepted') is not True:
             # Unknown early errors cannot eliminate a physical competitor.
             known = {'insufficient_submap', 'insufficient_points', 'insufficient_source', 'low_overlap',
@@ -477,7 +440,8 @@ class LocalizationState:
         pose, correction = e['reference'] @ pose, e['reference'] @ correction
         pos, ang = delta(e['reference'] @ predicted, pose)
         brief.update(innovation_m=pos, innovation_deg=ang)
-        return dict(id=name, place_id=e['place'], pose=pose, correction=correction, rmse=rmse,
+        return dict(id=name, place_id=e['place'], pose=pose, correction=correction,
+                    seed_common=e['reference'] @ submitted, rmse=rmse,
                     inlier_ratio=overlap, brief=brief), brief, ''
 
     def _motion_gate(self, row, reference, local, stamp):
@@ -498,6 +462,63 @@ class LocalizationState:
                     dr > min(self.g.angle_cap_deg, self.g.angle_floor_deg+self.g.angle_rate_dps*elapsed)):
                 return 'local_motion_disagreement'
         return ''
+
+    def _recovery_gate(self, row, local, sample, peers):
+        """Can this solution start a new sequence in the reachable part of the map?"""
+        old = self.last_trusted
+        b = row['brief']
+        if old['place_id'] != row['place_id'] or old['odometry']['chain'] != sample['chain']:
+            return 'place_or_odometry_chain_changed'
+        if b['weak_axes']:
+            return 'weak_' + '_'.join(b['weak_axes'])
+        if (row['inlier_ratio'] < self.g.recovery_inlier_ratio or row['rmse'] > self.g.recovery_rmse_m or
+                b.get('cell_coverage',0.) < .40):
+            return 'insufficient_recovery_geometry'
+        # Bound identity by uninterrupted motion from the verified observation.
+        # A stationary, healthy sensor does not lose its place cue on a timer.
+        arc = sample['path']-old['odometry']['path']
+        turn = sample['turn']-old['odometry']['turn']
+        envelope = self.g.seed_shift_m + .025*arc + .001*turn
+        expected = old['correction'] @ local
+        d, angle = delta(expected, row['pose'])
+        residual = row['pose'][:3,3]-expected[:3,3]
+        theta = math.radians(b['axis_yaw_in_map_deg'])
+        axis = np.array([math.cos(theta),math.sin(theta)])
+        along = float(residual[:2] @ axis)
+        lateral = float(residual[:2] @ [-axis[1],axis[0]])
+        b.update(anchor_path_m=arc,identity_envelope_m=envelope,anchor_residual_m=d,
+                 anchor_along_m=along,anchor_lateral_m=lateral,anchor_angle_deg=angle)
+        if envelope > self.g.identity_limit_m:
+            return 'insufficient_place_identity'
+        if d > envelope or angle > self.g.angle_cap_deg or abs(residual[2]) > .25:
+            return 'outside_recovery_envelope'
+        if b['corridor_resolved'] and abs(lateral) > self.g.step_cap_m:
+            return 'cross_corridor_innovation'
+        if d > self.g.step_cap_m:
+            # Different starts must support a displaced solution. Opposing seeds
+            # returning different phases of a repetitive wall are not a vote.
+            agrees = any(peer['id'] != row['id'] and peer['place_id'] == row['place_id'] and
+                         peer['inlier_ratio'] >= self.g.recovery_inlier_ratio and
+                         peer['rmse'] <= self.g.recovery_rmse_m and
+                         not peer['brief']['weak_axes'] and
+                         any(v >= cap for v,cap in zip(delta(row['seed_common'],peer['seed_common']),(.15,3.))) and
+                         all(v <= cap for v,cap in zip(delta(row['pose'],peer['pose']),(.18,3.)))
+                         for peer in peers)
+            if not agrees or min(b['marginal_ratio'].values()) < .035:
+                return 'unresolved_displaced_candidate'
+        return ''
+
+    def _sequence_consistent(self, row, local, stamp):
+        if not self.trial:
+            return True
+        last, start = self.trial, self.sequence_origin
+        step, angle = delta(last['correction'] @ local,row['pose'])
+        span, rotation = delta(start['correction'] @ local,row['pose'])
+        row['brief'].update(sequence_step_m=step,sequence_span_m=span,sequence_angle_deg=angle)
+        dt = (stamp-last['stamp'])/NS
+        return (row['place_id'] == last['place_id'] and 0 < dt <= self.g.validity_s and
+                step <= min(self.g.sequence_step_m,self.g.step_floor_m + .18*dt) and
+                span <= self.g.sequence_span_m and angle <= 3. and rotation <= 5.)
 
     def observe(self, stamp_ns, scan_id, local, replies, now_ns, wall_s, scan_fingerprint=None,
                 submitted_predictions=None, submitted_state=None):
@@ -529,7 +550,7 @@ class LocalizationState:
                 self.reject('invalid_local_pose')
                 return self.snapshot()
         self.tick(now_ns, wall_s, pending_stamp=stamp_ns)
-        if self.state in ('UNINITIALIZED', 'LOST') or not self.entries:
+        if self.state == 'UNINITIALIZED' or not self.required_ids():
             return self.snapshot()
         if type(stamp_ns) is not int or stamp_ns <= 0 or not isinstance(scan_id, str) or not scan_id:
             return self.snapshot(observation_reason='invalid_scan_identity')
@@ -552,7 +573,7 @@ class LocalizationState:
         if set(replies) != submitted:
             self.reject('incomplete_candidate_group')
             return self.snapshot()
-        awaiting_full_group = (self.state in ('DEGRADED','RECOVERING') and self.last_trusted is not None and
+        awaiting_full_group = (self.state in ('DEGRADED','RECOVERING','LOST') and self.last_trusted is not None and
                                submitted == {self.last_trusted['id']} and submitted < required)
         if submitted != required and not awaiting_full_group:
             self.reject('incomplete_candidate_group')
@@ -587,17 +608,33 @@ class LocalizationState:
             self.reject(issue)
             return self.snapshot()
         aliases = next(group for group in self.groups if best['id'] in group)
-        reference = self.trial or self.trusted or (self.last_trusted if self.auto_recovery else None)
+        sample = self._at_stamp(stamp_ns)
+        if not sample or sample['chain'] != self.motion[-1]['chain']:
+            self.reject('odometry_gap')
+            return self.snapshot()
+        automatic = self.state != 'TRACKING' and self.last_trusted is not None and bool(self.trusted or self.auto_eligible)
+        reference = self.trusted if self.state == 'TRACKING' else self.trial
         admissible = []
         for row in rows:
             if row['id'] in aliases:
-                reason = self._motion_gate(row, reference, local, stamp_ns)
+                reason = (self._recovery_gate(row,local,sample,rows) if automatic else
+                          self._motion_gate(row, reference, local, stamp_ns))
                 row['brief']['state_gate_reason'] = reason or 'passed'
                 if not reason:
                     admissible.append(row)
         if not admissible:
             self.reject(best['brief']['state_gate_reason'])
             return self.snapshot()
+        if automatic and self.trial:
+            continuing = [r for r in admissible if self._sequence_consistent(r,local,stamp_ns)]
+            if continuing:
+                admissible = continuing
+            else:
+                # The observation can start a different hypothesis; no votes or
+                # official corrections carry across the change of hypothesis.
+                self._clear_trial()
+                for row in admissible:
+                    row['brief']['sequence_restarted'] = True
         # Different starts converging on the same place each retain their own prior.
         # Among near-equivalent fits prefer the start supported by its own motion.
         good_rmse = min(r['rmse'] for r in admissible) + self.g.ambiguity_rmse_m
@@ -609,35 +646,18 @@ class LocalizationState:
                                   r['rmse'], -r['inlier_ratio'], r['id']))
         if self.state == 'TRACKING' and self.trusted:
             aliases = self.trusted['aliases']
-        sample = self._at_stamp(stamp_ns)
-        if not sample or sample['chain'] != self.motion[-1]['chain']:
-            self.reject('odometry_gap')
-            return self.snapshot()
         best.update(aliases=aliases, stamp=stamp_ns, local=local.copy(), odometry=sample)
-        if self.state != 'TRACKING' and self.votes and (stamp_ns-self.sequence_start)/NS > self.g.confirmation_window_s:
-            self._clear_trial()
-        if not self.votes:
-            self.sequence_start = stamp_ns
-            if self.state=='DEGRADED' or self.auto_recovery:
-                anchor = self.last_trusted['odometry'] if self.last_trusted else None
-                valid_age = (self.state=='DEGRADED' and self.last_trusted is not None and
-                             anchor['chain']==sample['chain']==self.motion[-1]['chain'] and
-                             max((stamp_ns-self.last_valid)/NS,sample['wall']-self.valid_wall) <= self.g.validity_s)
-                if anchor is not None:
-                    best['brief'].update(recovery_sample_path_m=sample['path']-anchor['path'],
-                                         recovery_sample_turn_deg=sample['turn']-anchor['turn'],
-                                         recovery_receipt_path_m=self.motion[-1]['path']-anchor['path'],
-                                         recovery_receipt_turn_deg=self.motion[-1]['turn']-anchor['turn'])
-                if not valid_age and not self._recovery_bounded(now_ns,wall_s,sample):
-                    self._lose('recovery_boundary')
-                    return self.snapshot()
-                self.confirm_started_bounded = True
-                self.confirm_start_wall = wall_s
         was_tracking = self.state == 'TRACKING'
+        if automatic:
+            self.state,self.auto_eligible,self.auto_recovery = 'RECOVERING',True,True
         minimum = self.g.recovery_frames if self.state in ('DEGRADED', 'RECOVERING') else self.g.confirm_frames
-        self.candidate, self.trial = best, best
-        self.confirm_last_wall = wall_s
-        self.votes = min(self.votes+1, minimum)
+        self.candidate = best
+        if not was_tracking:
+            if not self.trial:
+                self.sequence_start,self.confirm_start_wall,self.sequence_origin=stamp_ns,wall_s,best
+                self.votes = 0
+            self.trial,self.confirm_last_wall = best,wall_s
+            self.votes += 1
         self.failures = 0
         if not was_tracking and self.votes < minimum:
             self.reason = 'confirming'
@@ -645,6 +665,6 @@ class LocalizationState:
         self.state, self.reason, self.trusted = 'TRACKING', 'confirmed', best
         self.last_trusted = best
         self.auto_eligible = self.auto_recovery = False
-        self.confirm_started_bounded = False
+        self.trial = self.sequence_origin = None
         self.last_valid, self.valid_wall = stamp_ns, wall_s
         return self.snapshot(accepted=True)

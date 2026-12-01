@@ -28,6 +28,7 @@ from std_srvs.srv import Trigger
 from tf2_msgs.msg import TFMessage
 
 from localization_io import assign_transform, se3
+from corridor_geometry import WallAtlas
 from localization_state import Gates, LocalizationState
 from localizer import Localizer, PREFIX, rostime
 from r3_workers import MapWorkers, entry_configuration, target_key
@@ -43,7 +44,7 @@ class R3Localizer(Localizer):
                         pair_timeout_s=.25, stream_timeout_s=.75, max_stamp_age_s=.75, group_max_stamp_age_s=1.10,
                         max_future_s=.10,
                         queue_limit=8, record_path='', save_inputs=False, server_path='',
-                        map_load_timeout_s=30., publish_test_tf=False)
+                        map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='')
         self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         cfg = self.cfg
         limits = {'match_hz': (.1, 20), 'threads': (1, 8), 'radius': (.1, 200), 'budget_ms': (1, 10000),
@@ -128,7 +129,10 @@ class R3Localizer(Localizer):
         self.map_issue, self.seed_issue = 'map_loading', ''
         try:
             self.pending_load = self.configured()
+            self.core.atlas = (WallAtlas(self.cfg['corridor_atlas'],self.pending_load['primary']['sha256'])
+                               if self.cfg['corridor_atlas'] else None)
         except (OSError, KeyError, TypeError, ValueError) as exc:
+            self.pending_load = None
             self.map_issue = str(exc)[:160]
             self.core.reset(self.map_issue)
             self.event('map', self.map_issue)
@@ -220,7 +224,7 @@ class R3Localizer(Localizer):
             reason = 'queue_time_budget'
         if not reason and not self.streams_ok(wall):
             reason = 'input_stopped'
-        if not reason and self.core.state == 'LOST':
+        if not reason and self.core.state == 'LOST' and not self.core.required_ids():
             reason = self.core.reason
         if reason:
             if reason == 'queue_time_budget':

@@ -42,9 +42,12 @@ culvert_localization_r3:
     local_speed_mps: 3.0
     local_rotation_dps: 120.0
     min_direction_ratio: 0.015
-    recovery_max_s: 4.0
-    recovery_path_m: 1.5
-    recovery_turn_deg: 40.0
+    corridor_atlas: ''
+    identity_limit_m: 1.20
+    recovery_inlier_ratio: 0.80
+    recovery_rmse_m: 0.10
+    sequence_step_m: 0.14
+    sequence_span_m: 0.18
     recovery_pair_gap_s: 0.85
     entry_wait_radius_m: 0.60
     entry_wait_angle_deg: 25.0
