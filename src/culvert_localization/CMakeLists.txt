@@ -5,11 +5,13 @@ install(PROGRAMS scripts/localizer.py DESTINATION lib/${PROJECT_NAME} RENAME loc
 install(PROGRAMS scripts/localizer_r3.py DESTINATION lib/${PROJECT_NAME} RENAME localizer_r3)
 install(FILES scripts/localizer.py scripts/localization_io.py scripts/localization_state.py
   scripts/r3_workers.py scripts/corridor_geometry.py scripts/place_evidence.py scripts/r33_state.py DESTINATION lib/${PROJECT_NAME})
+install(FILES scripts/r34_submap.py scripts/r34_state.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   enable_testing()
   add_test(NAME localization_r3_state COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_r3_state.py)
   add_test(NAME localization_r33_state COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_r33_state.py)
+  add_test(NAME localization_r34_submap COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_r34_submap.py)
 endif()
 ament_package()

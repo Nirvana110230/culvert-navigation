@@ -26,6 +26,27 @@ def target_key(meta):
     return tuple(meta[k] for k in MAP_KEYS)
 
 
+def matching_inputs(ctx, geometry, selected):
+    predicted = {k: np.asarray(v) for k, v in ctx['predictions'].items()}
+    history = ctx.get('submap_history')
+    quality, historical = None, None
+    if history:
+        from r34_submap import build_submap
+        built, held, quality = build_submap(history, ctx['stamp'], ctx['local'], selected)
+        if built is not None:
+            train, historical = built
+            if ctx['search']:
+                tracked = ctx['submap_predictions']
+                checked = geometry.seeds({**tracked, **predicted}, train, ctx['submap_global'])
+            else:
+                checked = list(predicted.values())
+            return train, held, historical, quality, checked
+    train, held = geometry.split(selected)
+    checked = (geometry.seeds(predicted, train, ctx['global_search']) if ctx['search'] else
+               list(predicted.values()))
+    return train, held, historical, quality, checked
+
+
 def entry_configuration(primary_file, text):
     primary = map_request(primary_file)
     if not text:
@@ -121,11 +142,12 @@ class MapWorkers:
         evidence = None
         started = time.monotonic()
         if geometry:
-            train, held = geometry.split(selected)
-            checked = geometry.seeds({k: np.asarray(v) for k, v in ctx['predictions'].items()}, train, ctx['global_search']) if ctx['search'] else [
-                np.asarray(seed) for seed in ctx['predictions'].values()]
+            train, held, historical, quality, checked = matching_inputs(ctx, geometry, selected)
             evidence = dict(solved={f'pose_{i}': pose.tolist() for i, pose in enumerate(checked[:2])},
-                            competitors=checked, verified={})
+                            competitors=checked, verified={}, submap=quality,
+                            channel='submap' if historical is not None else 'single')
+            if historical is not None:
+                evidence['competitors'] = [*checked, *ctx['submap_predictions'].values()]
             ctx = dict(ctx, predictions=evidence['solved'], points=train,
                        bindings={name: ctx['primary'] for name in evidence['solved']})
         prepared = time.monotonic()
@@ -147,6 +169,10 @@ class MapWorkers:
                 # pose. Compare them only if they remain spatially distinct.
                 evidence['verified'][name] = geometry.verify(held, pose, peers, direction,
                     tracking_seed=seed if not ctx['search'] else None)
+                if historical is not None:
+                    earlier = geometry.verify(historical, pose, peers, direction)
+                    evidence['verified'][name].update({k.replace('held_', 'history_', 1): v
+                                                       for k, v in earlier.items()})
             del evidence['competitors']
             evidence['timing_ms'] = dict(search_and_split=1000*(prepared-started),
                                         worker_rpc=1000*(solved-prepared),

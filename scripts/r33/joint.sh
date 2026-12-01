@@ -15,9 +15,21 @@ python3 "$R3_BOARD_WS/scripts/r3/joint_config.py" "$R3_RUN" "$base/map/manifest.
 cp "$R3_BAG/slice.json" "$R3_RUN/slice.json"
 files=("$lib"/{localizer_r3,localization_io,localization_state,r3_workers,r33_state,place_evidence}.py
        "$atlas" "$server" "$base/map/manifest.json" "$prior")
+if [[ ${R34_ENABLED:-0} == 1 ]]; then
+  files+=("$lib"/{r34_state,r34_submap}.py "$root/scripts/r34/replay.sh")
+  revision=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null || true)
+  if [[ $revision == "$root" ]]; then
+    revision=$(git -C "$root" rev-parse HEAD)
+  else
+    revision=$(cat "$root/.r34-source-revision")
+  fi
+  [[ $revision =~ ^[0-9a-f]{40}$ ]]
+  printf '%s\n' "$revision" >"$R3_RUN/r34_revision.txt"
+fi
 sha256sum "${files[@]}" >"$R3_RUN/r33_identity.txt"
 python3 - "$R3_RUN/localizer.yaml" "$atlas" "$prior" "$prior_sha" "$server" <<'PY'
 from pathlib import Path
+import os
 import sys
 import yaml
 
@@ -29,6 +41,8 @@ params.update(r33_enabled=True, prior_trajectory=prior, prior_trajectory_sha=sha
               corridor_atlas=atlas, server_path=server,
               match_hz=3., budget_ms=520., group_budget_ms=1150., max_stamp_age_s=.65,
               group_max_stamp_age_s=1.02, validity_s=1.05, ready_file='localizer.ready')
+if os.environ.get('R34_ENABLED') == '1':
+    params.update(r34_enabled=True, r34_window_s=float(os.getenv('R34_WINDOW_S', '1.65')))
 path.write_text(yaml.safe_dump(config))
 PY
 exec taskset -c 2-7 python3 "$lib/localizer_r3.py" --ros-args --params-file "$R3_RUN/localizer.yaml"

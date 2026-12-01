@@ -117,7 +117,7 @@ class R33State(LocalizationState):
         tracking = ctx['submitted_state'] == 'TRACKING'
         # A valid tracking dispatch can renew the same anchor after its lease
         # expires, only if no observed contradiction invalidated that anchor.
-        if tracking and ctx.get('guard_revision') != evidence.get('guard_revision'):
+        if (tracking or evidence.get('channel') == 'submap') and ctx.get('guard_revision') != evidence.get('guard_revision'):
             return self.snapshot(observation_reason='superseded_tracking_dispatch')
         rows = []
         try:
@@ -147,6 +147,9 @@ class R33State(LocalizationState):
         if not rows:
             self.reject('insufficient_heldout_geometry')
             return self.snapshot()
+        return self.select_checked(rows, local, sample, stamp, wall, tracking, evidence)
+
+    def select_checked(self, rows, local, sample, stamp, wall, tracking, evidence):
         rows.sort(key=lambda row: row['brief']['held_cost_m'])
         best = rows[0]
         if not tracking and self.trial:

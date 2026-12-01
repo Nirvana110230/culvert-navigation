@@ -45,6 +45,7 @@ class R3Localizer(Localizer):
                         max_future_s=.10,
                         queue_limit=8, record_path='', save_inputs=False, server_path='',
                         map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='',
+                        r34_enabled=False, r34_window_s=1.65,
                         r33_enabled=False, prior_trajectory='', prior_trajectory_sha='', ready_file='')
         self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         cfg = self.cfg
@@ -71,11 +72,20 @@ class R3Localizer(Localizer):
         options = {f.name: self.declare_parameter(f.name, f.default).value for f in fields(Gates)
                    if f.name not in ('max_age_s', 'group_max_age_s', 'max_future_s')}
         core_type = LocalizationState
+        self.submap_window = None
+        if cfg['r34_enabled'] and (not cfg['r33_enabled'] or cfg['backend'] != 'gicp' or
+                                   not .5 <= cfg['r34_window_s'] <= 2.):
+            raise ValueError('r34_requires_r33_gicp_and_bounded_window')
         if cfg['r33_enabled']:
             from r33_state import R33State
             core_type = R33State
             if self.mode != 'A' or self.extrinsic is None or not cfg['prior_trajectory'] or not cfg['prior_trajectory_sha']:
                 raise ValueError('r33_requires_fixed_primary_and_imu_lidar')
+        if cfg['r34_enabled']:
+            from r34_state import R34State
+            from r34_submap import ScanWindow
+            core_type = R34State
+            self.submap_window = ScanWindow(cfg['r34_window_s'])
         self.core = core_type(Gates(**options,max_age_s=cfg['max_stamp_age_s'],
                                            group_max_age_s=cfg['group_max_stamp_age_s'],max_future_s=cfg['max_future_s']))
         if cfg['save_inputs'] and not cfg['record_path']:
@@ -154,6 +164,11 @@ class R3Localizer(Localizer):
             self.event('map', self.map_issue)
         self.publish_state(self.core.snapshot())
 
+    def discard(self, reason):
+        super().discard(reason)
+        if self.submap_window is not None:
+            self.submap_window.clear()
+
     def input(self, stream, msg):
         super().input(stream, msg)
         if self.latest:
@@ -164,6 +179,9 @@ class R3Localizer(Localizer):
                 self.core.predictions(entry['data']['pose'])
             if self.cfg['r33_enabled'] and (not self.last_pair_entry or entry['stamp'] > self.last_pair_entry['stamp']):
                 self.last_pair_entry = entry
+                if self.submap_window is not None and self.core.motion and not self.core.rollback:
+                    self.submap_window.add(entry['stamp'], entry['data']['pose'], entry['data']['scan'],
+                                           self.core.motion[-1]['chain'])
                 self.review_propagation(entry)
             if self.core.state != previous:
                 state = self.core.snapshot()
@@ -312,13 +330,16 @@ class R3Localizer(Localizer):
                    predictions=predictions, points=selected, input_points=len(points), path=path,
                    primary=self.core.binding, bindings=bindings,
                    source_frame=self.source, **{k:self.cfg[k] for k in ('backend', 'threads', 'radius', 'budget_ms')})
+        if self.submap_window is not None:
+            self.core.submap_request(self.submap_window, ctx, wall)
         future = self.pool.submit(self.workers.match, ctx, self.abort)
         self.job = ('match', self.epoch, self.token, future, ctx)
         self.last_submit = wall
         self.event('submit', 'candidate_group', stamp, initial=next(iter(predictions.values())),
                    predictions=predictions, local=local.tolist(), entry_ids=list(predictions),
                    input_points=len(points),submitted_points=len(selected),group_budget_ms=limit,submitted_state=ctx['submitted_state'],
-                   result_max_age_s=self.core.result_max_age(ctx['submitted_state']!='TRACKING'))
+                   result_max_age_s=self.core.result_max_age(ctx['submitted_state']!='TRACKING'),
+                   submap_requested=bool(ctx.get('submap_history')))
 
     @staticmethod
     def record_fields(snapshot):
@@ -370,6 +391,7 @@ class R3Localizer(Localizer):
             self.publish_state(self.core.snapshot())
             return
         replies, fingerprint = result[:2]
+        evidence = result[2] if self.cfg['r33_enabled'] else {}
         age_limit = self.core.result_max_age(ctx['submitted_state']!='TRACKING')
         reason = self.freshness(stamp)
         if reason in ('','stale_stamp'):
@@ -383,7 +405,6 @@ class R3Localizer(Localizer):
                 self.core.no_result(reason,stamp)
             state = self.core.snapshot(observation_reason=reason)
         elif self.cfg['r33_enabled']:
-            evidence = result[2]
             evidence['guard_revision'] = self.guard_revision
             old_lease = (self.core.last_trusted, self.core.last_valid, self.core.valid_wall,
                          self.core.longitudinal_uncertainty)
@@ -425,7 +446,8 @@ class R3Localizer(Localizer):
                    submitted_state=ctx['submitted_state'],result_max_age_s=age_limit,result_age_s=(self.ros_now-stamp)/1e9,
                    scan_fingerprint=fingerprint, input_path=str(Path(path.parent.name)/path.name) if path else None,
                    input_points=ctx['input_points'], submitted_points=len(ctx['points']),
-                   runtime_stage_ms=result[2]['timing_ms'] if self.cfg['r33_enabled'] else None,
+                   runtime_stage_ms=evidence.get('timing_ms'),
+                   channel=evidence.get('channel', 'single'), submap=evidence.get('submap'),
                    pair_wait_ms=ctx['pair_wait_ms'], queue_wait_ms=ctx['queue_wait_ms'],
                    end_to_end_ms=(wall-ctx['pair_wall'])*1000., wall_match_ms=(wall-ctx['started'])*1000.)
         self.publish_state(state)
