@@ -57,6 +57,15 @@ class Decisions(unittest.TestCase):
         self.assertFalse(out['localization_valid'])
         self.assertEqual(out['reason'], 'longitudinal_budget_exhausted')
 
+    def test_ambiguous_scan_can_only_bridge_a_consistent_sequence(self):
+        self.assertEqual(self.scan(0)['confirmations'], 1)
+        out = self.scan(1, competitor=.004)
+        self.assertEqual(out['reason'], 'confirming_ambiguous_pair')
+        self.assertFalse(out['localization_valid'])
+        out = self.scan(2, competitor=.003)
+        self.assertFalse(out['accepted'])
+        self.assertTrue(self.scan(3)['accepted'])
+
     def test_stale_tracking_dispatch_cannot_overwrite_guard_failure(self):
         for i in range(3):
             self.scan(i)
@@ -81,6 +90,18 @@ class Decisions(unittest.TestCase):
         self.assertEqual(self.c.check_propagation((150, .07, .95, .068)), '')
         self.assertEqual(self.c.check_propagation((40, .01, .99, .02)),
                          'propagation_geometry_insufficient')
+
+    def test_lease_expires_on_either_clock_without_more_matches(self):
+        for clock in ('measurement', 'wall'):
+            self.setUp()
+            for i in range(3):
+                self.scan(i)
+            last = self.c.last_valid
+            wall = self.c.valid_wall
+            out = self.c.tick(last + (1_260_000_000 if clock=='measurement' else 0),
+                              wall + (1.26 if clock=='wall' else 0.))
+            self.assertFalse(out['localization_valid'])
+            self.assertEqual(out['reason'], 'observation_expired')
 
 
 if __name__ == '__main__':

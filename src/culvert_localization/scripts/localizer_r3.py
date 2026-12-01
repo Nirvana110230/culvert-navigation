@@ -437,6 +437,10 @@ class R3Localizer(Localizer):
         return p
 
     def publish_state(self, state):
+        if self.cfg['r33_enabled'] and state['localization_valid'] and self.core.lease_expired(
+                self.ros_now, time.monotonic()):
+            self.core.worker_stopped('observation_expired')
+            state = self.core.snapshot()
         fields = dict(state, measurement_clock_ns=self.ros_now, monotonic_ns=time.monotonic_ns(),
                       map_epoch=self.epoch, clock_status=self.clock_status, source_frame=self.source,
                       local_world_frame=self.world, map_issue=self.map_issue, entry_issue=self.seed_issue,

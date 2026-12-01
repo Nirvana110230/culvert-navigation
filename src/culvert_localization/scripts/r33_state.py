@@ -75,10 +75,18 @@ class R33State(LocalizationState):
 
     def tick(self, now_ns, wall_s, stream_ok=True, pending_stamp=None):
         snapshot = super().tick(now_ns, wall_s, stream_ok, pending_stamp)
-        if self.trusted and (self.state != 'TRACKING' or not stream_ok):
-            self.worker_stopped(self.reason)
+        if self.trusted and not stream_ok:
+            self.worker_stopped('input_stopped')
+            return self.snapshot()
+        if self.lease_expired(now_ns, wall_s):
+            self.worker_stopped('observation_expired')
             return self.snapshot()
         return snapshot
+
+    def lease_expired(self, now_ns, wall_s):
+        return bool(self.trusted and
+                    (now_ns-self.last_valid >= round(self.g.validity_s*NS) or
+                     wall_s-self.valid_wall >= self.g.validity_s))
 
     def check_propagation(self, evidence):
         samples, cost, hit, alternative = evidence
@@ -135,25 +143,33 @@ class R33State(LocalizationState):
         if not rows:
             self.reject('unobservable_or_excessive_correction')
             return self.snapshot()
-        rows.sort(key=lambda row: row['brief']['held_cost_m'])
-        best = rows[0]
-        b = best['brief']
-        if (b['held_count'] < 50 or b['held_hit20'] < .80 or b['held_cost_m'] > .11 or
-                best['inlier_ratio'] < .80 or best['rmse'] > .10 or b.get('cell_coverage', 0.) < .40):
+        rows = [r for r in rows if self._held_geometry(r)]
+        if not rows:
             self.reject('insufficient_heldout_geometry')
             return self.snapshot()
-        if (b['held_peer_margin_m'] is not None and b['held_peer_margin_m'] < .012 or
-                b['held_along_margin_m'] < -.012):
+        rows.sort(key=lambda row: row['brief']['held_cost_m'])
+        best = rows[0]
+        if not tracking and self.trial:
+            near = best['brief']['held_cost_m'] + .012
+            continuing = next((r for r in rows if r['brief']['held_cost_m'] <= near and
+                               self._sequence_consistent(r, local, stamp)), None)
+            if continuing:
+                best = continuing
+            else:
+                self._clear_trial()
+        b = best['brief']
+        peer_margin = b['held_peer_margin_m']
+        ambiguous = peer_margin is not None and peer_margin < .012
+        if (b['held_along_margin_m'] < -.012 or (ambiguous and
+                (tracking or not self.trial or peer_margin < -.012))):
             self.reject('ambiguous_places')
             return self.snapshot()
-        strong = (not b['weak_axes'] and b['held_along_margin_m'] >= .012 and
+        strong = (not ambiguous and not b['weak_axes'] and b['held_along_margin_m'] >= .012 and
                   b['held_near_along_margin_m'] >= .012)
         best.update(stamp=stamp, local=local.copy(), odometry=sample, aliases=[best['id']])
         old = self.last_trusted
         if tracking and old and old['odometry']['chain'] == sample['chain']:
             return self._follow(best, old, strong, wall)
-        if self.trial and not self._sequence_consistent(best, local, stamp):
-            self._clear_trial()
         if self.trial is None:
             if not strong:
                 self.reject('new_place_longitudinal_ambiguity')
@@ -163,11 +179,17 @@ class R33State(LocalizationState):
         self.trial, self.confirm_last_wall, self.candidate = best, wall, best
         self.votes += 1
         self.trial_strong += int(strong)
-        if self.votes < 3 or self.trial_strong < 2:
-            self.reason = 'confirming_new_place'
+        if self.votes < 3 or self.trial_strong < 2 or not strong:
+            self.reason = 'confirming_ambiguous_pair' if ambiguous else 'confirming_new_place'
             return self.snapshot()
-        self.longitudinal_uncertainty = 0. if strong else .05
+        self.longitudinal_uncertainty = 0.
         return self._accept(best, wall, 'confirmed_new_place')
+
+    @staticmethod
+    def _held_geometry(row):
+        b = row['brief']
+        return (b['held_count'] >= 50 and b['held_hit20'] >= .80 and b['held_cost_m'] <= .11 and
+                row['inlier_ratio'] >= .80 and row['rmse'] <= .10 and b.get('cell_coverage', 0.) >= .40)
 
     def _follow(self, row, old, strong, wall):
         b = row['brief']
