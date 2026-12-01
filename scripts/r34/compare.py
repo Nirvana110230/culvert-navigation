@@ -94,7 +94,11 @@ def figures(table, baseline, candidate, folder):
     for i, (row, color) in enumerate(zip(table, colors)):
         bar = ax.bar(x + (i-1.5)*.18, [100*row[k] for k in keys], width=.18, color=color, label=row['version'])
         if i == len(table)-1:
-            ax.bar_label(bar, fmt='%.1f', padding=3, color=color, fontsize=9)
+            for patch, goal in zip(bar, targets):
+                value = patch.get_height()
+                y = max(value+1.5, goal+1.5) if abs(value-goal) < 5. else value+1.5
+                ax.text(patch.get_x()+patch.get_width()/2, y, f'{value:.1f}', ha='center',
+                        va='bottom', color=color, fontsize=9)
     for j, goal in enumerate(targets):
         ax.hlines(goal, j-.37, j+.37, color='#855332', linestyles='dashed', linewidth=1.25,
                   label=('基础目标' if chinese else 'Target') if j == 0 else None)

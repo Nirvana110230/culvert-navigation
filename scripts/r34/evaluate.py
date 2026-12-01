@@ -52,7 +52,11 @@ def analyze(run, out, r4_scripts, score_native):
         publications = list(csv.DictReader(stream))
     clock = sorted({int(r['measurement_clock_ns']) for r in publications
                     if first <= int(r['measurement_clock_ns']) <= last})
-    gap = max(b-a for a, b in pairwise([first, *clock, last]))
+    if not clock:
+        raise ValueError('missing_published_state_capture')
+    # The first positive clock/status can arrive after the first stored IMU.
+    # Coverage still starts at that IMU and treats the startup prefix as invalid.
+    gap = max(b-a for a, b in pairwise([*clock, last]))
     if gap > 1.05*ns:
         raise ValueError(f'incomplete_published_state_capture: {gap/ns:.3f} seconds')
     old = runpy.run_path(str(ROOT/'scripts/r33/evaluate.py'))
@@ -66,6 +70,8 @@ def analyze(run, out, r4_scripts, score_native):
     with (run/'localization.jsonl').open(encoding='utf-8') as stream:
         events = [json.loads(line) for line in stream]
     matches = [row for row in events if row['kind'] == 'match']
+    if any(r['accepted'] and r['measurement_clock_ns'] < clock[0] for r in matches):
+        raise ValueError('published_state_capture_started_after_first_fix')
     submits = {r['stamp_ns']: r for r in events if r['kind'] == 'submit'}
     accepted = {r['stamp_ns']: r['channel'] for r in matches if r['accepted']}
     enhanced = {r['stamp_ns']: r for r in matches if r['channel'] == 'submap'}
@@ -154,6 +160,7 @@ def analyze(run, out, r4_scripts, score_native):
         causal_violations=violations, cross_process_capture_notes=weak,
         fit_or_confirmation_rows_audited=len(audit),
         max_published_state_gap_s=gap/NS,
+        first_observed_heartbeat_delay_s=(clock[0]-first)/NS,
         queue_wait_ms=stats(r['queue_wait_ms'] for r in matches),
         input_and_drop_counts=dict(Counter(r['reason'] for r in events if r['kind'] in ('drop', 'input_reject'))),
         audit_windows={k: intervals(states, [(site+round(lo*NS),site+round(hi*NS))])
