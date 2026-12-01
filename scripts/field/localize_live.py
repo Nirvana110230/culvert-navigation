@@ -19,7 +19,8 @@ class FieldLocalizer(R3Localizer):
         return SetParametersResult(successful=False, reason='field session uses fixed map and entry')
 
     def subscribe_measurement_clock(self):
-        self.measurement = MeasurementClock(round(self.cfg['stream_timeout_s'] * 1e9))
+        self.measurement = MeasurementClock(round(self.cfg['stream_timeout_s'] * 1e9),
+                                            round(self.cfg['max_future_s'] * 1e9))
         self.create_subscription(Imu, '/livox/imu', self.imu_time,
                                  QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
 
@@ -37,10 +38,10 @@ class FieldLocalizer(R3Localizer):
             if state != 'running':
                 self.discard(state)
                 if self.clock_latched:
-                    self.core.invalidate_clock()
+                    self.core.invalidate_clock(state)
                 elif self.core.trusted:
                     self.core.worker_stopped(state)
-            self.event('clock', state)
+            self.event('clock', state, clock_input=self.measurement.diagnostic())
         return state
 
 

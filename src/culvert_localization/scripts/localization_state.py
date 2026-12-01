@@ -304,9 +304,9 @@ class LocalizationState:
         self._lose(reason)
         self.auto_eligible = False
 
-    def invalidate_clock(self):
+    def invalidate_clock(self, reason='clock_rollback_restart_required'):
         self.rollback = True
-        self._lose('clock_rollback_restart_required')
+        self.invalidate(reason)
 
     def reject(self, reason):
         """A whole frame group failed, after transport/age validation."""
