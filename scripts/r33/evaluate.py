@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 
-def analyze(run, out, r4_script_dir):
+def analyze(run, out, r4_script_dir, score_native=False):
     sys.path.insert(0, str(r4_script_dir))
     from r4_data import (COMPARISON, E, MAP_SHA, NS, Regions, coverage, health_timeline,
                          interpolate, intervals, local_poses, read, read_csv, reference, route_coverage,
@@ -70,9 +70,13 @@ def analyze(run, out, r4_script_dir):
         miss = fixed[:3, 3]-expected_pose[:3, 3]
         online_along = fixed[:2, 3]-entry_pose[:2, 3]
         jump = np.linalg.norm(miss)
-        row = dict(field_s=(stamp-site)/NS, region=section, reference_gap_m=jump, ref_z_m=miss[2],
+        winner = next(c for c in e['candidates'] if c['id']==e['candidate_id'])
+        row = dict(stamp_ns=stamp, field_s=(stamp-site)/NS, region=section, reference_gap_m=jump, ref_z_m=miss[2],
                    ref_along_m=float(miss[:2]@axis) if axis is not None else None,
                    entry_to_map_along_m=float(online_along@axis) if axis is not None else None,
+                   bounded_longitudinal=e['reason']=='confirmed_with_bounded_longitudinal_odometry',
+                   held_along_margin_m=winner.get('held_along_margin_m'),
+                   held_cost_m=winner.get('held_cost_m'),
                    map_x=fixed[0, 3], map_y=fixed[1, 3], map_z=fixed[2, 3],
                    reference_x=expected_pose[0, 3], reference_y=expected_pose[1, 3])
         if jump > 2.:
@@ -82,6 +86,8 @@ def analyze(run, out, r4_script_dir):
     for name, metrics in regional.items():
         group = [r for r in pos if r['region'] == name]
         metrics.update(ratio=metrics['valid_s']/metrics['total_s'], updates=len(group),
+                       bounded_longitudinal_updates=sum(r['bounded_longitudinal'] for r in group),
+                       held_along_margin_m=stats(r['held_along_margin_m'] for r in group),
                        ref_distance_m=stats(r['reference_gap_m'] for r in group),
                        along_reference_abs_m=stats(abs(r['ref_along_m']) for r in group if r['ref_along_m'] is not None),
                        along_entry_abs_m=stats(abs(r['entry_to_map_along_m']) for r in group if r['entry_to_map_along_m'] is not None))
@@ -94,6 +100,9 @@ def analyze(run, out, r4_script_dir):
     cases = read(E/'case_search.json')
     case_stamps = np.array([r['stamp_ns'] for r in cases], dtype=np.int64)
     case_imu, case_known = interpolate(local_ns, imu, case_stamps)
+    if score_native:
+        from scene import Scenes, geomscore, voxels
+        scenes = Scenes()
     audits = []
     for c, imu_at, known in zip(cases, case_imu, case_known):
         stamp = c['stamp_ns']
@@ -114,10 +123,20 @@ def analyze(run, out, r4_script_dir):
             yaw = Rotation.from_matrix(pose[:3,:3] @ best[:3,:3].T).as_euler('xyz', degrees=True)[2]
             case.update(xy_gap_m=np.linalg.norm(offset[:2]), z_delta_m=offset[2],
                         pos_gap_m=np.linalg.norm(offset), yaw_delta_deg=yaw, lease_age_s=(stamp-lease)/NS)
+            if score_native:
+                source = scenes.native(c['frame'])
+                radius = np.linalg.norm(source, axis=1)
+                hold = voxels(source[(np.arange(len(source)) % 3 == 0) & (radius > .4) & (radius < 12.)], .12)
+                score = geomscore(scenes.tree, hold, pose)
+                case.update(native_output_cost_m=score['cost'], native_output_hit20=score['hit20'])
         audits.append(case)
     write_csv(out/'native_case_audit.csv', audits)
     ages = [(int(h['measurement_clock_ns'])-int(h['last_valid_stamp_ns']))/NS for h in heart
             if h['localization_valid']=='True' and h['last_valid_stamp_ns']]
+    invalid_valid_flags = [dict(stamp_ns=int(h['measurement_clock_ns']), last_valid=int(h['last_valid_stamp_ns']),
+                                valid_until_ns=int(h['valid_until_ns'])) for h in heart
+                           if h['localization_valid']=='True' and
+                           int(h['measurement_clock_ns']) >= int(h['valid_until_ns'])]
     supported = [c for c in audits if c['valid'] and c['alternative_cost_m'] is not None and
                  c['alternative_cost_m']-c['best_cost_m'] >= .025]
     disputed = [c for c in supported if c['xy_gap_m'] > .30 or
@@ -126,6 +145,10 @@ def analyze(run, out, r4_script_dir):
                     epoch=r['epoch'], generation=r['generation'], detail=r.get('detail'))
                for r in events if r['kind'] in ('worker_error','worker_reloaded')]
     times = lambda key, rows: stats(r.get(key) for r in rows)
+    stages = {phase: {k:stats(r['runtime_stage_ms'][k] for r in matches if r.get('runtime_stage_ms') and
+                              (r['submitted_state']=='TRACKING') == (phase=='tracking'))
+                      for k in ('search_and_split','worker_rpc','heldout')}
+              for phase in ('tracking','search')}
     summary = dict(bag=coverage(spans), moving=intervals(spans, active), regional=regional, named_windows=scope,
                    groups=len(matches), accepted=len(accepted), first_valid_from_source_s=(
                        (accepted[0]['measurement_clock_ns']-local0)/NS if accepted else None),
@@ -144,7 +167,9 @@ def analyze(run, out, r4_script_dir):
                    e2e_ms=times('end_to_end_ms',matches), tracking_ms=times('end_to_end_ms',
                        [r for r in matches if r['submitted_state']=='TRACKING']),
                    search_ms=times('end_to_end_ms',[r for r in matches if r['submitted_state']!='TRACKING']),
+                   runtime_stages_ms=stages,
                    result_age_s=times('result_age_s',accepted), heartbeat_measurement_age_s=stats(ages),
+                   expired_lease_valid_flags=invalid_valid_flags,
                    front={k:front[k] for k in ('source_exact_pairs','adapter_exact_output_triples','processes',
                             'system_cpu_percent','max_thermal_zone_c','mem_available_mib','processing_periodic_snapshot',
                             'raw_mapper_input_counts','validation','diagnostics')})
@@ -156,5 +181,6 @@ if __name__ == '__main__':
     parser.add_argument('run',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--r4-scripts',type=Path,required=True)
+    parser.add_argument('--score-native',action='store_true')
     args=parser.parse_args()
-    analyze(args.run,args.output,args.r4_scripts)
+    analyze(args.run,args.output,args.r4_scripts,args.score_native)
