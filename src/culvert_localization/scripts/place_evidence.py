@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -32,6 +33,35 @@ def pose_separated(a, b, distance=.75, angle=12.):
             np.trace(a[:3, :3].T @ b[:3, :3]) <= 1 + 2 * math.cos(math.radians(angle)))
 
 
+class CoarseDistance:
+    """Bounded voxel distance lookup for ranking only."""
+    cell = .20
+    cutoff = .42
+
+    def __init__(self, target):
+        self.origin = np.floor(target.min(axis=0)/self.cell).astype(np.int32)-2
+        high = np.ceil(target.max(axis=0)/self.cell).astype(np.int32)+2
+        self.shape = high-self.origin+1
+        if math.prod(self.shape) > 24_000_000:
+            raise ValueError('prior_too_large_for_coarse_distance_grid')
+        empty = np.ones(tuple(self.shape), dtype=bool)
+        coords = np.rint(target/self.cell).astype(np.int32)-self.origin
+        empty[tuple(coords.T)] = False
+        del coords
+        distance = distance_transform_edt(empty)
+        distance *= self.cell
+        np.minimum(distance, self.cutoff, out=distance)
+        distance *= 255/self.cutoff
+        self.distance = distance.astype(np.uint8)
+
+    def query(self, xyz):
+        indices = np.rint(xyz/self.cell).astype(np.int32)-self.origin
+        inside = np.all((indices >= 0) & (indices < self.shape), axis=-1)
+        cost = np.full(inside.shape, self.cutoff, dtype=np.float32)
+        cost[inside] = self.distance[tuple(indices[inside].T)] * np.float32(self.cutoff/255)
+        return cost
+
+
 class PlaceEvidence:
     """The search uses only prior poses and current observations.
 
@@ -44,7 +74,7 @@ class PlaceEvidence:
                 raise ValueError('place_index_input_checksum_mismatch')
         target = xyz_pcd(map_path)
         self.tree = cKDTree(target)
-        self.coarse = cKDTree(voxel_points(target, .22, len(target)))
+        self.coarse = CoarseDistance(target)
         trajectory = np.loadtxt(trajectory_path, ndmin=2)
         if trajectory.shape[1] != 8 or not np.isfinite(trajectory).all() or not len(trajectory):
             raise ValueError('invalid_prior_trajectory')
@@ -70,12 +100,11 @@ class PlaceEvidence:
         poses = np.asarray(poses)
         if len(points) < 50:
             return np.full((len(poses), 2), [0.42, 0.])
-        tree = self.coarse if coarse else self.tree
         batches = []
         for offset in range(0, len(poses), 64):
             chunk = poses[offset:offset + 64]
             xyz = np.einsum('pj,nij->npi', points, chunk[:, :3, :3]) + chunk[:, None, :3, 3]
-            d = tree.query(xyz, distance_upper_bound=.42)[0]
+            d = self.coarse.query(xyz) if coarse else self.tree.query(xyz, distance_upper_bound=.42)[0]
             batches.append(np.column_stack((np.minimum(.42, d).mean(axis=1), (d < .20).mean(axis=1))))
         return np.vstack(batches)
 
@@ -123,7 +152,7 @@ class PlaceEvidence:
                 break
         return selected
 
-    def verify(self, held, pose, peers, axis_deg):
+    def verify(self, held, pose, peers, axis_deg, tracking_seed=None):
         axes = np.r_[np.cos(np.radians(axis_deg)), np.sin(np.radians(axis_deg)), 0.]
         shifts = np.array([-.5, .5, -1., 1., -2., 2., -4., 4., -8., 8., -16., 16.])
         offsets = np.repeat(pose[None], len(shifts), axis=0)
@@ -132,11 +161,17 @@ class PlaceEvidence:
         scores = self.scores([pose, *offsets, *compared], held)
         cost, hit = scores[0]
         long = scores[1:1 + len(shifts), 0]
-        return dict(held_count=len(held), held_cost_m=float(cost), held_hit20=float(hit),
-                    held_near_along_margin_m=float(min(long[:2]) - cost),
-                    held_along_margin_m=float(min(long) - cost),
-                    held_peer_margin_m=float(min(scores[1 + len(shifts):, 0]) - cost) if compared else None,
-                    held_along_best_shift_m=float(shifts[np.argmin(long)]))
+        evidence = dict(held_count=len(held), held_cost_m=float(cost), held_hit20=float(hit),
+                        held_near_along_margin_m=float(min(long[:2]) - cost),
+                        held_along_margin_m=float(min(long) - cost),
+                        held_peer_margin_m=float(min(scores[1 + len(shifts):, 0]) - cost) if compared else None,
+                        held_along_best_shift_m=float(shifts[np.argmin(long)]))
+        if tracking_seed is not None:
+            projected = pose.copy()
+            projected[:3, 3] -= ((pose[:3, 3]-tracking_seed[:3, 3]) @ axes) * axes
+            cost, hit = self.scores([projected], held)[0]
+            evidence.update(projected_cost_m=float(cost), projected_hit20=float(hit))
+        return evidence
 
     def guard(self, points, pose):
         r = np.linalg.norm(points, axis=1)

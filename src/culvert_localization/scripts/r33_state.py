@@ -49,6 +49,12 @@ class R33State(LocalizationState):
         self.source, self.backend, self.cue = source, backend, cue
         self.reason = 'worker_reloaded_waiting_for_new_scan'
 
+    def recover(self, entries, cue_id, now_ns=None, wall_s=None):
+        super().recover(entries, cue_id, now_ns, wall_s)
+        self.last_trusted = None
+        self.last_valid, self.valid_wall = 0, None
+        self.longitudinal_uncertainty = 0.
+
     def reject(self, reason):
         if self.trusted and reason in ('match_timeout', 'incomplete_candidate_group', 'queue_time_budget',
                                        'stale_stamp', 'gicp_not_converged'):
@@ -178,7 +184,8 @@ class R33State(LocalizationState):
         transverse = float(np.linalg.norm(residual - along*axis))
         b.update(motion_residual_m=distance, motion_residual_deg=angle,
                  along_innovation_m=along, transverse_innovation_m=transverse, longitudinal_observed=strong)
-        if (distance > min(self.g.step_cap_m, self.g.step_floor_m + self.g.step_rate_mps*dt) or
+        observable_innovation = distance if strong else transverse
+        if (observable_innovation > min(self.g.step_cap_m, self.g.step_floor_m + self.g.step_rate_mps*dt) or
                 angle > min(self.g.angle_cap_deg, self.g.angle_floor_deg + self.g.angle_rate_dps*dt)):
             self.reject('local_motion_disagreement')
             return self.snapshot()
@@ -188,7 +195,9 @@ class R33State(LocalizationState):
                 return self.snapshot()
             self.longitudinal_uncertainty += .035*(row['odometry']['path'] - old['odometry']['path']) + .004*dt
             b['longitudinal_uncertainty_m'] = self.longitudinal_uncertainty
-            if self.longitudinal_uncertainty > .22 or abs(along) > .14:
+            if (self.longitudinal_uncertainty > .22 or abs(along) > .35 or
+                    b['projected_hit20'] < .80 or b['projected_cost_m'] > .11 or
+                    b['projected_cost_m'] - b['held_cost_m'] > .010):
                 self.reject('longitudinal_budget_exhausted')
                 return self.snapshot()
             row['pose'][:3, 3] -= along*axis

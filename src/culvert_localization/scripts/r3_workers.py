@@ -81,6 +81,7 @@ class MapWorkers:
         for worker in self.sessions.values():
             worker.close()
         self.sessions.clear()
+        self.native_generations.clear()
 
     def load(self, plan, abort, limit, rebuild=False):
         if rebuild:
@@ -118,6 +119,7 @@ class MapWorkers:
                          scan_fingerprint=fingerprint, **{'map_'+k: ctx['primary'][k] for k in MAP_KEYS})
         geometry = ctx.get('geometry')
         evidence = None
+        started = time.monotonic()
         if geometry:
             train, held = geometry.split(selected)
             checked = geometry.seeds({k: np.asarray(v) for k, v in ctx['predictions'].items()}, train, ctx['global_search']) if ctx['search'] else [
@@ -126,22 +128,29 @@ class MapWorkers:
                             competitors=checked, verified={})
             ctx = dict(ctx, predictions=evidence['solved'], points=train,
                        bindings={name: ctx['primary'] for name in evidence['solved']})
+        prepared = time.monotonic()
         # The worker finishes reading before replying. Each live group owns its file.
         with TemporaryDirectory(prefix="culvert_r3_scan_", dir="/dev/shm") as directory:
             scan = Path(directory)/"source.pcd"
             write_scan(scan, ctx['points'])
             replies = self._match_candidates(ctx, abort, scan)
         if geometry:
+            solved = time.monotonic()
             from corridor_geometry import local_axis
             accepted = {name: np.asarray(r['T_target_source']) for name, r in replies.items() if r.get('accepted')}
             for name, pose in accepted.items():
                 info = np.asarray(replies[name]['quality']['H_xy_scaled_yaw'])
-                direction = local_axis(info, pose, ctx['atlas'])['target_axis_deg']
+                seed = np.asarray(evidence['solved'][name])
+                direction = local_axis(info, seed, ctx['atlas'])['target_axis_deg']
                 peers = [p for k, p in accepted.items() if k != name] + evidence['competitors']
                 # Nearby coarse starts belong to the same basin as a solved
                 # pose. Compare them only if they remain spatially distinct.
-                evidence['verified'][name] = geometry.verify(held, pose, peers, direction)
+                evidence['verified'][name] = geometry.verify(held, pose, peers, direction,
+                    tracking_seed=seed if not ctx['search'] else None)
             del evidence['competitors']
+            evidence['timing_ms'] = dict(search_and_split=1000*(prepared-started),
+                                        worker_rpc=1000*(solved-prepared),
+                                        heldout=1000*(time.monotonic()-solved))
             return replies, fingerprint, evidence
         return replies, fingerprint
 
@@ -167,6 +176,7 @@ class MapWorkers:
             if self.restartable:
                 if reply.get('generation') != native:
                     raise RuntimeError('worker_generation_mismatch')
+                reply['native_generation'] = native
                 reply['generation'] = binding['generation']
             replies[name] = reply
         return replies

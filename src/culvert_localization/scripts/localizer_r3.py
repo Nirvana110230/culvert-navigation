@@ -216,6 +216,9 @@ class R3Localizer(Localizer):
                 raise ValueError('map_change_requires_reload')
             rows = self.bound_entries(plan)
             self.core.recover(rows, plan['cue_id'], self.ros_now, time.monotonic())
+            if self.cfg['r33_enabled']:
+                self.verified_plan = plan
+                self.guard_revision += 1
             self.discard('new_recovery_cue')
             self.prior, self.seed = None, se3(rows[0]['matrix'])
             self.event('recovery', 'new_entry_cue', cue_id=plan['cue_id'])
@@ -382,6 +385,8 @@ class R3Localizer(Localizer):
         elif self.cfg['r33_enabled']:
             evidence = result[2]
             evidence['guard_revision'] = self.guard_revision
+            old_lease = (self.core.last_trusted, self.core.last_valid, self.core.valid_wall,
+                         self.core.longitudinal_uncertainty)
             state = self.core.observe_checked(ctx, replies, fingerprint, evidence, self.ros_now, wall)
             if state['reason'] == 'result_identity_mismatch':
                 self.restart_worker('worker_result_identity_mismatch', stamp, state['reason'])
@@ -389,6 +394,8 @@ class R3Localizer(Localizer):
             if state['accepted'] and self.last_pair_entry:
                 self.review_propagation(self.last_pair_entry)
                 if not self.core.trusted:
+                    (self.core.last_trusted, self.core.last_valid, self.core.valid_wall,
+                     self.core.longitudinal_uncertainty) = old_lease
                     state = self.core.snapshot()
         else:
             state = self.core.observe(stamp, str(stamp), ctx['local'], replies, self.ros_now, wall,
@@ -418,6 +425,7 @@ class R3Localizer(Localizer):
                    submitted_state=ctx['submitted_state'],result_max_age_s=age_limit,result_age_s=(self.ros_now-stamp)/1e9,
                    scan_fingerprint=fingerprint, input_path=str(Path(path.parent.name)/path.name) if path else None,
                    input_points=ctx['input_points'], submitted_points=len(ctx['points']),
+                   runtime_stage_ms=result[2]['timing_ms'] if self.cfg['r33_enabled'] else None,
                    pair_wait_ms=ctx['pair_wait_ms'], queue_wait_ms=ctx['queue_wait_ms'],
                    end_to_end_ms=(wall-ctx['pair_wall'])*1000., wall_match_ms=(wall-ctx['started'])*1000.)
         self.publish_state(state)

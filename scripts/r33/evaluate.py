@@ -99,7 +99,7 @@ def analyze(run, out, r4_script_dir):
         stamp = c['stamp_ns']
         idx = bisect_right(sample_ns, stamp)-1
         pub = samples[idx][1]
-        case = dict(frame=c['frame'], field_s=c['field_s'], region=c['region'],
+        case = dict(frame=c['frame'], field_s=c['field_s'], region=c['region'], reference_label=c['label'],
                     best_cost_m=c['best']['cost'], alternative_cost_m=(c.get('alternative') or {}).get('cost'),
                     reason=pub['reason'])
         lease = int(pub['last_valid_stamp_ns'] or 0)
@@ -116,6 +116,12 @@ def analyze(run, out, r4_script_dir):
                         pos_gap_m=np.linalg.norm(offset), yaw_delta_deg=yaw, lease_age_s=(stamp-lease)/NS)
         audits.append(case)
     write_csv(out/'native_case_audit.csv', audits)
+    ages = [(int(h['measurement_clock_ns'])-int(h['last_valid_stamp_ns']))/NS for h in heart
+            if h['localization_valid']=='True' and h['last_valid_stamp_ns']]
+    supported = [c for c in audits if c['valid'] and c['alternative_cost_m'] is not None and
+                 c['alternative_cost_m']-c['best_cost_m'] >= .025]
+    disputed = [c for c in supported if c['xy_gap_m'] > .30 or
+                abs(c['z_delta_m']) > .25 or abs(c['yaw_delta_deg']) > 5.]
     workers = [dict(field_s=(r['measurement_clock_ns']-site)/NS, kind=r['kind'], reason=r['reason'],
                     epoch=r['epoch'], generation=r['generation'], detail=r.get('detail'))
                for r in events if r['kind'] in ('worker_error','worker_reloaded')]
@@ -133,11 +139,12 @@ def analyze(run, out, r4_script_dir):
                    longest_interruption=max(interruptions,key=lambda r:r['duration_s'],default=None),
                    terminal=[r for r in interruptions if not r['recovered']],
                    geometry_gaps_over_2m=len(route_mismatch), geometry_gap_candidates=route_mismatch,
-                   native_cases=audits, replay_rate=front['realized_storage_rate'],
+                   native_cases=audits, native_distinct_valid_cases=len(supported),
+                   native_distinct_disputed_cases=disputed, replay_rate=front['realized_storage_rate'],
                    e2e_ms=times('end_to_end_ms',matches), tracking_ms=times('end_to_end_ms',
                        [r for r in matches if r['submitted_state']=='TRACKING']),
                    search_ms=times('end_to_end_ms',[r for r in matches if r['submitted_state']!='TRACKING']),
-                   result_age_s=times('result_age_s',accepted),
+                   result_age_s=times('result_age_s',accepted), heartbeat_measurement_age_s=stats(ages),
                    front={k:front[k] for k in ('source_exact_pairs','adapter_exact_output_triples','processes',
                             'system_cpu_percent','max_thermal_zone_c','mem_available_mib','processing_periodic_snapshot',
                             'raw_mapper_input_counts','validation','diagnostics')})
