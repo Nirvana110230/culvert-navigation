@@ -70,16 +70,21 @@ class Deadline:
 
 
 class MapWorkers:
-    def __init__(self, binary):
+    def __init__(self, binary, restartable=False):
         self.binary = binary
+        self.restartable = restartable
         self.sessions = {}
+        self.generations = {}
+        self.native_generations = {}
 
     def close(self):
         for worker in self.sessions.values():
             worker.close()
         self.sessions.clear()
 
-    def load(self, plan, abort, limit):
+    def load(self, plan, abort, limit, rebuild=False):
+        if rebuild:
+            self.close()
         # Reuse a live worker for the same target so its generation advances on reload.
         for key in list(self.sessions):
             if key not in plan['maps']:
@@ -89,12 +94,17 @@ class MapWorkers:
             if key not in self.sessions:
                 self.sessions[key] = Server(self.binary)
             worker = self.sessions[key]
+            worker.kill_on_failure = self.restartable
             worker.cancelled = Deadline(abort, limit)
             reply = worker.transact(meta)
             if not (reply.get('ok') is True and type(reply.get('generation')) is int and reply['generation'] > 0 and
                     all(reply.get('map', {}).get(k) == meta[k] for k in (*MAP_KEYS, 'units', 'gravity', 'origin'))):
                 raise ValueError('map_load_failed_' + str(reply.get('reason', 'invalid_load_reply')))
-            loaded[key] = identity(meta, reply['generation'])
+            native = reply['generation']
+            exposed = self.generations.get(key, 0) + 1 if self.restartable else native
+            self.generations[key] = exposed
+            self.native_generations[key] = native
+            loaded[key] = identity(meta, exposed)
         return loaded
 
     def match(self, ctx, abort):
@@ -106,11 +116,34 @@ class MapWorkers:
                          predictions_json=json.dumps(ctx['predictions']), source_frame=ctx['source_frame'],
                          stamp_ns=ctx['stamp'], generation=ctx['primary']['generation'],
                          scan_fingerprint=fingerprint, **{'map_'+k: ctx['primary'][k] for k in MAP_KEYS})
+        geometry = ctx.get('geometry')
+        evidence = None
+        if geometry:
+            train, held = geometry.split(selected)
+            checked = geometry.seeds({k: np.asarray(v) for k, v in ctx['predictions'].items()}, train, ctx['global_search']) if ctx['search'] else [
+                np.asarray(seed) for seed in ctx['predictions'].values()]
+            evidence = dict(solved={f'pose_{i}': pose.tolist() for i, pose in enumerate(checked[:2])},
+                            competitors=checked, verified={})
+            ctx = dict(ctx, predictions=evidence['solved'], points=train,
+                       bindings={name: ctx['primary'] for name in evidence['solved']})
         # The worker finishes reading before replying. Each live group owns its file.
         with TemporaryDirectory(prefix="culvert_r3_scan_", dir="/dev/shm") as directory:
             scan = Path(directory)/"source.pcd"
-            write_scan(scan, selected)
-            return self._match_candidates(ctx, abort, scan), fingerprint
+            write_scan(scan, ctx['points'])
+            replies = self._match_candidates(ctx, abort, scan)
+        if geometry:
+            from corridor_geometry import local_axis
+            accepted = {name: np.asarray(r['T_target_source']) for name, r in replies.items() if r.get('accepted')}
+            for name, pose in accepted.items():
+                info = np.asarray(replies[name]['quality']['H_xy_scaled_yaw'])
+                direction = local_axis(info, pose, ctx['atlas'])['target_axis_deg']
+                peers = [p for k, p in accepted.items() if k != name] + evidence['competitors']
+                # Nearby coarse starts belong to the same basin as a solved
+                # pose. Compare them only if they remain spatially distinct.
+                evidence['verified'][name] = geometry.verify(held, pose, peers, direction)
+            del evidence['competitors']
+            return replies, fingerprint, evidence
+        return replies, fingerprint
 
     def _match_candidates(self, ctx, abort, scan):
         replies = {}
@@ -119,14 +152,21 @@ class MapWorkers:
             if remaining < 1. or abort.is_set():
                 break
             binding = ctx['bindings'][name]
-            worker = self.sessions[target_key(binding)]
+            key = target_key(binding)
+            worker = self.sessions[key]
+            native = self.native_generations[key]
             # Let normal marginal overruns finish and discard the group at its actual deadline.
             # A wedged child also has a hard I/O deadline. Reload is then required.
             worker.cancelled = Deadline(abort, ctx['watchdog'])
             req = dict(op='match', backend=ctx['backend'], threads=ctx['threads'], radius=ctx['radius'],
                        budget_ms=min(ctx['budget_ms'], remaining), stamp_ns=ctx['stamp'], scan_id=str(ctx['stamp']),
                        local=ctx['local'].tolist(), initial=prediction, scan_path=str(scan), source_frame=ctx['source_frame'],
-                       generation=binding['generation'], map_id=binding['id'], version=binding['version'],
+                       generation=native, map_id=binding['id'], version=binding['version'],
                        sha256=binding['sha256'], target_frame=binding['frame'])
-            replies[name] = worker.transact(req)
+            reply = worker.transact(req)
+            if self.restartable:
+                if reply.get('generation') != native:
+                    raise RuntimeError('worker_generation_mismatch')
+                reply['generation'] = binding['generation']
+            replies[name] = reply
         return replies

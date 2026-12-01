@@ -390,8 +390,8 @@ class LocalizationState:
                     T_map_W=self.trusted['correction'].tolist() if valid else None,
                     T_map_source=self.trusted['pose'].tolist() if valid else None)
 
-    def _inspect(self, name, response, local, predicted, submitted, stamp, scan_id):
-        e = self.entries[name]
+    def _inspect(self, name, response, local, predicted, submitted, stamp, scan_id, entry=None):
+        e = self.entries[name] if entry is None else entry
         b = e['target']
         expected = dict(generation=b['generation'], stamp_ns=stamp, scan_id=scan_id, map_id=b['id'],
                         map_version=b['version'], map_sha256=b['sha256'], target_frame=b['frame'],

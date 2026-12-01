@@ -93,6 +93,7 @@ class Server:
         self.binary = binary
         self.process = None
         self.cancelled = threading.Event()
+        self.kill_on_failure = False
 
     def close(self):
         p, self.process = self.process, None
@@ -146,5 +147,7 @@ class Server:
             json.dumps(reply, allow_nan=False)
             return reply
         except Exception:
+            if self.kill_on_failure and p.poll() is None:
+                p.kill()
             self.close()
             raise

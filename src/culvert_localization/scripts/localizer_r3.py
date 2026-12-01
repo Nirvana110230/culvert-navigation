@@ -44,7 +44,8 @@ class R3Localizer(Localizer):
                         pair_timeout_s=.25, stream_timeout_s=.75, max_stamp_age_s=.75, group_max_stamp_age_s=1.10,
                         max_future_s=.10,
                         queue_limit=8, record_path='', save_inputs=False, server_path='',
-                        map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='')
+                        map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='',
+                        r33_enabled=False, prior_trajectory='', prior_trajectory_sha='', ready_file='')
         self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         cfg = self.cfg
         limits = {'match_hz': (.1, 20), 'threads': (1, 8), 'radius': (.1, 200), 'budget_ms': (1, 10000),
@@ -69,7 +70,13 @@ class R3Localizer(Localizer):
             self.extrinsic = se3(json.loads(cfg['imu_from_lidar_json']))
         options = {f.name: self.declare_parameter(f.name, f.default).value for f in fields(Gates)
                    if f.name not in ('max_age_s', 'group_max_age_s', 'max_future_s')}
-        self.core = LocalizationState(Gates(**options,max_age_s=cfg['max_stamp_age_s'],
+        core_type = LocalizationState
+        if cfg['r33_enabled']:
+            from r33_state import R33State
+            core_type = R33State
+            if self.mode != 'A' or self.extrinsic is None or not cfg['prior_trajectory'] or not cfg['prior_trajectory_sha']:
+                raise ValueError('r33_requires_fixed_primary_and_imu_lidar')
+        self.core = core_type(Gates(**options,max_age_s=cfg['max_stamp_age_s'],
                                            group_max_age_s=cfg['group_max_stamp_age_s'],max_future_s=cfg['max_future_s']))
         if cfg['save_inputs'] and not cfg['record_path']:
             raise ValueError('save_inputs_requires_new_record_path')
@@ -79,7 +86,9 @@ class R3Localizer(Localizer):
             self.input_dir.mkdir()
         binary = cfg['server_path'] or str(Path(get_package_prefix('culvert_registration')) /
                                            'lib/culvert_registration/registration_server')
-        self.workers = MapWorkers(binary)
+        self.workers = MapWorkers(binary, restartable=cfg['r33_enabled'])
+        self.geometry = self.last_pair_entry = self.verified_plan = None
+        self.retry_at = self.retry_count = self.guard_revision = 0
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='r3_registration')
         self.abort = threading.Event()
         self.job = self.pending_load = self.latest = self.meta = self.generation = self.seed = self.prior = None
@@ -120,6 +129,9 @@ class R3Localizer(Localizer):
 
     def load(self):
         self.abort.set()
+        self.geometry = self.last_pair_entry = self.verified_plan = None
+        self.retry_at = self.retry_count = 0
+        self.guard_revision += 1
         self.discard('map_changed')
         self.epoch += 1
         self.core.reset('map_changed')
@@ -131,8 +143,12 @@ class R3Localizer(Localizer):
             self.pending_load = self.configured()
             self.core.atlas = (WallAtlas(self.cfg['corridor_atlas'],self.pending_load['primary']['sha256'])
                                if self.cfg['corridor_atlas'] else None)
+            if self.cfg['r33_enabled']:
+                if len(self.pending_load['maps']) != 1:
+                    raise ValueError('r33_requires_one_fixed_map')
+                self.verified_plan = self.pending_load
         except (OSError, KeyError, TypeError, ValueError) as exc:
-            self.pending_load = None
+            self.pending_load = self.verified_plan = None
             self.map_issue = str(exc)[:160]
             self.core.reset(self.map_issue)
             self.event('map', self.map_issue)
@@ -146,10 +162,50 @@ class R3Localizer(Localizer):
             self.core.note_pair(entry['stamp'], entry['data']['pose'], time.monotonic())
             if self.core.anchor is None:
                 self.core.predictions(entry['data']['pose'])
+            if self.cfg['r33_enabled'] and (not self.last_pair_entry or entry['stamp'] > self.last_pair_entry['stamp']):
+                self.last_pair_entry = entry
+                self.review_propagation(entry)
             if self.core.state != previous:
                 state = self.core.snapshot()
                 self.event('transition', state['reason'], entry['stamp'], **self.record_fields(state))
                 self.publish_state(state)
+
+    def review_propagation(self, entry):
+        if not self.core.trusted or not self.geometry or entry['stamp'] <= self.core.last_valid:
+            return
+        latest = entry['data']
+        pose = self.core.trusted['correction'] @ latest['pose']
+        scores = self.geometry.guard(latest['scan'], pose)
+        reason = self.core.check_propagation(scores)
+        if reason:
+            self.guard_revision += 1
+            self.core.worker_stopped(reason)
+            self.event('propagation', reason, entry['stamp'], samples=scores[0], cost_m=scores[1],
+                       hit20=scores[2], alternative_cost_m=scores[3], last_valid_stamp_ns=self.core.last_valid)
+
+    def restart_worker(self, reason, stamp, detail):
+        self.abort.set()
+        self.discard(reason)
+        self.epoch += 1
+        self.guard_revision += 1
+        self.meta = self.generation = self.bindings = None
+        self.last_pair_entry = None
+        self.map_issue = 'worker_reloading'
+        self.core.worker_stopped(self.map_issue)
+        self.retry_count += 1
+        self.retry_at = time.monotonic() + min(4., .2 * 2 ** min(self.retry_count - 1, 5))
+        self.pending_load = self.verified_plan
+        self.event('worker_error', reason, stamp, detail=detail, retry=self.retry_count)
+        self.publish_state(self.core.snapshot())
+
+    def load_workers(self, plan, deadline, rebuild):
+        geometry = self.geometry
+        if self.cfg['r33_enabled'] and geometry is None:
+            from place_evidence import PlaceEvidence
+            meta = plan['primary']
+            geometry = PlaceEvidence(meta['path'], meta['sha256'], self.cfg['prior_trajectory'],
+                                     self.cfg['prior_trajectory_sha'], self.extrinsic)
+        return self.workers.load(plan, self.abort, deadline, rebuild=rebuild), geometry
 
     def recover(self, request, response):
         try:
@@ -202,12 +258,13 @@ class R3Localizer(Localizer):
                     self.core.no_result('match_timeout',ctx['stamp'])
                     self.publish_state(self.core.snapshot())
                 self.event('deadline', 'match_timeout', ctx['stamp'], result_epoch=self.job[1])
-        if not self.job and self.pending_load:
+        if not self.job and self.pending_load and wall >= self.retry_at:
             plan, self.pending_load = self.pending_load, None
             self.abort = threading.Event()
             deadline = wall+self.cfg['map_load_timeout_s']
-            future = self.pool.submit(self.workers.load, plan, self.abort, deadline)
-            self.job = ('load', self.epoch, self.token, future, dict(plan=plan, deadline=deadline))
+            rebuild = self.retry_count > 0
+            future = self.pool.submit(self.load_workers, plan, deadline, rebuild)
+            self.job = ('load', self.epoch, self.token, future, dict(plan=plan, deadline=deadline, rebuild=rebuild))
         if not self.job and self.latest and wall-self.last_submit >= 1./self.cfg['match_hz']:
             entry, self.latest = self.latest, None
             self.submit(entry, wall)
@@ -217,7 +274,9 @@ class R3Localizer(Localizer):
 
     def submit(self, entry, wall):
         stamp, local = entry['stamp'], entry['data']['pose']
-        limit = self.cfg['group_budget_ms'] if len(self.core.required_ids()) > 1 else self.cfg['budget_ms']
+        search = self.core.state != 'TRACKING'
+        group = len(self.core.required_ids()) > 1 or (self.cfg['r33_enabled'] and search)
+        limit = self.cfg['group_budget_ms'] if group else self.cfg['budget_ms']
         deadline = entry['wall']+limit/1000.
         reason = self.map_issue or self.seed_issue or self.freshness(stamp)
         if not reason and wall >= deadline:
@@ -239,11 +298,16 @@ class R3Localizer(Localizer):
         points = entry['data']['scan']
         selected = points[::max(1, math.ceil(len(points)/12000))]
         path = self.input_dir / f'{self.epoch}_{stamp}.npz' if self.input_dir else None
+        bindings = ({k: self.core.binding for k in predictions} if self.cfg['r33_enabled'] else
+                    {k: v['target'] for k, v in self.core.entries.items()})
         ctx = dict(stamp=stamp, submitted_state=self.core.state, started=wall, pair_wall=entry['wall'], pair_wait_ms=entry['pair_wait_ms'],
                    queue_wait_ms=(wall-entry['wall'])*1000.-entry['pair_wait_ms'], deadline=deadline,
-                   watchdog=deadline+max(1., self.cfg['stream_timeout_s']), expired=False, local=local,
+                   watchdog=deadline+(.25 if self.cfg['r33_enabled'] else max(1., self.cfg['stream_timeout_s'])),
+                   expired=False, local=local, geometry=self.geometry, search=search, atlas=self.core.atlas,
+                   global_search=search and self.core.trial is None and self.core.state != 'INITIALIZING',
+                   guard_revision=self.guard_revision,
                    predictions=predictions, points=selected, input_points=len(points), path=path,
-                   primary=self.core.binding, bindings={k:v['target'] for k,v in self.core.entries.items()},
+                   primary=self.core.binding, bindings=bindings,
                    source_frame=self.source, **{k:self.cfg[k] for k in ('backend', 'threads', 'radius', 'budget_ms')})
         future = self.pool.submit(self.workers.match, ctx, self.abort)
         self.job = ('match', self.epoch, self.token, future, ctx)
@@ -266,6 +330,9 @@ class R3Localizer(Localizer):
         try:
             result = future.result()
         except Exception as exc:
+            if self.cfg['r33_enabled']:
+                self.restart_worker('worker_io_or_load_failure', stamp, str(exc)[:180])
+                return
             self.meta = self.generation = None
             self.map_issue = 'worker_requires_reload'
             self.core.invalidate(self.map_issue)
@@ -273,8 +340,12 @@ class R3Localizer(Localizer):
             self.publish_state(self.core.snapshot())
             return
         if op == 'load':
+            result, geometry = result
             plan = ctx['plan']
             if wall > ctx['deadline']:
+                if self.cfg['r33_enabled']:
+                    self.restart_worker('map_load_timeout', stamp, 'initialization or reload deadline')
+                    return
                 self.map_issue = 'map_load_timeout'
                 self.core.reset(self.map_issue)
             else:
@@ -283,12 +354,19 @@ class R3Localizer(Localizer):
                 self.generation = self.bindings[target_key(self.meta)]['generation']
                 rows = self.bound_entries(plan)
                 self.seed, self.map_issue = se3(rows[0]['matrix']), ''
-                self.core.bind(self.meta, self.generation, rows, self.source, self.cfg['backend'], plan['cue_id'])
+                self.geometry = geometry
+                bind = self.core.rebind if ctx['rebuild'] else self.core.bind
+                bind(self.meta, self.generation, rows, self.source, self.cfg['backend'], plan['cue_id'])
+                if self.cfg['ready_file']:
+                    Path(self.cfg['ready_file']).touch()
+                if ctx['rebuild']:
+                    self.event('worker_reloaded', 'fixed_map_verified', previous_failures=self.retry_count)
+                    self.retry_count = 0
             self.event('map', self.map_issue or 'loaded', bindings=list(result.values()), seed_issue=self.seed_issue,
                        cue_id=plan['cue_id'])
             self.publish_state(self.core.snapshot())
             return
-        replies, fingerprint = result
+        replies, fingerprint = result[:2]
         age_limit = self.core.result_max_age(ctx['submitted_state']!='TRACKING')
         reason = self.freshness(stamp)
         if reason in ('','stale_stamp'):
@@ -301,6 +379,17 @@ class R3Localizer(Localizer):
             if not ctx['expired']:
                 self.core.no_result(reason,stamp)
             state = self.core.snapshot(observation_reason=reason)
+        elif self.cfg['r33_enabled']:
+            evidence = result[2]
+            evidence['guard_revision'] = self.guard_revision
+            state = self.core.observe_checked(ctx, replies, fingerprint, evidence, self.ros_now, wall)
+            if state['reason'] == 'result_identity_mismatch':
+                self.restart_worker('worker_result_identity_mismatch', stamp, state['reason'])
+                return
+            if state['accepted'] and self.last_pair_entry:
+                self.review_propagation(self.last_pair_entry)
+                if not self.core.trusted:
+                    state = self.core.snapshot()
         else:
             state = self.core.observe(stamp, str(stamp), ctx['local'], replies, self.ros_now, wall,
                                       fingerprint,ctx['predictions'],ctx['submitted_state'])

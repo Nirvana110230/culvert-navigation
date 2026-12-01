@@ -4,7 +4,7 @@ find_package(ament_cmake REQUIRED)
 install(PROGRAMS scripts/localizer.py DESTINATION lib/${PROJECT_NAME} RENAME localizer)
 install(PROGRAMS scripts/localizer_r3.py DESTINATION lib/${PROJECT_NAME} RENAME localizer_r3)
 install(FILES scripts/localizer.py scripts/localization_io.py scripts/localization_state.py
-  scripts/r3_workers.py scripts/corridor_geometry.py DESTINATION lib/${PROJECT_NAME})
+  scripts/r3_workers.py scripts/corridor_geometry.py scripts/place_evidence.py scripts/r33_state.py DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY config launch DESTINATION share/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)

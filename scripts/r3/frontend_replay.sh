@@ -6,7 +6,7 @@ ws=/home/orangepi/culvert_navigation_ws
 r3_ws="$ws/r3_20261129"
 base=/data/robot/navigation_dev/r3_20261129
 frontend=/data/robot/livo_pgo_dev/candidate_z_20261128
-live_config=/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/20261128T072648Z_c05694da93/resolved.yaml
+live_config=${R3_LIVE_CONFIG:-/data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/20261128T072648Z_c05694da93/resolved.yaml}
 monitor="$ws/r2_runs/run_kxRymzMm/r2/monitor.py"
 bag=$(realpath -e "${1:?Bag directory}")
 label=${2:?run label}
@@ -60,7 +60,8 @@ mv -f -- "$active_tmp" "$active_file"
 ulimit -c 0
 mkdir -p Log/result roslog
 export ROS_LOG_DIR="$run/roslog" ROS_HOME="$run/roshome"
-elf="$frontend/install/fast_livo/lib/fast_livo/fastlivo_mapping"
+elf=${R3_FRONTEND_ELF:-"$frontend/install/fast_livo/lib/fast_livo/fastlivo_mapping"}
+elf_sha=${R3_FRONTEND_SHA:-9e9fc891dcef46c6859e215467fb1ad9620a7f215a6991e60e9b9eef22fe0bcd}
 adapter="$r3_ws/install/culvert_livo_adapter/lib/culvert_livo_adapter/culvert_livo_adapter_node"
 adapter_yaml="$r3_ws/install/culvert_livo_adapter/share/culvert_livo_adapter/config/isolated_test.yaml"
 cp "$adapter_yaml" "$run/adapter.yaml"
@@ -72,7 +73,7 @@ p=yaml.safe_load(Path("original_live_parameters.yaml").read_bytes())
 p['/**']['ros__parameters']['use_sim_time']=True
 Path('resolved.yaml').write_text(yaml.safe_dump(p,sort_keys=False))
 PY
-echo "9e9fc891dcef46c6859e215467fb1ad9620a7f215a6991e60e9b9eef22fe0bcd  $elf" | sha256sum -c - >frontend_identity.txt
+echo "$elf_sha  $elf" | sha256sum -c - >frontend_identity.txt
 sha256sum "$elf" "$adapter" "$adapter_yaml" "$live_config" "$run/resolved.yaml" "$monitor" \
   "$ws/scripts/play_measurement_clock.py" "$tools_dir"/{frontend_replay.sh,frontend_report.py,freeze_scans.py,freeze_verify.py} \
   "$bag/metadata.yaml" "$bag/slice.json" >sha256.txt
