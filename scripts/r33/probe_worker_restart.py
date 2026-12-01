@@ -26,8 +26,8 @@ def child_process(parent):
     children = set()
     for path in Path(f'/proc/{parent}/task').glob('*/children'):
         children.update(map(int, path.read_text().split()))
-    return next(pid for pid in children
-                if Path(f'/proc/{pid}/comm').read_text().startswith('registration_se'))
+    workers = [pid for pid in children if Path(f'/proc/{pid}/comm').read_text().startswith('registration_se')]
+    return min(workers, key=lambda pid: int(Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()[19]))
 
 
 def main():

@@ -1,6 +1,8 @@
 """Regression fixtures for causal geometry and independently counted observations."""
 from pathlib import Path
 import sys
+import threading
+import time
 import unittest
 
 import numpy as np
@@ -10,6 +12,7 @@ from r34_submap import ScanWindow, build_submap
 from r34_state import PlaceTracks, R34State
 from localization_state import Gates, NS
 from place_evidence import voxel_points
+from r3_workers import MapWorkers
 
 
 def pose(x):
@@ -145,6 +148,30 @@ class SubmapTest(unittest.TestCase):
             chosen, confirmed = tracks.update(rows, t, i*.5)
             self.assertEqual(confirmed, i == 3)
             self.assertEqual(chosen['brief']['unresolved_temporal_peers'], int(i == 2))
+
+    def test_parallel_pose_requests_use_independent_native_generations(self):
+        barrier = threading.Barrier(2, timeout=2.)
+        class Process:
+            def __init__(self, generation):
+                self.generation = generation
+
+            def transact(self, req):
+                barrier.wait()
+                return dict(generation=self.generation, initial=req['initial'])
+
+        workers = MapWorkers('unused', restartable=True, parallel_search=True)
+        binding = dict(id='map', version='v', sha256='sha', frame='map', generation=8)
+        key = ('map', 'v', 'sha', 'map')
+        workers.sessions[key] = Process(1)
+        workers.native_generations[key] = 1
+        workers.secondary, workers.secondary_generation = Process(3), 3
+        ctx = dict(predictions={'a': pose(1.).tolist(), 'b': pose(10.).tolist()}, parallel_fine=True,
+                   bindings={'a': binding, 'b': binding}, deadline=time.monotonic()+2., watchdog=time.monotonic()+3.,
+                   backend='gicp', threads=2, radius=8., budget_ms=520., stamp=NS, local=pose(0.), source_frame='lidar')
+        replies = workers._match_candidates(ctx, threading.Event(), Path('source.pcd'))
+        self.assertEqual([r['native_generation'] for r in replies.values()], [1, 3])
+        self.assertEqual([r['generation'] for r in replies.values()], [8, 8])
+        self.assertEqual([r['initial'][0][3] for r in replies.values()], [1., 10.])
 
 
 if __name__ == '__main__':

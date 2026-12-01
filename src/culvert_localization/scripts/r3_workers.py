@@ -1,4 +1,5 @@
-"""Bounded matching groups. One background thread owns all child process I/O."""
+"""Bounded matching groups with one owner and optional parallel place solves."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -100,9 +101,12 @@ class Deadline:
 
 
 class MapWorkers:
-    def __init__(self, binary, restartable=False):
+    def __init__(self, binary, restartable=False, parallel_search=False):
         self.binary = binary
         self.restartable = restartable
+        self.parallel_search = parallel_search
+        self.secondary = None
+        self.secondary_generation = None
         self.sessions = {}
         self.generations = {}
         self.native_generations = {}
@@ -112,8 +116,22 @@ class MapWorkers:
             worker.close()
         self.sessions.clear()
         self.native_generations.clear()
+        if self.secondary:
+            self.secondary.close()
+            self.secondary = self.secondary_generation = None
+
+    def _load_worker(self, worker, meta, abort, limit):
+        worker.kill_on_failure = self.restartable
+        worker.cancelled = Deadline(abort, limit)
+        reply = worker.transact(meta)
+        if not (reply.get('ok') is True and type(reply.get('generation')) is int and reply['generation'] > 0 and
+                all(reply.get('map', {}).get(k) == meta[k] for k in (*MAP_KEYS, 'units', 'gravity', 'origin'))):
+            raise ValueError('map_load_failed_' + str(reply.get('reason', 'invalid_load_reply')))
+        return reply['generation']
 
     def load(self, plan, abort, limit, rebuild=False):
+        if self.parallel_search and not (self.restartable and len(plan['maps']) == 1):
+            raise ValueError('parallel_search_requires_one_fixed_map')
         if rebuild:
             self.close()
         # Reuse a live worker for the same target so its generation advances on reload.
@@ -124,14 +142,11 @@ class MapWorkers:
         for key, meta in plan['maps'].items():
             if key not in self.sessions:
                 self.sessions[key] = Server(self.binary)
-            worker = self.sessions[key]
-            worker.kill_on_failure = self.restartable
-            worker.cancelled = Deadline(abort, limit)
-            reply = worker.transact(meta)
-            if not (reply.get('ok') is True and type(reply.get('generation')) is int and reply['generation'] > 0 and
-                    all(reply.get('map', {}).get(k) == meta[k] for k in (*MAP_KEYS, 'units', 'gravity', 'origin'))):
-                raise ValueError('map_load_failed_' + str(reply.get('reason', 'invalid_load_reply')))
-            native = reply['generation']
+            native = self._load_worker(self.sessions[key], meta, abort, limit)
+            if self.parallel_search:
+                if self.secondary is None:
+                    self.secondary = Server(self.binary)
+                self.secondary_generation = self._load_worker(self.secondary, meta, abort, limit)
             exposed = self.generations.get(key, 0) + 1 if self.restartable else native
             self.generations[key] = exposed
             self.native_generations[key] = native
@@ -158,7 +173,10 @@ class MapWorkers:
             if historical is not None:
                 evidence['competitors'] = [*checked, *ctx['submap_predictions'].values()]
             ctx = dict(ctx, predictions=evidence['solved'], points=train,
-                       bindings={name: ctx['primary'] for name in evidence['solved']})
+                       bindings={name: ctx['primary'] for name in evidence['solved']},
+                       parallel_fine=bool(self.secondary and historical is not None and ctx['search'] and
+                                          len(evidence['solved']) == 2))
+            evidence['parallel_fine'] = ctx['parallel_fine']
         prepared = time.monotonic()
         # The worker finishes reading before replying. Each live group owns its file.
         with TemporaryDirectory(prefix="culvert_r3_scan_", dir="/dev/shm") as directory:
@@ -190,28 +208,43 @@ class MapWorkers:
         return replies, fingerprint
 
     def _match_candidates(self, ctx, abort, scan):
+        names = list(ctx['predictions'])
+        if ctx.get('parallel_fine'):
+            first, second = names
+            # Wait for both readers before removing the group file or reloading
+            # both workers. Each transaction keeps its own hard I/O deadline.
+            with ThreadPoolExecutor(max_workers=1, thread_name_prefix='r34_second_pose') as pool:
+                peer = pool.submit(self._match_one, ctx, abort, scan, second, True)
+                pair = (self._match_one(ctx, abort, scan, first), peer.result())
+            return {name: reply for name, reply in zip(names, pair) if reply is not None}
         replies = {}
-        for name, prediction in ctx['predictions'].items():
-            remaining = (ctx['deadline']-time.monotonic())*1000.
-            if remaining < 1. or abort.is_set():
+        for name in names:
+            reply = self._match_one(ctx, abort, scan, name)
+            if reply is None:
                 break
-            binding = ctx['bindings'][name]
-            key = target_key(binding)
-            worker = self.sessions[key]
-            native = self.native_generations[key]
-            # Let normal marginal overruns finish and discard the group at its actual deadline.
-            # A wedged child also has a hard I/O deadline. Reload is then required.
-            worker.cancelled = Deadline(abort, ctx['watchdog'])
-            req = dict(op='match', backend=ctx['backend'], threads=ctx['threads'], radius=ctx['radius'],
-                       budget_ms=min(ctx['budget_ms'], remaining), stamp_ns=ctx['stamp'], scan_id=str(ctx['stamp']),
-                       local=ctx['local'].tolist(), initial=prediction, scan_path=str(scan), source_frame=ctx['source_frame'],
-                       generation=native, map_id=binding['id'], version=binding['version'],
-                       sha256=binding['sha256'], target_frame=binding['frame'])
-            reply = worker.transact(req)
-            if self.restartable:
-                if reply.get('generation') != native:
-                    raise RuntimeError('worker_generation_mismatch')
-                reply['native_generation'] = native
-                reply['generation'] = binding['generation']
             replies[name] = reply
         return replies
+
+    def _match_one(self, ctx, abort, scan, name, secondary=False):
+        remaining = (ctx['deadline']-time.monotonic())*1000.
+        if remaining < 1. or abort.is_set():
+            return None
+        binding = ctx['bindings'][name]
+        key = target_key(binding)
+        worker = self.secondary if secondary else self.sessions[key]
+        native = self.secondary_generation if secondary else self.native_generations[key]
+        # The group has its own admission deadline. A wedged process also
+        # has a hard I/O deadline that triggers a complete map rebind.
+        worker.cancelled = Deadline(abort, ctx['watchdog'])
+        req = dict(op='match', backend=ctx['backend'], threads=ctx['threads'], radius=ctx['radius'],
+                   budget_ms=min(ctx['budget_ms'], remaining), stamp_ns=ctx['stamp'], scan_id=str(ctx['stamp']),
+                   local=ctx['local'].tolist(), initial=ctx['predictions'][name], scan_path=str(scan),
+                   source_frame=ctx['source_frame'], generation=native, map_id=binding['id'], version=binding['version'],
+                   sha256=binding['sha256'], target_frame=binding['frame'])
+        reply = worker.transact(req)
+        if self.restartable:
+            if reply.get('generation') != native:
+                raise RuntimeError('worker_generation_mismatch')
+            reply['native_generation'] = native
+            reply['generation'] = binding['generation']
+        return reply

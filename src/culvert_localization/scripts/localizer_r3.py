@@ -45,7 +45,7 @@ class R3Localizer(Localizer):
                         max_future_s=.10,
                         queue_limit=8, record_path='', save_inputs=False, server_path='',
                         map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='',
-                        r34_enabled=False, r34_window_s=1.65,
+                        r34_enabled=False, r34_window_s=1.65, r34_parallel_search=False,
                         r33_enabled=False, prior_trajectory='', prior_trajectory_sha='', ready_file='')
         self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         cfg = self.cfg
@@ -97,7 +97,10 @@ class R3Localizer(Localizer):
             self.input_dir.mkdir()
         binary = cfg['server_path'] or str(Path(get_package_prefix('culvert_registration')) /
                                            'lib/culvert_registration/registration_server')
-        self.workers = MapWorkers(binary, restartable=cfg['r33_enabled'])
+        if cfg['r34_parallel_search'] and not cfg['r34_enabled']:
+            raise ValueError('parallel_search_requires_r34')
+        self.workers = MapWorkers(binary, restartable=cfg['r33_enabled'],
+                                  parallel_search=cfg['r34_parallel_search'])
         self.geometry = self.last_pair_entry = self.verified_plan = None
         self.retry_at = self.retry_count = self.guard_revision = 0
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='r3_registration')
@@ -470,6 +473,7 @@ class R3Localizer(Localizer):
                    input_points=ctx['input_points'], submitted_points=len(ctx['points']),
                    runtime_stage_ms=evidence.get('timing_ms'),
                    channel=evidence.get('channel', 'single'), submap=evidence.get('submap'),
+                   parallel_fine=evidence.get('parallel_fine', False),
                    pair_wait_ms=ctx['pair_wait_ms'], queue_wait_ms=ctx['queue_wait_ms'],
                    end_to_end_ms=(wall-ctx['pair_wall'])*1000., wall_match_ms=(wall-ctx['started'])*1000.)
         self.publish_state(state)

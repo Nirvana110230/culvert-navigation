@@ -27,6 +27,7 @@ WINDOWS = {
     'upper_competition': (530., 536., 'warm'),
     'main_repeat': (684., 691., 'warm'),
     'south': (846., 854., 'warm'),
+    'south_axis': (1158., 1173., 'warm'),
 }
 
 
@@ -106,6 +107,7 @@ def exercise(a, worker, plan, rows, geometry, atlas, frames, accepted, stop, nam
         print(json.dumps(dict(window=name, mode=mode, variant=revision.__name__, elapsed_ms=1000*age,
                               field_s=field, scored=field >= lo, stamp_ns=stamp,
                               stage_ms=evidence['timing_ms'], search=search, channel=evidence['channel'],
+                              parallel_fine=evidence['parallel_fine'],
                               submap=evidence['submap'],
                               **{k: out[k] for k in ('state','reason','accepted','candidates','T_map_source')})),
               flush=True)
@@ -120,6 +122,7 @@ def main():
     p.add_argument('--horizon', type=float, default=1.65)
     p.add_argument('--window', choices=WINDOWS, action='append')
     p.add_argument('--variant', choices=('both', 'r33', 'r34'), default='both')
+    p.add_argument('--parallel-search', action='store_true')
     a = p.parse_args()
     spec = json.loads((a.run/'entry_used.json').read_text())
     cfg = dict(map_id=spec['map_id'], version=spec['map_version'], sha256=spec['map_sha256'],
@@ -133,7 +136,7 @@ def main():
     geometry = PlaceEvidence(meta['path'], meta['sha256'], a.prior, a.prior_sha, np.asarray(spec['T_I_L']))
     atlas = WallAtlas(a.atlas, meta['sha256'])
     stop = threading.Event()
-    worker = MapWorkers(str(a.server), restartable=True)
+    worker = MapWorkers(str(a.server), restartable=True, parallel_search=a.parallel_search)
     variants = {'both': (R33State, R34State), 'r33': (R33State,), 'r34': (R34State,)}
     try:
         binding = next(iter(worker.load(plan, stop, time.monotonic()+30).values()))

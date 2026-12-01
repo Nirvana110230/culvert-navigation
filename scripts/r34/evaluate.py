@@ -113,6 +113,7 @@ def analyze(run, out, r4_scripts, score_native):
                           history_peer_margin_m=win.get('history_peer_margin_m'),
                           marginal_longitudinal=win.get('marginal_ratio', {}).get('longitudinal'),
                           longitudinal_observed=win.get('submap_longitudinal_observed'),
+                          parallel_fine=row.get('parallel_fine', False),
                           latency_ms=row['end_to_end_ms'], age_s=row['result_age_s']))
     write_csv(out/'submap_groups.csv', audit)
     stats_by_channel = {}
@@ -139,6 +140,8 @@ def analyze(run, out, r4_scripts, score_native):
     requests = sum(r['submap_requested'] for r in submits.values())
     summary.update(r34=dict(
         channels=stats_by_channel, submap_requests=requests,
+        parallel_fine_groups=sum(r['parallel_fine'] for r in audit),
+        parallel_fine_ms=stats(r['latency_ms'] for r in audit if r['parallel_fine']),
         requested_but_single=dict(Counter(r['submap']['quality'] if r.get('submap') else 'insufficient_reserved_history'
                                         for r in matches if submits[r['stamp_ns']]['submap_requested'] and
                                         r['channel'] != 'submap')),

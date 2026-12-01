@@ -42,7 +42,8 @@ params.update(r33_enabled=True, prior_trajectory=prior, prior_trajectory_sha=sha
               match_hz=3., budget_ms=520., group_budget_ms=1150., max_stamp_age_s=.65,
               group_max_stamp_age_s=1.02, validity_s=1.05, ready_file='localizer.ready')
 if os.environ.get('R34_ENABLED') == '1':
-    params.update(r34_enabled=True, r34_window_s=float(os.getenv('R34_WINDOW_S', '1.65')))
+    params.update(r34_enabled=True, r34_window_s=float(os.getenv('R34_WINDOW_S', '1.65')),
+                  r34_parallel_search=os.getenv('R34_PARALLEL_SEARCH') == '1')
 path.write_text(yaml.safe_dump(config))
 PY
 exec taskset -c 2-7 python3 "$lib/localizer_r3.py" --ros-args --params-file "$R3_RUN/localizer.yaml"
