@@ -36,6 +36,9 @@ from r3_workers import MapWorkers, entry_configuration, target_key
 
 class R3Localizer(Localizer):
     """Reuse R2 input validation, exact pairing, clocks, queue eviction and JSONL events."""
+    simulation_clock = True
+    diagnostic_hardware = 'offline'
+
     def __init__(self):
         Node.__init__(self, 'culvert_localization_r3')
         defaults = dict(mode='A', backend='gicp', map_manifest='', entry_priors_json='',
@@ -54,7 +57,7 @@ class R3Localizer(Localizer):
                   'pair_timeout_s': (.01, 2), 'stream_timeout_s': (.1, 10), 'max_stamp_age_s': (.01, 10),
                   'group_max_stamp_age_s': (.01, 10),
                   'max_future_s': (0, 1), 'queue_limit': (1, 32), 'map_load_timeout_s': (.1, 120)}
-        if (not self.get_parameter('use_sim_time').value or cfg['group_budget_ms'] < cfg['budget_ms'] or
+        if (self.get_parameter('use_sim_time').value != self.simulation_clock or cfg['group_budget_ms'] < cfg['budget_ms'] or
                 any(not lo <= cfg[k] <= hi for k, (lo, hi) in limits.items())):
             raise ValueError('invalid_r3_timing_or_resource_limits')
         self.mode = cfg['mode']
@@ -124,13 +127,16 @@ class R3Localizer(Localizer):
         qos = QoSProfile(depth=cfg['queue_limit'], reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(Odometry, topics[0], lambda msg: self.input('pose', msg), qos)
         self.create_subscription(PointCloud2, topics[1], lambda msg: self.input('scan', msg), qos)
-        self.create_subscription(ClockMessage, '/clock', self.clock_msg,
-                                 QoSProfile(depth=64, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.subscribe_measurement_clock()
         self.create_service(Trigger, PREFIX+'reload_map', self.reload)
         self.create_service(Trigger, PREFIX+'recover', self.recover)
         self.timer = self.create_timer(.02, self.tick, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.add_on_set_parameters_callback(self.set_params)
         self.load()
+
+    def subscribe_measurement_clock(self):
+        self.create_subscription(ClockMessage, '/clock', self.clock_msg,
+                                 QoSProfile(depth=64, reliability=ReliabilityPolicy.BEST_EFFORT))
 
     def set_params(self, params):
         return SetParametersResult(successful=all(p.name in ('map_manifest', 'entry_priors_json') and
@@ -497,7 +503,7 @@ class R3Localizer(Localizer):
         self.pub_state.publish(String(data=json.dumps(fields, allow_nan=False, separators=(',', ':'))))
         self.pub_permit.publish(Bool(data=False))
         diag = DiagnosticStatus()
-        diag.name, diag.hardware_id, diag.message = 'culvert_localization_r3', 'offline', state['state']
+        diag.name, diag.hardware_id, diag.message = 'culvert_localization_r3', self.diagnostic_hardware, state['state']
         diag.level = DiagnosticStatus.OK if state['localization_valid'] else DiagnosticStatus.WARN
         diag.values = [KeyValue(key=k, value=json.dumps(v, allow_nan=False, separators=(',', ':')))
                        for k, v in fields.items()]
@@ -514,7 +520,7 @@ class R3Localizer(Localizer):
             self.file.close()
 
 
-def main():
+def main(node_type=R3Localizer):
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = None
     stopping = False
@@ -524,7 +530,7 @@ def main():
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
     try:
-        node = R3Localizer()
+        node = node_type()
         while not stopping and rclpy.ok():
             rclpy.spin_once(node, timeout_sec=.05)
     except (KeyboardInterrupt, ExternalShutdownException):
