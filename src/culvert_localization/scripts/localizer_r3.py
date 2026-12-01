@@ -171,6 +171,8 @@ class R3Localizer(Localizer):
             self.submap_window.clear()
 
     def input(self, stream, msg):
+        if self.submap_window is not None:
+            self.check_input_continuity(time.monotonic())
         super().input(stream, msg)
         if self.latest:
             entry = self.latest
@@ -258,11 +260,7 @@ class R3Localizer(Localizer):
                         wall-self.last_pair_entry['wall'] <= self.cfg['stream_timeout_s'])
         return fresh
 
-    def tick(self):
-        wall = time.monotonic()
-        self.check_clock()
-        self.expire(wall)
-        previous = self.core.state
+    def check_input_continuity(self, wall):
         live = self.streams_ok(wall)
         if self.submap_window is not None:
             if self.r34_input_live and not live:
@@ -270,7 +268,18 @@ class R3Localizer(Localizer):
                 self.discard('source_pair_stream_gap')
                 self.core.worker_stopped('input_stopped')
                 self.last_pair_entry = None
+                state = self.core.snapshot()
+                self.event('transition', state['reason'], **self.record_fields(state))
+                self.publish_state(state)
             self.r34_input_live = live
+        return live
+
+    def tick(self):
+        wall = time.monotonic()
+        self.check_clock()
+        self.expire(wall)
+        live = self.check_input_continuity(wall)
+        previous = self.core.state
         pending = None
         if self.job and self.job[0]=='match' and self.job[1:3]==(self.epoch,self.token) and wall <= self.job[4]['deadline']:
             pending = self.job[4]['stamp']
