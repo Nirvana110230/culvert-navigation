@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from r34_submap import ScanWindow, build_submap
 from r34_state import PlaceTracks
 from localization_state import Gates, NS
+from place_evidence import voxel_points
 
 
 def pose(x):
@@ -69,6 +70,26 @@ class SubmapTest(unittest.TestCase):
         self.assertEqual(chosen['id'], 'a')
         _, confirmed = tracks.update([row('a', .3, stamp, .022)], stamp, 1.)
         self.assertFalse(confirmed)
+
+    def test_voxel_keys_keep_original_representatives_and_order(self):
+        rng = np.random.default_rng(73)
+        pts = rng.uniform(-2, 2, (3800, 3)).astype(np.float32)
+        for size, limit in ((.15, 1000), (.22, 420), (.04, 8000)):
+            _, first = np.unique(np.floor(pts/size).astype(np.int32), axis=0, return_index=True)
+            stride = max(1, (len(first)+limit-1)//limit)
+            np.testing.assert_array_equal(voxel_points(pts, size, limit), pts[np.sort(first)[::stride]])
+
+    def test_ambiguous_bridge_updates_continuity_without_voting(self):
+        tracks = PlaceTracks(Gates())
+        for i, margin in enumerate((.017, .001, .018, .015)):
+            t, x = NS+i*NS//2, i*.15
+            b = {'fresh_margin_m': margin, 'held_cost_m': .05, 'temporal_voting': i != 1}
+            row = dict(id='pose_0', place_id='fixed', local=pose(x), pose=pose(x), correction=pose(0.),
+                       stamp=t, odometry={'chain': 0}, brief=b)
+            chosen, confirmed = tracks.update([row], t, i*.5)
+            self.assertEqual(confirmed, i == 3)
+            self.assertNotIn(NS+NS//2, tracks.support_stamps())
+        self.assertEqual(chosen['brief']['independent_stamps_ns'], [NS, 2*NS, 5*NS//2])
 
 
 if __name__ == '__main__':

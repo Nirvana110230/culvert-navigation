@@ -51,12 +51,18 @@ class PlaceTracks:
                         span <= self.g.sequence_span_m and rotation <= 5.):
                     compatible.append((step, angle, prev))
             old = min(compatible, key=lambda t: t[:2])[2] if compatible else None
+            voting = row['brief'].get('temporal_voting', True)
+            if not voting and (old is None or margin < -.006):
+                continue
             if old:
                 available = [t for t in available if t is not old]
             support = [(t, s, m) for t, s, m in old['support']
                        if max(wall-s, (stamp-t)/NS) <= self.g.confirmation_window_s] if old else []
             origin = old['origin'] if support else row
-            support = (support + [(stamp, wall, margin)])[-3:]
+            if voting:
+                support = (support + [(stamp, wall, margin)])[-3:]
+            if not support:
+                continue
             track = dict(row=row, origin=origin, wall=wall, support=support,
                          score=sum(float(np.clip(m, -.025, .025)) for _, _, m in support))
             updated.append(track)
@@ -71,7 +77,7 @@ class PlaceTracks:
         row['brief'].update(temporal_score_m=best['score'], temporal_peer_score_m=peer,
                             independent_stamps_ns=[t for t, _, _ in votes], strong_fresh_views=strong,
                             independent_view_baseline_m=baseline, independent_view_turn_deg=angle)
-        confirmed = (len(votes) == 3 and strong >= 2 and votes[-1][2] >= .012 and
+        confirmed = (len(votes) == 3 and strong >= 2 and votes[-1][0] == stamp and votes[-1][2] >= .012 and
                      best['score'] >= .024 and (peer is None or best['score']-peer >= .024) and
                      (baseline >= .14 or angle >= 4.))
         return row, confirmed
@@ -95,8 +101,16 @@ class R34State(R33State):
             return
         reserved = self.places.support_stamps() if ctx['search'] else set()
         history = tuple(frame for frame in window.history(stamp, sample['chain']) if frame[0] not in reserved)
+        backup = ()
+        if reserved:
+            extended = tuple(frame for frame in window.history(stamp, sample['chain'], extended=True)
+                             if frame[0] not in reserved)
+            if len(extended) > len(history):
+                backup = extended
         if len(history) < 2:
-            return
+            if len(backup) < 2:
+                return
+            history, backup = backup, ()
         if ctx['search']:
             # Keep the well constrained entry and static recovery available.
             if self.last_trusted is None or self.trial:
@@ -105,6 +119,7 @@ class R34State(R33State):
               self.reason not in ('confirmed_with_bounded_longitudinal_odometry', 'uncertain_corridor_axis')):
             return
         ctx['submap_history'] = history
+        ctx['submap_backup_history'] = backup
         ctx['submap_predictions'] = self.places.predictions(ctx['local'], stamp, wall, sample['chain'])
         ctx['submap_global'] = bool(ctx['search'] and (not ctx['submap_predictions'] or
                                                     stamp-self.submap_global_stamp >= 1.8*NS))
@@ -160,8 +175,10 @@ class R34State(R33State):
                 return self._follow(best, old, b['submap_longitudinal_observed'], wall)
             self.reject('tracking_reference_expired')
             return self.snapshot()
-        rows = [r for r in rows if r['brief']['submap_longitudinal_observed'] or
-                (r['brief']['fresh_margin_m'] >= .012 and not r['brief']['weak_axes'])]
+        for row in rows:
+            b = row['brief']
+            b['temporal_voting'] = (b['submap_longitudinal_observed'] or
+                                    (b['fresh_margin_m'] >= .012 and not b['weak_axes']))
         best, confirmed = self.places.update(rows, stamp, wall)
         if best is None:
             self.reject('new_place_longitudinal_ambiguity')

@@ -33,6 +33,9 @@ def matching_inputs(ctx, geometry, selected):
     if history:
         from r34_submap import build_submap
         built, held, quality = build_submap(history, ctx['stamp'], ctx['local'], selected)
+        backup = ctx.get('submap_backup_history')
+        if built is None and backup:
+            built, held, quality = build_submap(backup, ctx['stamp'], ctx['local'], selected)
         if built is not None:
             train, historical = built
             if ctx['search']:

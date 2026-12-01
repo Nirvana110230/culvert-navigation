@@ -11,6 +11,7 @@ from place_evidence import voxel_points
 class ScanWindow:
     def __init__(self, seconds):
         self.horizon = round(seconds*NS)
+        self.extended = 2*NS
         self.frames = deque(maxlen=36)
 
     def clear(self):
@@ -22,12 +23,13 @@ class ScanWindow:
         # Keep the publisher's point order for the existing raw-index holdout.
         points = points[::max(1, (len(points)+11999)//12000)]
         self.frames.append((stamp, pose, points, chain))
-        while stamp-self.frames[0][0] > self.horizon:
+        while stamp-self.frames[0][0] > self.extended:
             self.frames.popleft()
 
-    def history(self, stamp, chain):
+    def history(self, stamp, chain, extended=False):
+        horizon = self.extended if extended else self.horizon
         return tuple((t, pose, points) for t, pose, points, c in self.frames
-                     if c == chain and 0 < stamp-t <= self.horizon)
+                     if c == chain and 0 < stamp-t <= horizon)
 
 
 def _bounded(points):

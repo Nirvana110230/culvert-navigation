@@ -18,7 +18,17 @@ def xyz_pcd(path):
 
 
 def voxel_points(points, size, limit):
-    _, first = np.unique(np.floor(points / size).astype(np.int32), axis=0, return_index=True)
+    if not len(points):
+        return points
+    cells = np.floor(points / size).astype(np.int32)
+    origin = cells.min(axis=0).astype(np.int64)
+    dims = cells.max(axis=0).astype(np.int64) - origin + 1
+    if math.prod(map(int, dims)) <= np.iinfo(np.int64).max:
+        xyz = cells.astype(np.int64) - origin
+        keys = (xyz[:, 0] * dims[1] + xyz[:, 1]) * dims[2] + xyz[:, 2]
+        _, first = np.unique(keys, return_index=True)
+    else:
+        _, first = np.unique(cells, axis=0, return_index=True)
     return points[np.sort(first)[::max(1, math.ceil(len(first) / limit))]]
 
 
