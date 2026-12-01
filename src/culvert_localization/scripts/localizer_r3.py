@@ -73,6 +73,7 @@ class R3Localizer(Localizer):
                    if f.name not in ('max_age_s', 'group_max_age_s', 'max_future_s')}
         core_type = LocalizationState
         self.submap_window = None
+        self.r34_input_live = False
         if cfg['r34_enabled'] and (not cfg['r33_enabled'] or cfg['backend'] != 'gicp' or
                                    not .5 <= cfg['r34_window_s'] <= 2.):
             raise ValueError('r34_requires_r33_gicp_and_bounded_window')
@@ -250,18 +251,30 @@ class R3Localizer(Localizer):
         return [dict(row, binding=self.bindings[row['target_key']]) for row in plan['entries']]
 
     def streams_ok(self, wall):
-        return self.clock_status == 'running' and all(
+        fresh = self.clock_status == 'running' and all(
             arrival and wall-arrival <= self.cfg['stream_timeout_s'] for arrival in self.arrival.values())
+        if self.submap_window is not None:
+            return bool(fresh and self.last_pair_entry and
+                        wall-self.last_pair_entry['wall'] <= self.cfg['stream_timeout_s'])
+        return fresh
 
     def tick(self):
         wall = time.monotonic()
         self.check_clock()
         self.expire(wall)
         previous = self.core.state
+        live = self.streams_ok(wall)
+        if self.submap_window is not None:
+            if self.r34_input_live and not live:
+                self.guard_revision += 1
+                self.discard('source_pair_stream_gap')
+                self.core.worker_stopped('input_stopped')
+                self.last_pair_entry = None
+            self.r34_input_live = live
         pending = None
         if self.job and self.job[0]=='match' and self.job[1:3]==(self.epoch,self.token) and wall <= self.job[4]['deadline']:
             pending = self.job[4]['stamp']
-        snapshot = self.core.tick(self.ros_now, wall, self.streams_ok(wall), pending_stamp=pending)
+        snapshot = self.core.tick(self.ros_now, wall, live, pending_stamp=pending)
         if self.clock_latched and not self.core.rollback:
             self.core.invalidate_clock()
             snapshot = self.core.snapshot()

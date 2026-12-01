@@ -38,9 +38,15 @@ def matching_inputs(ctx, geometry, selected):
             built, held, quality = build_submap(backup, ctx['stamp'], ctx['local'], selected)
         if built is not None:
             train, historical = built
+            quality['odometry_chain'] = ctx['submap_chain']
             if ctx['search']:
                 tracked = ctx['submap_predictions']
                 checked = geometry.seeds({**tracked, **predicted}, train, ctx['submap_global'])
+                if not ctx['submap_global'] and len(tracked) > 1:
+                    from place_evidence import pose_separated
+                    retained = list(tracked.values())
+                    checked = retained + [pose for pose in checked if all(
+                        pose_separated(pose, peer) for peer in retained)]
             else:
                 checked = list(predicted.values())
             return train, held, historical, quality, checked

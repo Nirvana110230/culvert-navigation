@@ -12,6 +12,7 @@ REQUIRED = (
     'frontend_identity.txt', 'frontend_ldd.txt', 'original_live_parameters.yaml', 'resolved.yaml',
     'active_parameters.json', 'localizer.yaml', 'localization.jsonl',
     'published_states.csv', 'source_states.csv', 'worker_player.csv', 'system.jsonl',
+    'observer.log', 'joint_node.log',
     'frontend_capture.json', 'frontend_summary.json', 'freeze_verification.json',
     'freeze/frames.csv', 'freeze/SHA256SUMS', 'Log/input_counters.json',
 )

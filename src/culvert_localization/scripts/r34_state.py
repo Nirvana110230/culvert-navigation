@@ -22,7 +22,7 @@ class PlaceTracks:
                 and t['row']['odometry']['chain'] == chain}
 
     def support_stamps(self):
-        return {stamp for t in self.rows for stamp, _, _ in t['support']}
+        return {stamp for t in self.rows for stamp, _, _, _ in t['support']}
 
     def update(self, rows, stamp, wall):
         if stamp <= self.stamp:
@@ -30,6 +30,7 @@ class PlaceTracks:
         self.stamp = stamp
         updated = []
         available = list(self.rows)
+        contradicted = [row for row in rows if row['brief']['fresh_margin_m'] < -.012]
         for row in sorted(rows, key=lambda r: r['brief']['held_cost_m']):
             if any(not pose_separated(row['pose'], t['row']['pose']) for t in updated):
                 continue
@@ -56,29 +57,40 @@ class PlaceTracks:
                 continue
             if old:
                 available = [t for t in available if t is not old]
-            support = [(t, s, m) for t, s, m in old['support']
-                       if max(wall-s, (stamp-t)/NS) <= self.g.confirmation_window_s] if old else []
-            origin = old['origin'] if support else row
+            support = [vote for vote in old['support']
+                       if max(wall-vote[1], (stamp-vote[0])/NS) <= self.g.confirmation_window_s] if old else []
             if voting:
-                support = (support + [(stamp, wall, margin)])[-3:]
+                support = (support + [(stamp, wall, margin, row)])[-3:]
             if not support:
                 continue
-            track = dict(row=row, origin=origin, wall=wall, support=support,
-                         score=sum(float(np.clip(m, -.025, .025)) for _, _, m in support))
+            track = dict(row=row, origin=support[0][3], wall=wall, support=support,
+                         score=sum(float(np.clip(vote[2], -.025, .025)) for vote in support))
             updated.append(track)
-        self.rows = sorted(updated, key=lambda t: (-t['score'], t['row']['brief']['held_cost_m']))
-        if not self.rows:
+        ranked = sorted(updated, key=lambda t: (-t['score'], t['row']['brief']['held_cost_m']))
+        if not ranked:
+            self.rows = []
             return None, False
-        best = self.rows[0]
+        best = ranked[0]
         row, votes = best['row'], best['support']
+        resolved = [*(t['row'] for t in ranked), *contradicted]
+        unresolved = []
+        for prev in available:
+            last = prev['row']
+            if (stamp-last['stamp'] <= self.g.validity_s*NS and wall-prev['wall'] <= self.g.validity_s and
+                    last['odometry']['chain'] == row['odometry']['chain']):
+                expected = last['correction'] @ row['local']
+                if all(pose_separated(expected, r['pose']) for r in resolved):
+                    unresolved.append(prev)
+        self.rows = (ranked + unresolved)[:3]
         baseline, angle = delta(best['origin']['local'], row['local'])
-        peer = self.rows[1]['score'] if len(self.rows) > 1 else None
-        strong = sum(m >= .012 for _, _, m in votes)
+        peer = ranked[1]['score'] if len(ranked) > 1 else None
+        strong = sum(vote[2] >= .012 for vote in votes)
         row['brief'].update(temporal_score_m=best['score'], temporal_peer_score_m=peer,
-                            independent_stamps_ns=[t for t, _, _ in votes], strong_fresh_views=strong,
+                            unresolved_temporal_peers=len(unresolved),
+                            independent_stamps_ns=[vote[0] for vote in votes], strong_fresh_views=strong,
                             independent_view_baseline_m=baseline, independent_view_turn_deg=angle)
         confirmed = (len(votes) == 3 and strong >= 2 and votes[-1][0] == stamp and votes[-1][2] >= .012 and
-                     best['score'] >= .024 and (peer is None or best['score']-peer >= .024) and
+                     not unresolved and best['score'] >= .024 and (peer is None or best['score']-peer >= .024) and
                      (baseline >= .14 or angle >= 4.))
         return row, confirmed
 
@@ -93,6 +105,11 @@ class R34State(R33State):
     def _clear_trial(self):
         super()._clear_trial()
         self.places.clear()
+
+    def tick(self, now_ns, wall_s, stream_ok=True, pending_stamp=None):
+        if not stream_ok:
+            self.places.clear()
+        return super().tick(now_ns, wall_s, stream_ok, pending_stamp)
 
     def submap_request(self, window, ctx, wall):
         stamp = ctx['stamp']
@@ -119,6 +136,7 @@ class R34State(R33State):
               self.reason not in ('confirmed_with_bounded_longitudinal_odometry', 'uncertain_corridor_axis')):
             return
         ctx['submap_history'] = history
+        ctx['submap_chain'] = sample['chain']
         ctx['submap_backup_history'] = backup
         ctx['submap_predictions'] = self.places.predictions(ctx['local'], stamp, wall, sample['chain'])
         ctx['submap_global'] = bool(ctx['search'] and (not ctx['submap_predictions'] or

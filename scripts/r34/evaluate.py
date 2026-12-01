@@ -1,11 +1,13 @@
 """Recompute R4 coverage and audit R3.4 channels, causal fits and leases."""
 from argparse import ArgumentParser
 from collections import Counter
+import csv
 from itertools import pairwise
 import json
 from pathlib import Path
 import runpy
 import sys
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT_WINDOWS = {
@@ -43,14 +45,22 @@ def lease_attribution(rows, first, last, channel):
 
 
 def analyze(run, out, r4_scripts, score_native):
+    ns = 10**9
+    meta = json.loads((run/'slice.json').read_bytes())
+    first, last = (int(meta[k][1]) for k in ('first_imu_storage_measurement_ns', 'last_imu_storage_measurement_ns'))
+    with (run/'published_states.csv').open(encoding='utf-8-sig', newline='') as stream:
+        publications = list(csv.DictReader(stream))
+    clock = sorted({int(r['measurement_clock_ns']) for r in publications
+                    if first <= int(r['measurement_clock_ns']) <= last})
+    gap = max(b-a for a, b in pairwise([first, *clock, last]))
+    if gap > 1.05*ns:
+        raise ValueError(f'incomplete_published_state_capture: {gap/ns:.3f} seconds')
     old = runpy.run_path(str(ROOT/'scripts/r33/evaluate.py'))
     old['analyze'](run, out, r4_scripts, score_native)
     sys.path.insert(0, str(r4_scripts))
     from r4_data import NS, intervals, local_poses, read, read_csv, reference, stats, write_csv, write_json
 
     source = {int(r['stamp_ns']): float(r['wall_monotonic_s']) for r in read_csv(run/'source_states.csv')}
-    meta = read(run/'slice.json')
-    first, last = (int(meta[k][1]) for k in ('first_imu_storage_measurement_ns', 'last_imu_storage_measurement_ns'))
     _, _, lever, _, _ = local_poses(run)
     site = int(reference(lever)[0][0])
     with (run/'localization.jsonl').open(encoding='utf-8') as stream:
@@ -67,7 +77,7 @@ def analyze(run, out, r4_scripts, score_native):
         fit = q['fit_stamps_ns']
         submit = submits[stamp]
         if (sorted(set(fit)) != fit or not fit or fit[-1] >= stamp or q['confirmation_stamp_ns'] != stamp or
-                q['fit_scans'] != len(fit) or not submit['submap_requested']):
+                not 0 < stamp-fit[0] <= 2*NS or q['fit_scans'] != len(fit) or not submit['submap_requested']):
             violations.append([stamp, 'bad_fit_interval'])
         if any(s not in source for s in fit):
             weak.append([stamp, 'fit_stamp_missing_from_parallel_capture'])
@@ -81,6 +91,14 @@ def analyze(run, out, r4_scripts, score_native):
                 violations.append([stamp, 'bad_confirmation_sequence'])
             elif any(set(votes) & set(enhanced[v]['submap']['fit_stamps_ns']) for v in votes):
                 violations.append([stamp, 'fit_reused_confirmation_scan'])
+            else:
+                earliest, latest = (np.asarray(enhanced[v]['local']) for v in (votes[0], votes[-1]))
+                distance = np.linalg.norm(earliest[:3, 3]-latest[:3, 3])
+                rotation = earliest[:3, :3].T @ latest[:3, :3]
+                angle = np.degrees(np.arccos(np.clip((np.trace(rotation)-1.)/2., -1., 1.)))
+                if (stamp-votes[0] > 3*NS or (distance < .14 and angle < 4.) or
+                        len({enhanced[v]['submap']['odometry_chain'] for v in votes}) != 1):
+                    violations.append([stamp, 'invalid_confirmation_baseline_or_chain'])
         audit.append(dict(stamp_ns=stamp, field_s=(stamp-site)/NS, accepted=row['accepted'], reason=row['reason'],
                           phase=row['submitted_state'], fit_stamps_ns=' '.join(map(str, fit)),
                           confirmation_stamps_ns=' '.join(map(str, votes)),
@@ -114,7 +132,7 @@ def analyze(run, out, r4_scripts, score_native):
     states = read_csv(out/'states.csv')
     for row in states:
         row.update(start_ns=int(row['start_ns']), end_ns=int(row['end_ns']), valid=row['valid'] == 'True')
-    contribution, lost = lease_attribution(read_csv(run/'published_states.csv'), first, last, accepted)
+    contribution, lost = lease_attribution(publications, first, last, accepted)
     summary = read(out/'metrics.json')
     if abs(sum(contribution.values())-summary['bag']['valid_s']) > 1e-6:
         raise ValueError('channel_lease_attribution_does_not_match_r4_integration')
@@ -132,6 +150,7 @@ def analyze(run, out, r4_scripts, score_native):
         invalid_seconds_by_heartbeat_reason=lost,
         causal_violations=violations, cross_process_capture_notes=weak,
         fit_or_confirmation_rows_audited=len(audit),
+        max_published_state_gap_s=gap/NS,
         queue_wait_ms=stats(r['queue_wait_ms'] for r in matches),
         input_and_drop_counts=dict(Counter(r['reason'] for r in events if r['kind'] in ('drop', 'input_reject'))),
         audit_windows={k: intervals(states, [(site+round(lo*NS),site+round(hi*NS))])

@@ -65,7 +65,9 @@ def build_submap(history, stamp, local, current):
         if baseline > 2.8 or heading > 36.:
             break
         to_ref = ref @ pose
-        view = _bounded(raw[::4]) @ to_ref[:3, :3].T + to_ref[:3, 3]
+        held_mask = np.arange(len(raw)) % 5 == 0
+        training_points = raw[~held_mask]
+        view = _bounded(training_points[::4]) @ to_ref[:3, :3].T + to_ref[:3, 3]
         view = voxel_points(view, .22, 1500)
         if len(view) < 80:
             continue
@@ -76,9 +78,8 @@ def build_submap(history, stamp, local, current):
                 quality['quality'] = 'inconsistent_history'
                 break
             overlaps.append(overlap)
-        held_mask = np.arange(len(raw)) % 5 == 0
-        train = _bounded(raw[~held_mask])
         audit = _bounded(raw[held_mask])
+        train = _bounded(training_points)
         groups.append(train @ to_ref[:3, :3].T + to_ref[:3, 3])
         holdouts.append(audit @ to_ref[:3, :3].T + to_ref[:3, 3])
         stamps.append(t)

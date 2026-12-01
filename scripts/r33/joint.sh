@@ -16,7 +16,7 @@ cp "$R3_BAG/slice.json" "$R3_RUN/slice.json"
 files=("$lib"/{localizer_r3,localization_io,localization_state,r3_workers,r33_state,place_evidence}.py
        "$atlas" "$server" "$base/map/manifest.json" "$prior")
 if [[ ${R34_ENABLED:-0} == 1 ]]; then
-  files+=("$lib"/{r34_state,r34_submap}.py "$root/scripts/r34/replay.sh")
+  files+=("$lib"/{r34_state,r34_submap}.py "$root/scripts/r34/replay.sh" "$root/scripts/r31/observe.py")
   revision=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null || true)
   if [[ $revision == "$root" ]]; then
     revision=$(git -C "$root" rev-parse HEAD)

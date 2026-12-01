@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from r34_submap import ScanWindow, build_submap
-from r34_state import PlaceTracks
+from r34_state import PlaceTracks, R34State
 from localization_state import Gates, NS
 from place_evidence import voxel_points
 
@@ -50,6 +50,36 @@ class SubmapTest(unittest.TestCase):
         self.assertIsNone(train)
         self.assertEqual(quality['quality'], 'inconsistent_history')
 
+    def test_historical_holdout_does_not_choose_fitting_views(self):
+        rng = np.random.default_rng(23)
+        scene = rng.uniform([1., -4., -1.], [8., 4., 2.], (5000, 3))
+        original, changed = ScanWindow(1.65), ScanWindow(1.65)
+        for i in range(4):
+            t, x = NS+i*NS//4, i*.32
+            raw = scene - [x, 0., 0.]
+            other = raw.copy()
+            other[::5, 1] += 20.
+            original.add(t, pose(x), raw, 0)
+            changed.add(t, pose(x), other, 0)
+        current = scene - [1.28, 0., 0.]
+        # The sentinel moves the historical holdout beyond the range filter.
+        # Keep some entries so both submaps still have an audit sample.
+        for left, right in zip(original.frames, changed.frames):
+            right[2][::10] = left[2][::10]
+        orig, _, q1 = build_submap(original.history(2*NS, 0), 2*NS, pose(1.28), current)
+        diff, _, q2 = build_submap(changed.history(2*NS, 0), 2*NS, pose(1.28), current)
+        np.testing.assert_array_equal(orig[0], diff[0])
+        self.assertEqual(q1['fit_stamps_ns'], q2['fit_stamps_ns'])
+        self.assertEqual(q1['min_overlap'], q2['min_overlap'])
+
+    def test_stream_gap_clears_candidate_support(self):
+        state = R34State(Gates())
+        row = dict(id='pose_0', place_id='fixed', local=pose(0.), pose=pose(0.), correction=pose(0.),
+                   stamp=NS, odometry={'chain': 0}, brief={'held_cost_m': .05, 'fresh_margin_m': .018})
+        state.places.update([row], NS, 1.)
+        state.tick(2*NS, 2., stream_ok=False)
+        self.assertEqual(state.places.support_stamps(), set())
+
     def test_competing_tracks_need_fresh_discriminating_views(self):
         tracks = PlaceTracks(Gates())
         def row(name, x, stamp, margin):
@@ -90,6 +120,31 @@ class SubmapTest(unittest.TestCase):
             self.assertEqual(confirmed, i == 3)
             self.assertNotIn(NS+NS//2, tracks.support_stamps())
         self.assertEqual(chosen['brief']['independent_stamps_ns'], [NS, 2*NS, 5*NS//2])
+
+    def test_only_retained_votes_measure_viewpoint_span(self):
+        tracks = PlaceTracks(Gates())
+        for i, (x, margin) in enumerate(((0., .001), (.2, .001), (.2, .011), (.2, .013), (.2, .013))):
+            t = NS+i*NS//2
+            row = dict(id='pose_0', place_id='fixed', local=pose(x), pose=pose(x), correction=pose(0.),
+                       stamp=t, odometry={'chain': 0}, brief={'held_cost_m': .05, 'fresh_margin_m': margin})
+            chosen, confirmed = tracks.update([row], t, i*.5)
+            self.assertFalse(confirmed)
+        self.assertEqual(chosen['brief']['independent_view_baseline_m'], 0.)
+
+    def test_unsolved_competitor_blocks_confirmation_until_resolved(self):
+        tracks = PlaceTracks(Gates())
+        for i in range(4):
+            t, x = NS+i*NS//2, i*.16
+            def row(offset, margin):
+                return dict(id=str(offset), place_id='fixed', local=pose(x), pose=pose(x+offset),
+                            correction=pose(offset), stamp=t, odometry={'chain': 0},
+                            brief={'held_cost_m': .05, 'fresh_margin_m': margin})
+            rows = [row(0., .018)]
+            if i != 2:
+                rows.append(row(9., -.008 if i < 2 else -.024))
+            chosen, confirmed = tracks.update(rows, t, i*.5)
+            self.assertEqual(confirmed, i == 3)
+            self.assertEqual(chosen['brief']['unresolved_temporal_peers'], int(i == 2))
 
 
 if __name__ == '__main__':

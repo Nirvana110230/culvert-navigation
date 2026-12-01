@@ -22,11 +22,15 @@ def descendants(root):
             continue
         seen.add(pid)
         yield pid
-        for task in (Path("/proc")/str(pid)/"task").glob("*/children"):
-            try:
-                pending.extend(map(int, task.read_text().split()))
-            except FileNotFoundError:
-                pass
+        try:
+            for task in (Path("/proc")/str(pid)/"task").glob("*/children"):
+                try:
+                    pending.extend(map(int, task.read_text().split()))
+                except FileNotFoundError:
+                    pass
+        except (FileNotFoundError, ProcessLookupError):
+            # A child may exit before glob starts traversing its task directory.
+            continue
 
 
 def sample(root, stream, start):
