@@ -73,7 +73,7 @@ def exercise(a, worker, plan, rows, geometry, atlas, frames, accepted, stop, nam
             continue
         state.note_pair(stamp, local, elapsed)
         history.add(stamp, local, xyz, state.motion[-1]['chain'])
-        if elapsed < 0.:
+        if elapsed < max(0., ready):
             continue
         state.tick(stamp, elapsed)
         if state.trusted:
@@ -81,8 +81,6 @@ def exercise(a, worker, plan, rows, geometry, atlas, frames, accepted, stop, nam
             reason = state.check_propagation(geometry.guard(xyz, propagated))
             if reason:
                 state.worker_stopped(reason)
-        if elapsed < ready:
-            continue
         search = state.state != 'TRACKING'
         predictions = {k: p.tolist() for k, p in state.predictions(local).items()}
         if not predictions:

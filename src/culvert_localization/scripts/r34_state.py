@@ -21,6 +21,9 @@ class PlaceTracks:
                 and 0 <= wall-t['wall'] <= self.g.validity_s
                 and t['row']['odometry']['chain'] == chain}
 
+    def support_stamps(self):
+        return {stamp for t in self.rows for stamp, _, _ in t['support']}
+
     def update(self, rows, stamp, wall):
         if stamp <= self.stamp:
             return None, False
@@ -90,7 +93,8 @@ class R34State(R33State):
         sample = self._at_stamp(stamp)
         if not sample or self.rollback:
             return
-        history = window.history(stamp, sample['chain'])
+        reserved = self.places.support_stamps() if ctx['search'] else set()
+        history = tuple(frame for frame in window.history(stamp, sample['chain']) if frame[0] not in reserved)
         if len(history) < 2:
             return
         if ctx['search']:
@@ -109,6 +113,24 @@ class R34State(R33State):
                 self.submap_global_stamp = stamp
         else:
             self.submap_track_stamp = stamp
+
+    def observe_checked(self, ctx, replies, fingerprint, evidence, now, wall):
+        previous = self.trusted if (evidence.get('channel') == 'submap' and
+                                    ctx['submitted_state'] == 'TRACKING') else None
+        budget = self.longitudinal_uncertainty
+        state = super().observe_checked(ctx, replies, fingerprint, evidence, now, wall)
+        # An optional history fit cannot close an existing lease by itself.
+        # Fresh independent propagation contradictions still close the lease.
+        if (previous and not self.rollback and not state['accepted'] and
+                state['reason'] in ('unobservable_or_excessive_correction', 'insufficient_heldout_geometry',
+                                    'uncertain_corridor_axis', 'local_motion_disagreement') and
+                ctx['guard_revision'] == evidence['guard_revision'] and
+                now-self.last_valid < self.g.validity_s*NS and wall-self.valid_wall < self.g.validity_s):
+            self.trusted = self.candidate = previous
+            self.longitudinal_uncertainty = budget
+            self.state = 'TRACKING'
+            return self.snapshot()
+        return state
 
     def select_checked(self, rows, local, sample, stamp, wall, tracking, evidence):
         if evidence.get('channel') != 'submap':
