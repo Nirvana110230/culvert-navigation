@@ -249,7 +249,9 @@ def live(root, inputs, source_factory=hardware.Hardware, source_processes=('driv
         children.start('archive',[sys.executable,'-u','-c',archive_code,out,'--ros-args',
                        '-r','/tf:=/r34_frontend_archive/tf','-r','/tf_static:=/r34_frontend_archive/tf_static'],archive_env)
         wait((out/'map/ready').exists, 35, ['archive'], '地图归档订阅')
-        qos = {t:{'history':'keep_last','depth':64 if t == '/livox/imu' else 12,
+        # Match the existing IMU observer: startup can flush several hundred
+        # 200 Hz messages while the recorder is handling an image callback.
+        qos = {t:{'history':'keep_last','depth':2000 if t == '/livox/imu' else 12,
                   'reliability':'best_effort' if t.endswith('camera_info_timeshare') else 'reliable',
                   'durability':'volatile'} for t in RAW}
         (out/'recorder_qos.yaml').write_text(yaml.safe_dump(qos))
