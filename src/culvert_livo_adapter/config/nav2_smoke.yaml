@@ -1,0 +1,41 @@
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 10.0
+    odom_topic: /culvert/odom
+    progress_checker_plugin: progress_checker
+    goal_checker_plugins: [goal_checker]
+    controller_plugins: [FollowPath]
+    progress_checker:
+      plugin: nav2_controller::SimpleProgressChecker
+    goal_checker:
+      plugin: nav2_controller::SimpleGoalChecker
+    FollowPath:
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+      desired_linear_vel: 0.15
+      use_rotate_to_heading: false
+      use_collision_detection: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: odom
+      robot_base_frame: base_link
+      rolling_window: true
+      width: 4
+      height: 4
+      resolution: 0.10
+      robot_radius: 0.25
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      always_send_full_costmap: true
+      plugins: [inflation_layer]
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    frame_id: map
+    topic_name: /culvert_test/nav2/map

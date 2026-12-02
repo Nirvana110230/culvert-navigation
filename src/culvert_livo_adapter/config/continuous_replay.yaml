@@ -1,0 +1,16 @@
+culvert_continuous_localization:
+  ros__parameters:
+    profile: replay
+    # Synthetic IMU-to-base lever arm and test yaw. Ground-truth chassis calibration is pending.
+    imu_from_base_xyz_m: [0.15, 0.02, -0.08]
+    imu_from_base_xyzw: [0.0, 0.0, 0.04997916927067833, 0.9987502603949663]
+    extrinsics_verified: false
+    enable_live_motion: false
+    imu_from_lidar_xyz_m: [-0.011, -0.02329, 0.04412]
+    imu_from_lidar_xyzw: [0.0, 0.0, 0.0, 1.0]
+    # Inverse of the R3.4/P1 field snapshot's camera-from-LiDAR extrinsic.
+    publish_camera_tf: true
+    camera_frame: hik_camera_optical_frame
+    lidar_from_camera_xyz_m: [0.032892102984073, 0.0038236404529351305, -0.08512448369057724]
+    lidar_from_camera_xyzw: [-0.40079254134815534, 0.3971513379092247, -0.5893054924220431, 0.5782345460086357]
+    # p1_world_gravity is required from the specific recording or the synthetic fixture.

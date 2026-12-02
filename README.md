@@ -1,5 +1,7 @@
 # 涵洞巡检机器人重定位与导航
 
+连续定位第一部分接通 P1、R3.4、标准 TF 与 Nav2 Humble。[连续定位接口与板端运行](docs/continuous_localization/README.md)
+
 R3.4 在 R3.3 上增加因果历史子地图配准和多地点时序确认。香橙派入口见[定位设计与板端运行](docs/R3.4_定位设计与运行.md)。
 
 2026-11-29，R3 在 Orange Pi 上接入第三轮 C 图与第二轮真实 Bag。连续跨访次回放完成 702 组 GICP 匹配，发布 680 次可信位姿，阶段结论为 CONDITIONAL GO。[R3 运行与 CloudCompare](docs/R3_2026-11-29/README.md) · [技术报告与现场复访要求](docs/R3_2026-11-29/R3技术报告.md)
