@@ -1,5 +1,7 @@
 # 涵洞巡检机器人重定位与导航
 
+自主导航第二部分加入二维制图、定向路线、Nav2 RPP、C++ 运动门和虚拟底盘闭环。[固定路线与板端运行](scripts/route_navigation/README.md)
+
 连续定位第一部分接通 P1、R3.4、标准 TF 与 Nav2 Humble。[连续定位接口与板端运行](docs/continuous_localization/README.md)
 
 R3.4 在 R3.3 上增加因果历史子地图配准和多地点时序确认。香橙派入口见[定位设计与板端运行](docs/R3.4_定位设计与运行.md)。

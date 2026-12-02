@@ -1,0 +1,43 @@
+Panels:
+  - Class: rviz_common/Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: 二维导航地图
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: 固定巡检路线
+      Enabled: true
+      Topic:
+        Value: /culvert/navigation/route_preview
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: 当前跟踪路段
+      Enabled: true
+      Topic:
+        Value: /culvert/navigation/path
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Map
+      Name: 局部代价地图
+      Enabled: true
+      Topic:
+        Value: /local_costmap/costmap
+        Durability Policy: Transient Local
+      Alpha: 0.4
+      Color Scheme: costmap
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 实时障碍物
+      Enabled: true
+      Topic:
+        Value: /culvert/navigation/obstacles
+        Reliability Policy: Best Effort
+  Global Options:
+    Fixed Frame: map
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 60

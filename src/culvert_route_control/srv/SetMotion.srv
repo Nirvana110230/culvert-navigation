@@ -1,0 +1,6 @@
+bool enable
+int8 direction
+float64 speed_mps
+---
+bool success
+string message
