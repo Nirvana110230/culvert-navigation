@@ -48,7 +48,7 @@ class R3Localizer(Localizer):
                         max_future_s=.10,
                         queue_limit=8, record_path='', save_inputs=False, server_path='',
                         map_load_timeout_s=30., publish_test_tf=False, corridor_atlas='',
-                        r34_enabled=False, r34_window_s=1.65, r34_parallel_search=False,
+                        r34_enabled=False, r34_window_s=1.65, r34_parallel_search=False, r35_enabled=False,
                         r33_enabled=False, prior_trajectory='', prior_trajectory_sha='', ready_file='')
         self.cfg = {k: self.declare_parameter(k, v).value for k, v in defaults.items()}
         cfg = self.cfg
@@ -90,6 +90,11 @@ class R3Localizer(Localizer):
             from r34_submap import ScanWindow
             core_type = R34State
             self.submap_window = ScanWindow(cfg['r34_window_s'])
+        if cfg['r35_enabled']:
+            if not cfg['r34_enabled']:
+                raise ValueError('r35_requires_r34')
+            from r35_state import R35State
+            core_type = R35State
         self.core = core_type(Gates(**options,max_age_s=cfg['max_stamp_age_s'],
                                            group_max_age_s=cfg['group_max_stamp_age_s'],max_future_s=cfg['max_future_s']))
         if cfg['save_inputs'] and not cfg['record_path']:
@@ -121,6 +126,8 @@ class R3Localizer(Localizer):
         self.pub_diag = self.create_publisher(DiagnosticArray, PREFIX+'diagnostics', 5)
         self.pub_candidate = self.create_publisher(PoseStamped, PREFIX+'candidate', 5)
         self.pub_pose = self.create_publisher(PoseStamped, PREFIX+'map_pose', 5)
+        self.pub_directional = (self.create_publisher(PoseStamped, PREFIX+'directional_pose', 5)
+                                if cfg['r35_enabled'] else None)
         self.pub_corr = self.create_publisher(TransformStamped, PREFIX+'correction', 5)
         self.pub_permit = self.create_publisher(Bool, PREFIX+'navigation_permit', 5)
         self.pub_tf = self.create_publisher(TFMessage, PREFIX+'tf', 5) if cfg['publish_test_tf'] else None
@@ -361,7 +368,9 @@ class R3Localizer(Localizer):
                    predictions=predictions, points=selected, input_points=len(points), path=path,
                    primary=self.core.binding, bindings=bindings,
                    source_frame=self.source, **{k:self.cfg[k] for k in ('backend', 'threads', 'radius', 'budget_ms')})
-        if self.submap_window is not None:
+        if self.cfg['r35_enabled'] and search and self.core.same_place_request(stamp, wall):
+            ctx.update(same_place=True, global_search=False)
+        elif self.submap_window is not None:
             self.core.submap_request(self.submap_window, ctx, wall)
         future = self.pool.submit(self.workers.match, ctx, self.abort)
         self.job = ('match', self.epoch, self.token, future, ctx)
@@ -370,11 +379,11 @@ class R3Localizer(Localizer):
                    predictions=predictions, local=local.tolist(), entry_ids=list(predictions),
                    input_points=len(points),submitted_points=len(selected),group_budget_ms=limit,submitted_state=ctx['submitted_state'],
                    result_max_age_s=self.core.result_max_age(ctx['submitted_state']!='TRACKING'),
-                   submap_requested=bool(ctx.get('submap_history')))
+                   submap_requested=bool(ctx.get('submap_history')), same_place=bool(ctx.get('same_place')))
 
-    @staticmethod
-    def record_fields(snapshot):
-        return {k:v for k,v in snapshot.items() if k not in ('reason', 'map')}
+    def record_fields(self, snapshot):
+        fields = {k:v for k,v in snapshot.items() if k not in ('reason', 'map')}
+        return self.core.reporting(fields) if self.cfg['r35_enabled'] else fields
 
     def finish(self, job):
         op, epoch, token, future, ctx = job
@@ -439,6 +448,7 @@ class R3Localizer(Localizer):
             evidence['guard_revision'] = self.guard_revision
             old_lease = (self.core.last_trusted, self.core.last_valid, self.core.valid_wall,
                          self.core.longitudinal_uncertainty)
+            old_full = self.core.last_full if self.cfg['r35_enabled'] else None
             state = self.core.observe_checked(ctx, replies, fingerprint, evidence, self.ros_now, wall)
             if state['reason'] == 'result_identity_mismatch':
                 self.restart_worker('worker_result_identity_mismatch', stamp, state['reason'])
@@ -448,6 +458,8 @@ class R3Localizer(Localizer):
                 if not self.core.trusted:
                     (self.core.last_trusted, self.core.last_valid, self.core.valid_wall,
                      self.core.longitudinal_uncertainty) = old_lease
+                    if self.cfg['r35_enabled']:
+                        self.core.last_full = old_full
                     state = self.core.snapshot()
         else:
             state = self.core.observe(stamp, str(stamp), ctx['local'], replies, self.ros_now, wall,
@@ -459,7 +471,11 @@ class R3Localizer(Localizer):
                 state = self.core.snapshot()
         if state['T_candidate'] is not None and state['last_seen_stamp_ns'] == stamp:
             self.pub_candidate.publish(self.pose_message(state['T_candidate'], stamp))
-        if state['accepted']:
+        directional = (self.pub_directional is not None and state['accepted'] and
+                       self.core.trusted['observation_kind'] == 'directional')
+        if directional:
+            self.pub_directional.publish(self.pose_message(state['T_map_source'], stamp))
+        elif state['accepted']:
             self.last_accept, self.accept_wall = stamp, wall
             self.pub_pose.publish(self.pose_message(state['T_map_source'], stamp))
             tr = TransformStamped()
@@ -495,6 +511,8 @@ class R3Localizer(Localizer):
                 self.ros_now, time.monotonic()):
             self.core.worker_stopped('observation_expired')
             state = self.core.snapshot()
+        if self.cfg['r35_enabled']:
+            state = self.core.reporting(dict(state))
         fields = dict(state, measurement_clock_ns=self.ros_now, monotonic_ns=time.monotonic_ns(),
                       map_epoch=self.epoch, clock_status=self.clock_status, source_frame=self.source,
                       local_world_frame=self.world, map_issue=self.map_issue, entry_issue=self.seed_issue,

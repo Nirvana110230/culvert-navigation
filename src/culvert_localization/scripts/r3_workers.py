@@ -174,7 +174,8 @@ class MapWorkers:
                 evidence['competitors'] = [*checked, *ctx['submap_predictions'].values()]
             ctx = dict(ctx, predictions=evidence['solved'], points=train,
                        bindings={name: ctx['primary'] for name in evidence['solved']},
-                       parallel_fine=bool(self.secondary and historical is not None and ctx['search'] and
+                       parallel_fine=bool(self.secondary and (historical is not None or ctx.get('same_place')) and
+                                          ctx['search'] and
                                           len(evidence['solved']) == 2))
             evidence['parallel_fine'] = ctx['parallel_fine']
         prepared = time.monotonic()
