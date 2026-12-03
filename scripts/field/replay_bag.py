@@ -72,7 +72,7 @@ def copy_prefix(source, target, cutoff):
         db.commit()
 
 
-def make_view(raw_bag, parent, seconds=None):
+def make_view(raw_bag, parent, seconds=None, *, hash_shards=True):
     raw_bag = raw_bag.resolve(strict=True)
     if seconds is not None and (not math.isfinite(seconds) or seconds <= 0):
         raise ValueError('seconds must be finite and positive')
@@ -131,7 +131,7 @@ def make_view(raw_bag, parent, seconds=None):
         files.append(dict(path=name, starting_time={'nanoseconds_since_epoch': low if n else origin},
                           duration={'nanoseconds': high-low if n else 0}, message_count=n))
         identities.append(dict(name=name, source_bytes=original_db.stat().st_size,
-                               source_sha256=digest(original_db), prefix_copy=subset,
+                               source_sha256=digest(original_db) if hash_shards else None, prefix_copy=subset,
                                **({'view_sha256': digest(target)} if subset else {})))
     if not first_imu or first_imu[1] >= last_imu[1] or any(counts[k] == 0 for k in INPUTS):
         raise ValueError('selection has insufficient IMU or P1 inputs')
@@ -155,7 +155,8 @@ def make_view(raw_bag, parent, seconds=None):
                        source_bag_start_ns=origin, offset_from_original_s=[(first_stored-origin)/1e9,
                                                                            (last_stored-origin)/1e9],
                        first_imu_storage_measurement_ns=first_imu, last_imu_storage_measurement_ns=last_imu,
-                       message_count=selected_count, selected_topic_counts=dict(counts), shards=identities)
+                       message_count=selected_count, selected_topic_counts=dict(counts),
+                       source_shards_hashed=hash_shards, shards=identities)
     (view/'slice.json').write_text(json.dumps(description, indent=2)+'\n', encoding='utf8')
     return view
 
@@ -164,5 +165,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('bag', type=Path)
     parser.add_argument('--seconds', type=float)
+    parser.add_argument('--parent', type=Path, default=BASE)
+    parser.add_argument('--skip-source-shard-hashes', action='store_true')
     args = parser.parse_args()
-    print(make_view(args.bag, BASE, args.seconds))
+    print(make_view(args.bag, args.parent, args.seconds, hash_shards=not args.skip_source_shard_hashes))

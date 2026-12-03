@@ -131,7 +131,7 @@ def fixture(rollback):
 
 
 class Observe:
-    def __init__(self, node, out, nav2):
+    def __init__(self, node, out, nav2, topic_root=''):
         self.node = node
         self.out = out
         self.odom = {}
@@ -141,6 +141,7 @@ class Observe:
         self.cmd = []
         self.last_state = None
         self.nav2 = nav2
+        self.odom_topic = topic_root + '/culvert/odom'
         self.action_result = {}
         self.nav_future = self.goal = None
 
@@ -175,11 +176,11 @@ class Observe:
                                 msg.local_rejected, msg.global_applied, msg.global_rejected))
             self.last_state = msg
 
-        node.create_subscription(Odometry, '/culvert/odom', odom, 100)
-        node.create_subscription(TFMessage, '/tf', transforms, 100)
+        node.create_subscription(Odometry, self.odom_topic, odom, 100)
+        node.create_subscription(TFMessage, topic_root + '/tf', transforms, 100)
         retained = QoSProfile(depth=4, durability=DurabilityPolicy.TRANSIENT_LOCAL)
-        node.create_subscription(TFMessage, '/tf_static', transforms, retained)
-        node.create_subscription(LocalizationStatus, '/culvert/localization/status', status, 100)
+        node.create_subscription(TFMessage, topic_root + '/tf_static', transforms, retained)
+        node.create_subscription(LocalizationStatus, topic_root + '/culvert/localization/status', status, 100)
         if nav2:
             from nav2_msgs.action import FollowPath
             from rclpy.action import ActionClient
@@ -302,7 +303,7 @@ class Observe:
                 writer.writerows(rows)
         end = self.states[-1] if self.states else [None] * 18
         nav2_odom_subscribers = sorted({
-            info.node_name for info in self.node.get_subscriptions_info_by_topic('/culvert/odom')
+            info.node_name for info in self.node.get_subscriptions_info_by_topic(self.odom_topic)
             if info.node_name != self.node.get_name()})
         results = dict(
             first_measurement_ns=first, end_measurement_ns=last,

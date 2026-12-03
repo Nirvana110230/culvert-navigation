@@ -18,7 +18,8 @@ find_package(rosidl_default_generators REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/LocalizationStatus.msg"
-  DEPENDENCIES builtin_interfaces std_msgs)
+  "msg/DirectionalFix.msg"
+  DEPENDENCIES builtin_interfaces geometry_msgs std_msgs)
 
 add_executable(culvert_livo_adapter_node src/adapter.cpp)
 target_compile_features(culvert_livo_adapter_node PRIVATE cxx_std_17)
@@ -51,6 +52,11 @@ if(BUILD_TESTING)
   target_link_libraries(continuous_test Eigen3::Eigen)
   target_compile_features(continuous_test PRIVATE cxx_std_17)
   target_compile_options(continuous_test PRIVATE -fno-fast-math)
+  ament_add_gtest(directional_test test/directional_test.cpp)
+  target_include_directories(directional_test PRIVATE include)
+  target_link_libraries(directional_test Eigen3::Eigen)
+  target_compile_features(directional_test PRIVATE cxx_std_17)
+  target_compile_options(directional_test PRIVATE -fno-fast-math)
 endif()
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

@@ -4,8 +4,10 @@
 #include <cstring>
 #include <memory>
 #include <stdexcept>
+#include <utility>
 
 #include "culvert_livo_adapter/continuous.hpp"
+#include "culvert_livo_adapter/msg/directional_fix.hpp"
 #include "culvert_livo_adapter/msg/localization_status.hpp"
 #include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
@@ -23,6 +25,7 @@ namespace culvert
 {
 using Odom = nav_msgs::msg::Odometry;
 using Fix = geometry_msgs::msg::PoseStamped;
+using DirectionalMessage = culvert_livo_adapter::msg::DirectionalFix;
 using WireStatus = culvert_livo_adapter::msg::LocalizationStatus;
 using Tf = geometry_msgs::msg::TransformStamped;
 using TfBatch = tf2_msgs::msg::TFMessage;
@@ -32,6 +35,11 @@ using Gid = std::array<uint8_t, RMW_GID_STORAGE_SIZE>;
 static int64_t ns(const builtin_interfaces::msg::Time &time)
 {
   return static_cast<int64_t>(time.sec) * 1000000000 + time.nanosec;
+}
+
+static int64_t steady_ns(Steady::time_point now = Steady::now())
+{
+  return std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
 }
 
 static std::optional<Transform> decode(const geometry_msgs::msg::Pose &p)
@@ -89,11 +97,19 @@ public:
     const auto calibration = declare_parameter<std::string>("calibration_id", "");
     const bool enable = declare_parameter<bool>("enable_live_motion", false);
     offline_ = mode == "replay";
+    allow_delayed_replay_ = declare_parameter<bool>("allow_delayed_replay_p1", false);
+    const bool allow_directional_replay = declare_parameter<bool>("allow_directional_replay", false);
     if ((!offline_ && mode != "live" && mode != "live_test") ||
       (mode == "live" && (!verified || calibration.empty())) ||
       (enable && mode != "live") || (mode != "live" && verified))
     {
       throw std::invalid_argument("profile or extrinsic authorization invalid");
+    }
+    if (allow_delayed_replay_ && !offline_) {
+      throw std::invalid_argument("allow_delayed_replay_p1 requires profile=replay");
+    }
+    if (allow_directional_replay && !offline_) {
+      throw std::invalid_argument("allow_directional_replay requires profile=replay");
     }
     enabled_ = enable && verified;
     profile_ = mode;
@@ -106,6 +122,7 @@ public:
     odom_from_world_.linear() = Quaternion::FromTwoVectors(down, -Vector::UnitZ()).toRotationMatrix();
     imu_from_base_ = parameter_transform("imu_from_base");
     imu_from_lidar_ = parameter_transform("imu_from_lidar");
+    base_from_lidar_ = imu_from_base_.inverse() * imu_from_lidar_;
     const bool camera = declare_parameter<bool>("publish_camera_tf", false);
     const std::string camera_frame = declare_parameter<std::string>("camera_frame", "camera_optical_frame");
     if (camera && (camera_frame.empty() ||
@@ -187,6 +204,13 @@ public:
       [this](const Odom &msg, const rclcpp::MessageInfo &info) { local(msg, info); });
     fix_ = create_subscription<Fix>("/culvert_test/localization/map_pose", 16,
       [this](const Fix &msg, const rclcpp::MessageInfo &info) { global(msg, info); });
+    if (allow_directional_replay) {
+      directional_input_ = create_subscription<DirectionalMessage>(
+        "/culvert_test/localization/directional_fix", 16,
+        [this](const DirectionalMessage &msg, const rclcpp::MessageInfo &info) {
+          directional(msg, info);
+        });
+    }
     reset_ = create_service<std_srvs::srv::Trigger>("/culvert/localization/reset_global",
       [this](const std_srvs::srv::Trigger::Request::SharedPtr,
         std_srvs::srv::Trigger::Response::SharedPtr response) {
@@ -196,6 +220,7 @@ public:
         if (response->success) {
           core_.clear_global();
           pending_.clear();
+          directional_pending_.clear();
           global_after_ = clock_stamp_;
           heartbeat();
         }
@@ -256,20 +281,31 @@ private:
       return;
     }
     const auto pose = decode(input.pose.pose);
-    const auto timing = check_stamp(stamp, core_.latest() ? core_.latest()->stamp : 0,
-      clock_stamp_, 250000000, 100000000);
+    const int64_t previous_stamp = core_.latest() ? core_.latest()->stamp : 0;
+    const auto timing = check_stamp(stamp, previous_stamp, clock_stamp_,
+      allow_delayed_replay_ ? ReplayLocalCadence::max_input_age_ns : 250000000, 100000000);
     if (!pose || timing != TimeStatus::valid) {
       ++local_rejected_;
+      if (allow_delayed_replay_) {
+        replay_cadence_.reset();
+        heartbeat();
+      }
       return;
     }
     const Transform base = odom_from_world_ * *pose * imu_from_base_;
-    if (!core_.local(stamp, base)) {
+    if (!core_.local(stamp, base, clock_stamp_, steady_ns(begin))) {
       ++local_rejected_;
       heartbeat();
       return;
     }
+    if (allow_delayed_replay_ && previous_stamp > 0) {
+      const auto arrival_step =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(begin - last_local_wall_).count();
+      replay_cadence_.observe(stamp - previous_stamp, arrival_step, core_.latest()->twist.has_value());
+    }
     last_local_wall_ = begin;
     process_pending();
+    process_directional_pending();
     const auto &sample = *core_.latest();
     if (sample.twist) {
       Odom output;
@@ -308,6 +344,7 @@ private:
       }
       core_.clear_global();
       pending_.clear();
+      directional_pending_.clear();
       global_after_ = clock_stamp_;
       global_writer_.reset();
       same_writer(global_writer_, info);
@@ -332,7 +369,64 @@ private:
       [](int64_t time, const auto &entry) { return time < entry.first; });
     pending_.insert(position, {stamp, map_base});
     process_pending();
+    process_directional_pending();
     heartbeat();
+  }
+
+  void directional(const DirectionalMessage &input, const rclcpp::MessageInfo &info)
+  {
+    if (!advancing_clock() || core_.faulted()) return;
+    if (!same_writer(directional_writer_, info) || directional_input_->get_publisher_count() > 1) {
+      core_.fault("directional_source_epoch_changed");
+      heartbeat();
+      return;
+    }
+    const auto pose = decode(input.lidar_pose);
+    const auto stamp = ns(input.header.stamp);
+    if (!pose || input.header.frame_id != "map_gravity" || stamp <= global_after_ ||
+      check_stamp(stamp, 0, clock_stamp_, static_cast<int64_t>(max_global_age_ * 1e9),
+        100000000) != TimeStatus::valid)
+    {
+      if (stamp > core_.last_directional_seen()) core_.revoke_directional();
+      ++directional_rejected_;
+      directional_decision_ = "directional_frame_pose_or_stamp_invalid";
+      heartbeat();
+      return;
+    }
+    if (directional_pending_.size() >= 16) {
+      directional_pending_.pop_front();
+      ++directional_rejected_;
+    }
+    const auto &axis = input.weak_axis_map;
+    DirectionalFix fix{stamp, ns(input.full_anchor_stamp), ns(input.valid_until), *pose,
+      Vector(axis.x, axis.y, axis.z), input.longitudinal_uncertainty_m};
+    auto position = std::upper_bound(directional_pending_.begin(), directional_pending_.end(), stamp,
+      [](int64_t time, const auto &entry) { return time < entry.stamp; });
+    directional_pending_.insert(position, std::move(fix));
+    process_directional_pending();
+    heartbeat();
+  }
+
+  void process_directional_pending()
+  {
+    if (directional_pending_.empty()) return;
+    if (directional_input_->get_publisher_count() == 0) {
+      core_.revoke_directional();
+      directional_pending_.clear();
+      return;
+    }
+    for (auto it = directional_pending_.begin(); it != directional_pending_.end();) {
+      directional_decision_ = (clock_stamp_ >= it->valid_until ||
+        elapsed(clock_stamp_, it->stamp) > max_global_age_) ? "directional_lease_expired_in_queue" :
+        core_.correct_directional(*it, base_from_lidar_, clock_stamp_, steady_ns());
+      if (directional_decision_ == "await_local_bracket" || directional_decision_ == "await_full_anchor") {
+        ++it;
+        continue;
+      }
+      if (directional_decision_ == "directional_accepted") ++directional_applied_;
+      else ++directional_rejected_;
+      it = directional_pending_.erase(it);
+    }
   }
 
   void process_pending()
@@ -341,7 +435,8 @@ private:
       const auto &[stamp, pose] = pending_.front();
       const double age = elapsed(clock_stamp_, stamp);
       const auto before = core_.last_global();
-      last_decision_ = age > max_global_age_ ? "expired_waiting_for_local" : core_.correct(stamp, pose);
+      last_decision_ = age > max_global_age_ ? "expired_waiting_for_local" :
+        core_.correct(stamp, pose, clock_stamp_, steady_ns());
       if (last_decision_ == "await_local_bracket") return;
       if (core_.last_global() != before) {
         ++global_applied_;
@@ -355,17 +450,28 @@ private:
 
   void heartbeat()
   {
-    Status current = core_.status(clock_stamp_);
-    const auto *sample = core_.latest();
+    const auto wall = Steady::now();
+    const auto arrival_age = wall - last_local_wall_;
+    const bool qualified_delay = allow_delayed_replay_ && replay_cadence_.healthy(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(arrival_age).count());
+    if (directional_input_) {
+      const auto count = directional_input_->get_publisher_count();
+      if (count > 1 && !core_.faulted()) core_.fault("multiple_directional_sources");
+      if (count == 0) {
+        core_.revoke_directional();
+        directional_pending_.clear();
+      }
+    }
     if (!core_.faulted() && p1_ && fix_ &&
       (p1_->get_publisher_count() > 1 || fix_->get_publisher_count() > 1 ||
       clock_->get_publisher_count() > 1))
     {
       core_.fault("multiple_localization_sources");
-      current = core_.status(clock_stamp_);
     }
+    Status current = core_.status(clock_stamp_, qualified_delay, steady_ns(wall));
+    const auto *sample = core_.latest();
     if (sample && !core_.faulted() &&
-      (!advancing_clock() || Steady::now() - last_local_wall_ > 250ms ||
+      (!advancing_clock() || arrival_age > 250ms ||
       p1_->get_publisher_count() == 0 || fix_->get_publisher_count() == 0))
     {
       current.state = State::degraded;
@@ -382,8 +488,10 @@ private:
     status.fix_decision = last_decision_;
     status.localization_eligible = usable;
     status.motion_allowed = usable && enabled_ && !offline_;
+    const double propagation_speed = std::strcmp(current.reason, "directional_propagating") == 0 ?
+      std::min(.15, propagation_speed_) : propagation_speed_;
     status.localization_speed_ceiling_mps = usable ?
-      (current.state == State::tracking ? tracking_speed_ : propagation_speed_) : 0.;
+      (current.state == State::tracking ? tracking_speed_ : propagation_speed) : 0.;
     status.recommended_speed_mps = status.motion_allowed ? status.localization_speed_ceiling_mps : 0.;
     status.lease_ms = 250;
     status.local_age_s = sample ? elapsed(clock_stamp_, sample->stamp) : -1.;
@@ -397,7 +505,6 @@ private:
     status.global_rejected = global_rejected_;
     state_->publish(status);
 
-    const auto wall = Steady::now();
     if (wall - last_diag_wall_ < 1s) return;
     last_diag_wall_ = wall;
     diagnostic_msgs::msg::DiagnosticArray report;
@@ -415,26 +522,41 @@ private:
     };
     key("covariance", "configured_uncalibrated");
     key("profile", profile_);
+    key("allow_delayed_replay_p1", allow_delayed_replay_ ? "true" : "false");
     key("motion_allowed", status.motion_allowed ? "true" : "false");
     key("fix_decision", status.fix_decision);
     key("correction_age_s", std::to_string(status.correction_age_s));
+    key("propagated_distance_m", std::to_string(status.propagated_distance_m));
+    const auto residual = core_.anchor_residual();
+    key("unapplied_translation_m", std::to_string(residual.metres));
+    key("unapplied_rotation_rad", std::to_string(residual.radians));
+    key("consensus_votes", std::to_string(core_.consensus_votes()));
+    if (directional_input_) {
+      key("directional_fix_decision", directional_decision_);
+      key("directional_applied", std::to_string(directional_applied_));
+      key("directional_rejected", std::to_string(directional_rejected_));
+    }
     key("local_callback_ms", std::to_string(status.local_callback_ms));
     report.status.push_back(details);
     diag_->publish(report);
   }
 
   Continuous core_;
-  Transform odom_from_world_ = Transform::Identity(), imu_from_base_, imu_from_lidar_;
-  bool offline_ = false, enabled_ = false;
+  ReplayLocalCadence replay_cadence_;
+  Transform odom_from_world_ = Transform::Identity(), imu_from_base_, imu_from_lidar_, base_from_lidar_;
+  bool offline_ = false, enabled_ = false, allow_delayed_replay_ = false;
   double max_global_age_, tracking_speed_, propagation_speed_, position_variance_, rotation_variance_;
   double velocity_variance_, angular_variance_, global_input_age_s_ = -1., local_callback_ms_ = -1.;
   int64_t clock_stamp_ = 0, global_after_ = 0;
   uint64_t local_published_ = 0, local_rejected_ = 0, global_applied_ = 0, global_rejected_ = 0;
+  uint64_t directional_applied_ = 0, directional_rejected_ = 0;
   std::string last_decision_ = "waiting";
+  std::string directional_decision_ = "waiting";
   std::string profile_;
   std::vector<std::string> reserved_{"map", "odom", "base_link", "imu", "livo_lidar"};
-  std::optional<Gid> p1_writer_, global_writer_, clock_writer_;
+  std::optional<Gid> p1_writer_, global_writer_, clock_writer_, directional_writer_;
   std::deque<std::pair<int64_t, Transform>> pending_;
+  std::deque<DirectionalFix> directional_pending_;
   Steady::time_point clock_wall_{}, last_local_wall_{}, last_diag_wall_{};
   rclcpp::Publisher<Odom>::SharedPtr odom_;
   rclcpp::Publisher<WireStatus>::SharedPtr state_;
@@ -445,6 +567,7 @@ private:
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr live_clock_health_;
   rclcpp::Subscription<Odom>::SharedPtr p1_;
   rclcpp::Subscription<Fix>::SharedPtr fix_;
+  rclcpp::Subscription<DirectionalMessage>::SharedPtr directional_input_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr reset_;
   rclcpp::TimerBase::SharedPtr watchdog_;
   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr parameters_;
