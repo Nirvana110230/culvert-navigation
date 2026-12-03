@@ -27,6 +27,13 @@ struct Limits
   double max_local_turn = 4.;
   double small_m = .15;
   double small_rad = .0523598776;
+  double moving_relock_m = .25;
+  double moving_relock_max_age = 5.;
+  double moving_relock_max_distance = 3.5;
+  double moving_consensus_m = .05;
+  double moving_consensus_rad = .0174532925;
+  double moving_consensus_gap = .75;
+  double consensus_min_spacing = .08;
   double hard_m = 1.;
   double hard_rad = .261799388;
   double settle_s = .30;
@@ -46,6 +53,56 @@ struct Status
   const char *reason;
   double correction_age;
   double distance;
+};
+
+struct AnchorDelta
+{
+  double metres;
+  double radians;
+
+  bool within(double max_metres, double max_radians) const
+  {
+    return metres <= max_metres && radians <= max_radians;
+  }
+};
+
+inline AnchorDelta anchor_delta(
+  const Transform &anchor, const Transform &suggested, const Transform &base)
+{
+  // Evaluate both anchors at the same base position, including the lever arm of rotation.
+  return {(anchor * base.translation() - suggested * base.translation()).norm(),
+    angle(anchor, suggested)};
+}
+
+class ReplayLocalCadence
+{
+public:
+  static constexpr int64_t max_input_age_ns = 350000000;
+  static constexpr double max_eligible_age_s = .40;
+
+  void observe(int64_t measurement_step_ns, int64_t arrival_step_ns, bool valid_twist)
+  {
+    if (!valid_twist || measurement_step_ns < 75000000 || measurement_step_ns > 125000000 ||
+      arrival_step_ns < 20000000 || arrival_step_ns > max_arrival_age_ns)
+    {
+      reset();
+      return;
+    }
+    consecutive_ = std::min(required_, consecutive_ + 1);
+  }
+
+  bool healthy(int64_t arrival_age_ns) const
+  {
+    return consecutive_ == required_ && arrival_age_ns >= 0 &&
+      arrival_age_ns <= max_arrival_age_ns;
+  }
+
+  void reset() { consecutive_ = 0; }
+
+private:
+  static constexpr int required_ = 3;
+  static constexpr int64_t max_arrival_age_ns = 220000000;
+  int consecutive_ = 0;
 };
 
 class Continuous
@@ -79,6 +136,7 @@ public:
         clear_stationary();
       } else if (dt > limits_.local_timeout) {
         clear_stationary();
+        if (pending_) pending_->count = 0;
       } else {
         twist = difference(previous.pose, pose, dt, .001, limits_.local_timeout);
       }
@@ -108,7 +166,7 @@ public:
     return true;
   }
 
-  std::string correct(int64_t stamp, const Transform &map_base)
+  std::string correct(int64_t stamp, const Transform &map_base, int64_t measurement_now = 0)
   {
     if (fault_) return "fault";
     if (stamp <= last_seen_) return "old_global_stamp";
@@ -116,63 +174,100 @@ public:
     last_seen_ = stamp;
     const auto reference = interpolate(stamp);
     if (!reference) return "no_local_bracket";
+    const auto &local = *latest();
+    const int64_t now = std::max(measurement_now, local.stamp);
+    // A delayed same-stamp correction can update the target while status() withholds
+    // the lease for stale local motion. A direct stationary reanchor needs fresh proof.
+    if (applied_ && !local.twist) {
+      return "local_unqualified_for_correction";
+    }
+    if (budget_exceeded(elapsed(now, stamp), local.distance - reference->distance)) {
+      return "correction_budget_exceeded";
+    }
 
     const Transform suggested = map_base * reference->pose.inverse();
-    const auto near = [&](const Transform &anchor, double metres, double radians) {
-      return ((suggested * latest()->pose).translation() -
-        (anchor * latest()->pose).translation()).norm() <= metres && angle(anchor, suggested) <= radians;
-    };
-    if (applied_ && !near(*applied_, limits_.hard_m, limits_.hard_rad)) {
-      // Preserve a valid previous anchor, but immediately revoke the lease.
-      pending_.reset();
-      blocked_ = true;
-      return "global_outlier";
-    }
-    const bool large = applied_ && !near(*applied_, limits_.small_m, limits_.small_rad);
-    const Status current = status(latest()->stamp);
-    const bool recovering = blocked_ || current.state == State::lost || pending_.has_value();
-    if (large || reanchor_ || (applied_ && recovering)) {
-      const bool require_stop = large || reanchor_;
-      if (!pending_ || pending_->stop != require_stop ||
-        elapsed(stamp, pending_->stamp) > limits_.propagation_age ||
-        !near(pending_->first, limits_.small_m, limits_.small_rad))
+    std::optional<Consensus> consensus;
+    if (reanchor_) {
+      consensus = Consensus::stationary;
+    } else if (applied_) {
+      const auto published = anchor_delta(*applied_, suggested, local.pose);
+      const auto innovation = anchor_delta(*target_, suggested, local.pose);
+      if (!published.within(limits_.hard_m, limits_.hard_rad) ||
+        !innovation.within(limits_.hard_m, limits_.hard_rad))
       {
-        pending_ = Pending{suggested, stamp, 1, require_stop};
-      } else {
-        pending_->stamp = stamp;
-        ++pending_->count;
+        pending_.reset();
+        blocked_ = true;
+        return "global_outlier";
       }
-      const bool stopped = stationary_since_ && stamp >= stationary_since_ &&
-        elapsed(latest()->stamp, stationary_since_) >= limits_.settle_s;
-      if (pending_->count < (require_stop ? 3 : 2) || (require_stop && !stopped)) {
-        return require_stop ? "await_stationary_consensus" : "await_relock_consensus";
+
+      const double age = elapsed(now, last_global_);
+      const double distance = local.distance - global_distance_;
+      const bool exhausted = budget_exceeded(age, distance);
+      const bool stationary_pending = pending_ && pending_->kind == Consensus::stationary;
+      const bool small = innovation.within(limits_.small_m, limits_.small_rad);
+      const bool bounded = published.within(limits_.moving_relock_m, limits_.small_rad) &&
+        innovation.within(limits_.moving_relock_m, limits_.small_rad);
+      // Use the longer horizon only to classify a new correction after an interruption.
+      // The old anchor's travel and time budgets still decide eligibility independently.
+      const bool recent_recovery = (exhausted || age > limits_.tracking_age) &&
+        age <= limits_.moving_relock_max_age && distance <= limits_.moving_relock_max_distance;
+      const bool moving_relock = bounded && recent_recovery && !blocked_ && !stationary_pending;
+      if (!bounded || (!small && !moving_relock) ||
+        ((stationary_pending || blocked_) && !published.within(limits_.small_m, limits_.small_rad)))
+      {
+        consensus = Consensus::stationary;
+      } else if (!small) {
+        consensus = Consensus::moving;
+      } else if (blocked_ || exhausted || pending_) {
+        consensus = Consensus::small;
       }
-      apply(stamp, reference->distance, suggested, require_stop);
-      hold_until_ = latest()->stamp + static_cast<int64_t>(limits_.settle_s * 1e9);
-      return require_stop ? "reanchored" : "relocked";
+    }
+    if (consensus) {
+      if (!confirm(*consensus, suggested, stamp, local.pose)) return awaiting(*consensus);
+      const bool stationary = *consensus == Consensus::stationary;
+      if (stationary && (elapsed(now, local.stamp) > limits_.local_timeout ||
+        !stationary_since_ || stamp < stationary_since_ ||
+        elapsed(local.stamp, stationary_since_) < limits_.settle_s))
+      {
+        return awaiting(*consensus);
+      }
+      apply(stamp, reference->distance, suggested, stationary);
+      hold_until_ = now + static_cast<int64_t>(limits_.settle_s * 1e9);
+      if (stationary) return "reanchored";
+      return *consensus == Consensus::moving ? "relocked_moving" : "relocked";
     }
     const bool first = !applied_;
     apply(stamp, reference->distance, suggested, first);
     return first ? "initialized" : "accepted";
   }
 
-  Status status(int64_t now) const
+  Status status(int64_t now, bool allow_delayed_replay = false) const
   {
     const double age = last_global_ ? elapsed(now, last_global_) : -1.;
     const double distance = latest() && last_global_ ? latest()->distance - global_distance_ : -1.;
     auto state = [&](State value, const char *reason) { return Status{value, reason, age, distance}; };
     if (fault_) return state(State::fault, fault_);
     if (!latest()) return state(State::uninitialized, "waiting_local");
-    if (elapsed(now, latest()->stamp) > limits_.local_timeout || !latest()->twist) {
+    const double local_age = elapsed(now, latest()->stamp);
+    const bool delayed = local_age > limits_.local_timeout;
+    if (!latest()->twist ||
+      (delayed && (!allow_delayed_replay || local_age > ReplayLocalCadence::max_eligible_age_s)))
+    {
       return state(State::degraded, "local_stale_or_twist_unavailable");
     }
-    if (pending_ || reanchor_ || now < hold_until_) return state(State::relocking, "relock_hold");
+    if (pending_) return state(State::relocking, awaiting(pending_->kind));
+    if (reanchor_) return state(State::relocking, awaiting(Consensus::stationary));
     if (blocked_) return state(State::lost, "global_outlier");
+    if (now < hold_until_) return state(State::relocking, "relock_hold");
     if (!applied_) return state(State::uninitialized, "waiting_global");
-    if (age > limits_.propagation_age || distance > limits_.propagation_distance) {
+    if (budget_exceeded(age, distance)) {
       return state(State::lost, "propagation_budget_exceeded");
     }
+    if (delayed) return state(State::propagating, "delayed_replay_local");
     if (age > limits_.tracking_age) return state(State::propagating, "propagating_local");
+    if (!anchor_residual().within(limits_.small_m, limits_.small_rad)) {
+      return state(State::propagating, "smoothing_confirmed_correction");
+    }
     return state(State::tracking, "fresh_global");
   }
 
@@ -191,15 +286,58 @@ public:
   const std::optional<Transform> &anchor() const { return applied_; }
   const Sample *latest() const { return samples_.empty() ? nullptr : &samples_.back(); }
   int64_t last_global() const { return last_global_; }
+  int consensus_votes() const { return pending_ ? pending_->count : 0; }
+  AnchorDelta anchor_residual() const
+  {
+    if (!applied_ || !latest()) return {-1., -1.};
+    return anchor_delta(*applied_, *target_, latest()->pose);
+  }
 
 private:
+  enum class Consensus { small, moving, stationary };
+
   struct Pending
   {
     Transform first;
     int64_t stamp;
     int count;
-    bool stop;
+    Consensus kind;
   };
+
+  bool budget_exceeded(double age, double distance) const
+  {
+    return age > limits_.propagation_age || distance > limits_.propagation_distance;
+  }
+
+  static const char *awaiting(Consensus kind)
+  {
+    switch (kind) {
+      case Consensus::small: return "await_relock_consensus";
+      case Consensus::moving: return "await_moving_consensus";
+      case Consensus::stationary: return "await_stationary_consensus";
+    }
+    return "await_relock_consensus";
+  }
+
+  bool confirm(Consensus kind, const Transform &suggested, int64_t stamp, const Transform &base)
+  {
+    const bool stationary = kind == Consensus::stationary;
+    const int required = kind == Consensus::small ? 2 : 3;
+    const double max_gap = stationary ? limits_.propagation_age : limits_.moving_consensus_gap;
+    const double max_m = stationary ? limits_.small_m : limits_.moving_consensus_m;
+    const double max_rad = stationary ? limits_.small_rad : limits_.moving_consensus_rad;
+    if (!pending_ || pending_->count == 0 || pending_->kind != kind ||
+      elapsed(stamp, pending_->stamp) > max_gap ||
+      !anchor_delta(pending_->first, suggested, base).within(max_m, max_rad))
+    {
+      pending_ = Pending{suggested, stamp, 1, kind};
+      return false;
+    }
+    if (elapsed(stamp, pending_->stamp) < limits_.consensus_min_spacing) return false;
+    pending_->stamp = stamp;
+    pending_->count = std::min(required, pending_->count + 1);
+    return pending_->count >= required;
+  }
 
   std::optional<Sample> interpolate(int64_t stamp) const
   {

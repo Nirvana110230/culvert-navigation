@@ -89,11 +89,15 @@ public:
     const auto calibration = declare_parameter<std::string>("calibration_id", "");
     const bool enable = declare_parameter<bool>("enable_live_motion", false);
     offline_ = mode == "replay";
+    allow_delayed_replay_ = declare_parameter<bool>("allow_delayed_replay_p1", false);
     if ((!offline_ && mode != "live" && mode != "live_test") ||
       (mode == "live" && (!verified || calibration.empty())) ||
       (enable && mode != "live") || (mode != "live" && verified))
     {
       throw std::invalid_argument("profile or extrinsic authorization invalid");
+    }
+    if (allow_delayed_replay_ && !offline_) {
+      throw std::invalid_argument("allow_delayed_replay_p1 requires profile=replay");
     }
     enabled_ = enable && verified;
     profile_ = mode;
@@ -256,10 +260,15 @@ private:
       return;
     }
     const auto pose = decode(input.pose.pose);
-    const auto timing = check_stamp(stamp, core_.latest() ? core_.latest()->stamp : 0,
-      clock_stamp_, 250000000, 100000000);
+    const int64_t previous_stamp = core_.latest() ? core_.latest()->stamp : 0;
+    const auto timing = check_stamp(stamp, previous_stamp, clock_stamp_,
+      allow_delayed_replay_ ? ReplayLocalCadence::max_input_age_ns : 250000000, 100000000);
     if (!pose || timing != TimeStatus::valid) {
       ++local_rejected_;
+      if (allow_delayed_replay_) {
+        replay_cadence_.reset();
+        heartbeat();
+      }
       return;
     }
     const Transform base = odom_from_world_ * *pose * imu_from_base_;
@@ -267,6 +276,11 @@ private:
       ++local_rejected_;
       heartbeat();
       return;
+    }
+    if (allow_delayed_replay_ && previous_stamp > 0) {
+      const auto arrival_step =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(begin - last_local_wall_).count();
+      replay_cadence_.observe(stamp - previous_stamp, arrival_step, core_.latest()->twist.has_value());
     }
     last_local_wall_ = begin;
     process_pending();
@@ -341,7 +355,8 @@ private:
       const auto &[stamp, pose] = pending_.front();
       const double age = elapsed(clock_stamp_, stamp);
       const auto before = core_.last_global();
-      last_decision_ = age > max_global_age_ ? "expired_waiting_for_local" : core_.correct(stamp, pose);
+      last_decision_ = age > max_global_age_ ? "expired_waiting_for_local" :
+        core_.correct(stamp, pose, clock_stamp_);
       if (last_decision_ == "await_local_bracket") return;
       if (core_.last_global() != before) {
         ++global_applied_;
@@ -355,17 +370,20 @@ private:
 
   void heartbeat()
   {
-    Status current = core_.status(clock_stamp_);
+    const auto arrival_age = Steady::now() - last_local_wall_;
+    const bool qualified_delay = allow_delayed_replay_ && replay_cadence_.healthy(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(arrival_age).count());
+    Status current = core_.status(clock_stamp_, qualified_delay);
     const auto *sample = core_.latest();
     if (!core_.faulted() && p1_ && fix_ &&
       (p1_->get_publisher_count() > 1 || fix_->get_publisher_count() > 1 ||
       clock_->get_publisher_count() > 1))
     {
       core_.fault("multiple_localization_sources");
-      current = core_.status(clock_stamp_);
+      current = core_.status(clock_stamp_, qualified_delay);
     }
     if (sample && !core_.faulted() &&
-      (!advancing_clock() || Steady::now() - last_local_wall_ > 250ms ||
+      (!advancing_clock() || arrival_age > 250ms ||
       p1_->get_publisher_count() == 0 || fix_->get_publisher_count() == 0))
     {
       current.state = State::degraded;
@@ -415,17 +433,24 @@ private:
     };
     key("covariance", "configured_uncalibrated");
     key("profile", profile_);
+    key("allow_delayed_replay_p1", allow_delayed_replay_ ? "true" : "false");
     key("motion_allowed", status.motion_allowed ? "true" : "false");
     key("fix_decision", status.fix_decision);
     key("correction_age_s", std::to_string(status.correction_age_s));
+    key("propagated_distance_m", std::to_string(status.propagated_distance_m));
+    const auto residual = core_.anchor_residual();
+    key("unapplied_translation_m", std::to_string(residual.metres));
+    key("unapplied_rotation_rad", std::to_string(residual.radians));
+    key("consensus_votes", std::to_string(core_.consensus_votes()));
     key("local_callback_ms", std::to_string(status.local_callback_ms));
     report.status.push_back(details);
     diag_->publish(report);
   }
 
   Continuous core_;
+  ReplayLocalCadence replay_cadence_;
   Transform odom_from_world_ = Transform::Identity(), imu_from_base_, imu_from_lidar_;
-  bool offline_ = false, enabled_ = false;
+  bool offline_ = false, enabled_ = false, allow_delayed_replay_ = false;
   double max_global_age_, tracking_speed_, propagation_speed_, position_variance_, rotation_variance_;
   double velocity_variance_, angular_variance_, global_input_age_s_ = -1., local_callback_ms_ = -1.;
   int64_t clock_stamp_ = 0, global_after_ = 0;
