@@ -1,0 +1,53 @@
+{
+  "name": "Culvert GICP Localization V1.0",
+  "git_tag": "v1.0.0",
+  "branch": "codex/gicp-localization-v1",
+  "source": {
+    "mapping_release": "fbd350a07dbb4f1d2233da6fa08b5653b2c6892b",
+    "p1": "076411d4aae7a640e225b3b59b3da32dc0255d14",
+    "r34": "1b6af267f66082b55410dfa90fae1bed8e3c3093",
+    "field": "f5327764b36e9d350f1208792dcf91078b169191",
+    "c11": "e60bee46e4b42fffca00b4deb8b52f0d6efbab1b",
+    "nav2_dry_run": "2fb25f7ebd06686d62b2aab2a78f3b18fe06d4cc"
+  },
+  "runtime": {
+    "architecture": "aarch64",
+    "ros": "humble",
+    "ros_domain_id": 215,
+    "offline_test_domain": 221,
+    "motion_allowed": false,
+    "profile": "live_test",
+    "allow_delayed_replay_p1": false,
+    "entry": "~/culvert-locate",
+    "release_dir": "/data/robot/releases/culvert-localization/v1.0.0",
+    "build_prefix": "/home/orangepi/culvert_navigation_ws/c11_standalone_20261203",
+    "r34_legacy_axial_signed_poses": true,
+    "program_sha256": {
+      "p1": "bfa5d83f765c2319e85bdc69b905654a0e9f9fdd964ad6b363b593f1498a5ce5",
+      "r34_launcher": "51b663dce866eacc39ae6795d3fa1eb1dd545a10ff43c97a745a28005b865f15",
+      "r34_registration_server": "912f30512f2d6ebea6febd13583a5d37982b85e1b91cb5a9b28d9b60a9da8cad",
+      "c11": "38f7a3fc9475b6c92f69a117139cd1bfc6fd5e7240b9d29fa00b6a9f5d201266"
+    }
+  },
+  "prior": {
+    "id": "corridor03_structure_C",
+    "version": "R3-20261129-v1",
+    "frame": "map_gravity",
+    "voxel_m": 0.06,
+    "points": 2021150,
+    "path": "/data/robot/navigation_dev/r3_20261129/map/prior_xyz_006m.pcd",
+    "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4"
+  },
+  "research_no_go": {
+    "r35": "b3f38ebea3186b516d8e05c36120c34134d1de30",
+    "directions": "5b1acdb500e083bd6c5fdfb1dbd0c1a67efe76bb",
+    "c1_archive": "22c96a4aea4a642287a26c537d1ef5b35fa5446b"
+  },
+  "disposition": {
+    "software_freeze": "GO",
+    "offline_baseline": "GO",
+    "field_experiment": "operator hardware and startup gates",
+    "final_navigation_parameters": "pending field validation",
+    "physical_autonomous_motion": "NO-GO"
+  }
+}

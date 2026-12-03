@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+set -eo pipefail
+here=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+source "$here/env.sh"
+command=${1:-help}
+if (( $# )); then shift; fi
+
+usage() {
+  cat <<'HELP'
+culvert-locate version | verify | status | view [localization|nav|logs|rviz] | stop
+culvert-locate start NAME --minutes MIN [--nav-dry-run]
+culvert-locate replay
+culvert-locate verify-nav
+culvert-locate mark TEXT
+culvert-locate nav {start|pause|resume|cancel}
+HELP
+}
+
+verify() {
+  [[ $(findmnt -n -o TARGET --target "$here") == /data ]]
+  [[ $(uname -m) == aarch64 && $(id -un) == orangepi ]]
+  "$HOME/culvert-map" verify >/dev/null
+  git -C "$field" diff --quiet HEAD -- :/
+  [[ $(cat "$c11/source_commit.txt") == e60bee46e4b42fffca00b4deb8b52f0d6efbab1b ]]
+  sha256sum -c --quiet "$here/runtime.sha256"
+  (cd "$here"; sha256sum -c --quiet release.sha256)
+  cmp -s "$here/packages.lock" <(dpkg-query -W $(cut -f1 "$here/packages.lock"))
+  (
+    ros_env 215
+    linked=$(ldd "$c11/install/culvert_livo_adapter/lib/culvert_livo_adapter/culvert_continuous_localization_node")
+    [[ $linked != *"not found"* ]]
+    d=$(mktemp -d)
+    trap 'rmdir "$d" 2>/dev/null || true' EXIT
+    bash "$field/localize.sh" prepare "$d"
+    cmp -s <(sed "s|$d|@RUN@|g" "$d/localizer.yaml") "$here/r34-live.normalized.yaml"
+    unlink "$d/entry_used.json"
+    unlink "$d/localizer.yaml"
+    unlink "$d/localization_assets.sha256"
+  )
+  printf '定位运行锁通过 · aarch64 / ROS 2 Humble · 现场域 215\n'
+  df -h /data
+}
+
+verify_nav() {
+  sha256sum -c --quiet "$here/nav-runtime.sha256" || return
+  (
+    ros_env "$1" || exit 1
+    nav_env || exit 1
+    [[ $(ros2 pkg prefix nav2_controller) == "$nav_overlay" ]] || exit 1
+    [[ $(ros2 pkg prefix culvert_livo_adapter) == "$c11/install/culvert_livo_adapter" ]] || exit 1
+    for elf in "$nav_overlay/lib/nav2_controller/controller_server" "$nav_overlay/lib/nav2_map_server/map_server" \
+        "$route/install/culvert_route_control/lib/culvert_route_control/route_motion_gate"; do
+      [[ -x $elf ]] || exit 1
+      linked=$(ldd "$elf") || exit 1
+      [[ $linked != *"not found"* ]] || exit 1
+    done
+  )
+}
+
+case "$command" in
+  version)
+    printf 'Culvert GICP Localization V1.0 · v1.0.0\n发行提交 %s\n' "$(cat "$here/deployment-revision")"
+    cat "$here/MANIFEST.json"
+    ;;
+  verify) verify ;;
+  start)
+    if [[ $# -lt 3 || $# -gt 4 || $2 != --minutes || ! $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}$ || ! $3 =~ ^[0-9]{1,3}([.][0-9]{1,2})?$ || (${4:-} != "" && $4 != --nav-dry-run) ]]; then
+      usage >&2
+      exit 2
+    fi
+    awk -v min="$3" 'BEGIN {exit !(min > 0 && min <= 120)}' || { usage >&2; exit 2; }
+    verify
+    nav=off
+    if [[ ${4:-} == --nav-dry-run ]]; then
+      if ! verify_nav 215; then
+        echo 'Nav2 未通过运行锁，继续独立定位。' >&2
+      else
+        nav=nav
+      fi
+    fi
+    mkdir -p "$sessions"
+    exec 9>"$sessions/.operation.lock"
+    flock 9
+    python3 "$here/session.py" available
+    run=$(mktemp -d "$sessions/$1-XXXXXXXX")
+    [[ $(realpath -e "$run") == "$sessions/"* ]]
+    sudo -n systemd-run --quiet --collect --unit="$unit" --uid=orangepi --gid=orangepi \
+      --working-directory="$run" --property=KillMode=mixed --property=TimeoutStopSec=8min \
+      --property="ExecStopPost=/usr/bin/python3 $here/session.py finalize $run" \
+      --setenv="HOME=$HOME" --setenv="PYTHONDONTWRITEBYTECODE=1" \
+      /bin/bash "$here/culvert-locate" _live "$run" "$1" "$3" "$nav" 9>&-
+    ln -s "$run" "$run.latest"
+    mv -Tf "$run.latest" "$sessions/latest"
+    printf '已提交现场会话 %s\n等待传感器与重力初始化，请在原起点保持静止。\n' "$run"
+    ;;
+  _live)
+    [[ $INVOCATION_ID && -d $1 ]]
+    exec >>"$1/console.log" 2>&1
+    ros_env 215
+    exec python3 -u "$here/session.py" live "$@"
+    ;;
+  _nav)
+    [[ $INVOCATION_ID && -d $1 ]]
+    output=$1
+    ros_env 215
+    nav_env
+    export ROS_LOG_DIR="$output/nav-roslog"
+    exec ros2 launch "$route_scripts/route_system.launch.py" mode:=dry-run with_localization:=false \
+      "map:=$route/assets/r3/corridor.yaml" "route:=$route/assets/r3/route.json"
+    ;;
+  status|stop|mark)
+    if [[ $command == stop ]]; then
+      mkdir -p "$sessions"
+      exec 9>"$sessions/.operation.lock"
+      flock 9
+      if systemctl show "$unit" -p ActiveState --value | grep -Eq '^(active|activating|deactivating)$'; then
+        if ! sudo -n systemctl stop "$unit" && systemctl is-active --quiet "$unit"; then
+          exit 1
+        fi
+      fi
+    fi
+    python3 "$here/session.py" "$command" "$@"
+    ;;
+  nav)
+    [[ $# == 1 && $1 =~ ^(start|pause|resume|cancel)$ ]] || { usage >&2; exit 2; }
+    systemctl is-active --quiet "$unit"
+    ros_env 215
+    exec timeout 8 ros2 service call "/culvert/navigation/$1" std_srvs/srv/Trigger '{}'
+    ;;
+  view)
+    case "${1:-localization}" in
+      logs) exec python3 "$here/session.py" logs ;;
+      rviz)
+        ros_env 215
+        [[ -n ${DISPLAY:-} ]] || { echo 'RViz 需要板端图形会话。SSH 可用 view 或 view nav。' >&2; exit 1; }
+        exec rviz2 -d "$route_scripts/route.rviz"
+        ;;
+      localization|nav)
+        ros_env 215
+        if [[ ${1:-localization} == nav ]]; then
+          output=/culvert/navigation/gate_state
+        else
+          output=/culvert/localization/status
+        fi
+        exec timeout 8 ros2 topic echo --no-daemon "$output" --once
+        ;;
+      *) usage >&2; exit 2 ;;
+    esac
+    ;;
+  replay|verify-nav)
+    verify
+    ros_env 221
+    mkdir -p "$sessions"
+    exec 9>"$sessions/.operation.lock"
+    flock 9
+    python3 "$here/session.py" available
+    python3 "$here/observe.py" preflight
+    out=$(mktemp -d "$sessions/$command-XXXXXXXX")
+    printf '验收目录 %s\n' "$out"
+    if [[ $command == verify-nav ]]; then
+      verify_nav 221
+      nav_env
+    fi
+    exec bash "$here/replay.sh" "$command" "$out" "$history" "$here"
+    ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

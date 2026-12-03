@@ -1,0 +1,39 @@
+culvert_localization_r3:
+  ros__parameters:
+    backend: gicp
+    budget_ms: 520.0
+    corridor_atlas: /home/orangepi/culvert_navigation_ws/r32_20261129/configs/corridor03_wall_axes.npz
+    entry_priors_json: '{"map_id": "corridor03_structure_C", "version": "R3-20261129-v1",
+      "sha256": "fd40af24e478a4897cca398bb824c555cff79df2557f63dc39dae36634a25fc4",
+      "entries": [{"id": "c03_room_center", "place_id": "third_run_start_room", "matrix":
+      [[0.9408892165634543, -0.00267881760526877, 0.3387038619354606, 0.014716354668421232],
+      [-0.004352536643029402, 0.9997905391925681, 0.019998329075249534, -0.00251110887592158],
+      [-0.3386864886270619, -0.020290433146401454, 0.940680477496662, 0.0722775698300301],
+      [0.0, 0.0, 0.0, 1.0]]}, {"id": "c03_room_offset", "place_id": "third_run_start_room",
+      "matrix": [[0.9323383034077137, -0.14179669718644597, 0.33262438976271774, 0.5177822438163185],
+      [0.12663629187340283, 0.989687827039286, 0.06694217348411367, -0.2016455314082333],
+      [-0.3386864886270619, -0.020290433146401454, 0.940680477496662, 0.0722775698300301],
+      [0.0, 0.0, 0.0, 1.0]]}], "cue_id": "c03-field-entrance"}'
+    group_budget_ms: 1150.0
+    group_max_stamp_age_s: 1.02
+    imu_from_lidar_json: '[[1.0, 0.0, 0.0, -0.011], [0.0, 1.0, 0.0, -0.02329], [0.0,
+      0.0, 1.0, 0.04412], [0.0, 0.0, 0.0, 1.0]]'
+    map_manifest: /data/robot/navigation_dev/r3_20261129/map/manifest.json
+    match_hz: 3.0
+    max_stamp_age_s: 0.65
+    mode: A
+    prior_trajectory: /data/robot/maps/fast_livo2/runs/corridor03_20261128T072245Z_tzunG9/full_z_5R7iGB/structure/trajectory_after.tum
+    prior_trajectory_sha: 51e37f2e04c92d4fdeef92fc719ee52a653dd716445272f36d6bff16a6124dac
+    publish_test_tf: false
+    r33_enabled: true
+    r34_enabled: true
+    r34_parallel_search: true
+    r34_window_s: 1.65
+    radius: 8.0
+    ready_file: @RUN@/localizer.ready
+    record_path: @RUN@/localization.jsonl
+    save_inputs: false
+    server_path: /home/orangepi/culvert_navigation_ws/r3_20261129/install/culvert_registration/lib/culvert_registration/registration_server
+    threads: 2
+    use_sim_time: false
+    validity_s: 1.05
